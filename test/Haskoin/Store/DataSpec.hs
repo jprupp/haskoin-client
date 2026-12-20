@@ -1066,22 +1066,6 @@ spec = do
     it "is derive of a key to watch" $
       property (without (EventWatchXPub <$> arbitraryXPubSpec btc :: Gen (EventCommand 'Btc)) ["derive"])
 
-  describe "Coin instance of Unspent" $
-    it "reads the input kind from the output script" $
-      property $
-        forAll (arbitraryScriptOutput btc) $ \so ->
-          case encodeOutput so of
-            Left _ -> discard
-            Right script ->
-              let u =
-                    Unspent
-                      { block = MemRef 0,
-                        outpoint = OutPoint (TxHash z) 0,
-                        value = Satoshi 1,
-                        script = encodeSerial script,
-                        address = Nothing
-                      }
-               in coinInputKind u `shouldBe` expectedKind so
   describe "toTransaction" $ do
     -- The JSON of the only output of a transaction that pays 1000 satoshi
     -- to a script given in hex.
@@ -1164,15 +1148,6 @@ spec = do
                        ]
   where
     z = sha256 B.empty
-    expectedKind = \case
-      PayPK {} -> InputPK
-      PayPKHash {} -> InputPKHash
-      PayMulSig {keys, required} -> InputMulSig required (length keys)
-      PayScriptHash {} -> InputNestedWitnessPKHash
-      PayWitnessPKHash {} -> InputWitnessPKHash
-      PayWitnessScriptHash {} -> InputWitnessMulSig 1 1
-      PayWitness 1 bs | B.length bs == 32 -> InputTaproot
-      _ -> InputPKHash
 
 -- | A value has this JSON and these bytes.
 wire :: (Show a, A.ToJSON a, Persist a) => a -> BL.ByteString -> Text -> Spec

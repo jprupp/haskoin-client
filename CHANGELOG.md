@@ -25,6 +25,11 @@ and this project adheres to the
   care for the order.
 - The tests take `sha256` from haskoin-core instead of `crypton`.
 
+### Removed
+
+- The `Coin` instance of `Unspent` and `scriptInputKind`: haskoin-core no longer has
+  coin selection (jprupp/haskoin-core#514).
+
 ## [1.0.0] - unreleased
 
 Haskoin Client is the part of haskoin-core 4.0.0 that talks to Haskoin Store:
