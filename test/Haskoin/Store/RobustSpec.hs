@@ -22,12 +22,11 @@ import Data.Aeson.Types qualified as A
 import Data.ByteString qualified as B
 import Data.ByteString.Char8 qualified as C
 import Data.ByteString.Lazy qualified as BL
-import Data.Bytes.Get (runGetS)
-import Data.Bytes.Serial (deserialize)
 import Data.IORef (modifyIORef', newIORef, readIORef)
 import Data.IntMap qualified as IntMap
 import Data.List (isInfixOf)
 import Data.Maybe (fromJust, isJust)
+import Data.Persist (get, runGet)
 import Data.Text (Text)
 import Haskoin
 import Haskoin.Store.Api.Addresses (getAddrBalance)
@@ -133,9 +132,9 @@ spec = do
       parse (with "address" (A.Number 12345) (A.toJSON unspent)) `shouldSatisfy` failed
       parse (with "address" A.Null (A.toJSON unspent)) `shouldSatisfy` (not . failed)
     it "refuse a derivation type that they do not know" $ do
-      (runGetS deserialize (B.singleton 9) :: Either String DeriveType) `shouldSatisfy` failed
+      (runGet get (B.singleton 9) :: Either String DeriveType) `shouldSatisfy` failed
       -- the first tag after the last kind, taproot (3)
-      (runGetS deserialize (B.singleton 4) :: Either String DeriveType) `shouldSatisfy` failed
+      (runGet get (B.singleton 4) :: Either String DeriveType) `shouldSatisfy` failed
     it "say what is missing of a place in the chain" $
       (A.parseEither A.parseJSON (A.object ["height" A..= (1 :: Int)]) :: Either String BlockRef)
         `shouldSatisfy` either ("height and position" `isInfixOf`) (const False)

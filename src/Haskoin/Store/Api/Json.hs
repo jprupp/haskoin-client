@@ -144,12 +144,10 @@ where
 import Data.Aeson (Value (..))
 import Data.Aeson qualified as A
 import Data.Aeson.Encoding qualified as E
-import Data.Bytes.Get (runGetS)
-import Data.Bytes.Put (runPutS)
-import Data.Bytes.Serial (Serial (..))
 import Data.Foldable (toList)
 import Data.Int (Int32, Int64)
 import Data.Maybe (isJust)
+import Data.Persist (Persist (..), runGet, runPut)
 import Data.Proxy (Proxy (..))
 import Data.Text (Text)
 import Data.Text qualified as T
@@ -408,23 +406,23 @@ genericResultJson n j =
 
 -- | A value in its serialization, in hexadecimal under @result@, as
 -- 'RawResult' writes it, under the name given (@RawBlock@, @RawTx@).
-rawResultJson :: (Serial a) => Text -> Json (RawResult a)
+rawResultJson :: (Persist a) => Text -> Json (RawResult a)
 rawResultJson n = instances n (object [field "result" hexSchema])
 
 -- | Values in their serialization, a JSON array of hexadecimal, as
 -- 'RawResultList' writes them, under the name given.
-rawResultListJson :: (Serial a) => Text -> Json (RawResultList a)
+rawResultListJson :: (Persist a) => Text -> Json (RawResultList a)
 rawResultListJson n = instances n (array hexSchema)
 
 -- | A value in its serialization, as a JSON string of hexadecimal: an item
 -- of 'rawResultListJson', read one at a time.
-serialHexJson :: (Serial a) => Text -> Json a
+serialHexJson :: (Persist a) => Text -> Json a
 serialHexJson n =
   jsonOf
     n
     hexSchema
-    (E.text . encodeHex . runPutS . serialize)
-    (A.withText (T.unpack n) (maybe (fail "not hexadecimal") (either fail return . runGetS deserialize) . decodeHex))
+    (E.text . encodeHex . runPut . put)
+    (A.withText (T.unpack n) (maybe (fail "not hexadecimal") (either fail return . runGet get) . decodeHex))
 
 ------------------------------
 -- Blocks and transactions --

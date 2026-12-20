@@ -8,6 +8,23 @@ and this project adheres to the
 
 ## [Unreleased]
 
+### Changed
+
+- **One binary encoding, `Persist`.** The types of `Haskoin.Store.Data` have a
+  `Persist` instance and no longer a `Serialize`, `Binary` or `Serial` one, as in
+  haskoin-core 5. It writes the bytes that the `Serial` instance wrote, so
+  the database of Store 2 and the wire format do not change. The `binary`,
+  `bytes` and `cereal` dependencies are gone; `persist` replaces them. Use
+  `encodeSerial` and `decodeSerial` from `Haskoin.Util` for bytes.
+- **One JSON encoder.** Every `ToJSON` instance is
+  `toJSON = encodingToValue . toEncoding`, and `MarshalJSON` has only
+  `marshalEncoding` (and `unmarshalValue`) as in haskoin-core 5. The fields
+  of these types now come in the order of their `toEncoding`, where
+  `toJSON` used to sort them by name: `DbBlockCache`, `DbFamilyStats`, `DbTotals`,
+  `DbStats` and `EventCommand`. JSON readers do not
+  care for the order.
+- The tests take `sha256` from haskoin-core instead of `crypton`.
+
 ## [1.0.0] - unreleased
 
 Haskoin Client is the part of haskoin-core 4.0.0 that talks to Haskoin Store:
@@ -51,7 +68,7 @@ in the type, so a `Network n` or a `Proxy n` both do.
   (`blockDataJson`, `transactionJson`, ...) take no argument; so do
   `addressCodec`, `addressesCodec` and `binfoAddrsCodec`.
 - The methods of `Param` take a `proxy n`: `encodeParam` and `parseParam`.
-- `scriptTokens`, `tokenPairs` and `tokenSeries` take a `proxy n`.
+- `scriptTokens` and `tokenSeries` take a `proxy n`.
 
 **Amounts and the fields of the transactions have types.** The amounts of the
 store types (`Balance`, `Unspent`, `StoreInput`, `StoreOutput`, `Prev`,

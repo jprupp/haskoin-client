@@ -13,11 +13,12 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     # lib.haskellFlake, which makes the outputs
     tools.url = "github:jprupp/tools";
-    # TEMPORARY: haskoin-core 5.0.0 is not released, so it comes from its
-    # master branch (flake.lock holds the commit). When it is released, take it from
-    # its tag (github:jprupp/haskoin-core/v5.0.0) and update stack.yaml likewise.
+    # TEMPORARY: haskoin-core 5.0.0 is not released, so it comes from the
+    # branch one-encoding (jprupp/haskoin-core#515), at the commit that
+    # stack.yaml names. When it is released, take it from its tag
+    # (github:jprupp/haskoin-core/v5.0.0) and update stack.yaml likewise.
     haskoin-core = {
-      url = "github:jprupp/haskoin-core";
+      url = "github:jprupp/haskoin-core/0dae48d49fc017c54e1eef9797692835fe844764";
       flake = false;
     };
     # The owner's libraries at the release tags that stack.yaml names (not in
