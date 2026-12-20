@@ -9,11 +9,10 @@
   development shell, in `dist-haskell-dev-nix*`: a new module must be in git (`git add -N`) first, and
   `hpack` writes `haskoin-client.cabal` again in the Nix shell (the file is tracked).
 - No Cabal or Stack tests: validate with one pass of `haskell-dev test` and `haskell-dev docs`.
-- **Temporary:** haskoin-core 5.0.0 is not released. `flake.nix` takes it from the branch `haskoin-client`
-  of jprupp/haskoin-core, and `stack.yaml` from a commit of that branch (82c27ab0). `flake.lock` has no
-  haskoin-core entry until the branch is pushed: then run `nix flake lock`, and move the commit of
-  `stack.yaml` to the branch's head. `package.yaml` bounds it `>= 4.0.0 && < 5.1`. When it is on Hackage:
-  the tag `v5.0.0`, `haskoin-core-5.0.0` and `>= 5.0.0 && < 5.1`.
+- **Temporary:** haskoin-core 5.0.0 is not released. `flake.nix` takes it from the master of
+  jprupp/haskoin-core (the commit is in `flake.lock`), and `stack.yaml` names the same commit
+  (b81c7b54, jprupp/haskoin-core#513). `package.yaml` bounds it `>= 4.0.0 && < 5.1`. When it is on
+  Hackage: the tag `v5.0.0`, `haskoin-core-5.0.0` and `>= 5.0.0 && < 5.1`.
 
 ## Where this comes from
 
