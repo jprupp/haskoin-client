@@ -2070,7 +2070,8 @@ getDbStatsDoc =
               \\"sst-file-bytes\":124054525952,\"table-files\":380,\"estimated-keys\":1500410000,\"memory-bytes\
               \\":8081788928,\"text\":\"Every column family together: 380 table files holding 124.1 GB, 120.1 GB \
               \of them live data; memtables, table readers and the block cache use 8.1 GB.\"},\"block-cache\":{\"capac\
-              \ity-bytes\":8589934592,\"usage-bytes\":8000000000,\"pinned-bytes\":10485760,\"text\":\"The block cache ho\
+              \ity-bytes\":8589934592,\"usage-bytes\":8000000000,\"pinned-bytes\":10485760,\"text\"\
+              \:\"The block cache ho\
               \lds 8.0 GB of its 8.6 GB.\"},\"running-compactions\":1,\"running-flushes\":0,\"write-stopped\":f\
               \alse,\"delayed-write-rate-bytes-per-second\":0,\"background-errors\":0,\"open-files-limit\":\"un\
               \limited\",\"text\":\"RocksDB writes at full speed. 1 compaction running.\"}"

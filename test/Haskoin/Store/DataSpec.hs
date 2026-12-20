@@ -358,7 +358,14 @@ spec = do
       forM_
         [ offline,
           nodeUp {zmq = False},
-          NodeHealth {rpc = True, zmq = True, synced = False, stop = Nothing, checking = Nothing, reorganising = False},
+          NodeHealth
+            { rpc = True,
+              zmq = True,
+              synced = False,
+              stop = Nothing,
+              checking = Nothing,
+              reorganising = False
+            },
           nodeUp {stop = Just "the node is pruned"}
         ]
         $ \n -> (nodeCheck n).status `shouldBe` Failing
