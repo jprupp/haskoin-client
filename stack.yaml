@@ -1,11 +1,11 @@
 resolver: nightly-2026-12-18
 extra-deps:
-  # TEMPORARY: haskoin-core 5.0.0 is not released. This is the commit of its
-  # branch one-encoding (jprupp/haskoin-core#515). Replace the entry with
+  # TEMPORARY: haskoin-core 5.0.0 is not released. This is a commit of its
+  # master (after jprupp/haskoin-core#515). Replace the entry with
   # `haskoin-core-5.0.0` when it is on Hackage, and drop the git input of
   # flake.nix likewise.
   - git: https://github.com/jprupp/haskoin-core
-    commit: 0dae48d49fc017c54e1eef9797692835fe844764
+    commit: a8fb28339ba9828aad5f33da93134cde6f312d0f
   - secp256k1-haskell-3.2.0
   - testbed-0.3.1
   - warpy-0.1.0
