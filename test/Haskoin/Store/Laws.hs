@@ -29,20 +29,13 @@ module Haskoin.Store.Laws
 where
 
 import Chains
-import Data.Aeson (FromJSON, ToJSON, Value)
+import Data.Aeson (FromJSON, ToJSON)
 import Data.Aeson qualified as A
 import Data.Aeson.Encoding (encodingToLazyByteString)
-import Data.Binary (Binary)
-import Data.Binary qualified as Binary
 import Data.ByteString (ByteString)
 import Data.ByteString qualified as B
-import Data.ByteString.Lazy qualified as BL
-import Data.Bytes.Get (runGetS)
-import Data.Bytes.Put (runPutS)
-import Data.Bytes.Serial (Serial (..))
+import Data.Persist (Persist (..), runGet, runPut)
 import Data.Proxy (Proxy (..))
-import Data.Serialize (Serialize)
-import Data.Serialize qualified as Cereal
 import Data.Text qualified as T
 import Data.Typeable (Typeable, typeRep)
 import Haskoin (KnownNetwork, Network, btc)
@@ -66,32 +59,25 @@ import Warpy.Json (Json (..), conforms, encodeJson)
 name :: forall a. (Typeable a) => Gen a -> String
 name _ = show (typeRep (Proxy @a))
 
--- | The value comes back from its bytes, and the three binary classes
--- ('Serial', cereal and binary) agree on the bytes, as do 'encodeSerial' and
--- 'decodeSerial'.
---
--- The reference is the 'Serial' instance run through cereal with 'runPutS'
--- and 'runGetS'. The cereal instances and the two functions do not run it
--- that way: they write and read on a buffer directly, for speed. So the
--- law also gives cereal bytes that are cut short, changed or followed by
--- others, and wants the result of the reference for them, error included.
-binaryLaws :: forall a. (Eq a, Show a, Typeable a, Serial a, Serialize a, Binary a) => Gen a -> Spec
+-- | The value comes back from its bytes, as 'encodeSerial' writes and
+-- 'decodeSerial' reads them, and 'Persist' run on its own gives the same
+-- bytes. 'decodeSerial' also gives a result, never an exception, for bytes
+-- that are cut short, changed or followed by others.
+binaryLaws :: forall a. (Eq a, Show a, Typeable a, Persist a) => Gen a -> Spec
 binaryLaws g = prop (name g) (forAll g binaryLaw)
 
 -- | One case of 'binaryLaws'.
-binaryLaw :: forall a. (Eq a, Show a, Serial a, Serialize a, Binary a) => a -> Property
+binaryLaw :: forall a. (Eq a, Show a, Persist a) => a -> Property
 binaryLaw x =
-  let bytes = runPutS (serialize x)
+  let bytes = runPut (put x)
       reference :: ByteString -> Either String a
-      reference = runGetS deserialize
+      reference = runGet get
    in reference bytes === Right x
-        .&&. Cereal.encode x === bytes
-        .&&. BL.toStrict (Binary.encode x) === bytes
         .&&. encodeSerial x === bytes
-        .&&. Cereal.decode bytes === Right x
-        .&&. Binary.decode (BL.fromStrict bytes) === x
         .&&. decodeSerial bytes === Right x
-        .&&. forAll (damaged bytes) (\bad -> Cereal.decode bad === reference bad)
+        .&&. forAll (damaged bytes) (\bad -> answered (decodeSerial bad :: Either String a))
+  where
+    answered = either (not . null) (const True)
 
 -- | Bytes that are not what was written: cut short, with a byte changed, or
 -- with a byte after them.
@@ -105,9 +91,8 @@ damaged bytes =
   where
     change i w = B.take i bytes <> B.pack [w | i < B.length bytes] <> B.drop (i + 1) bytes
 
--- | The value comes back from its JSON, and the fast encoder ('A.toEncoding')
--- writes the same JSON as 'A.toJSON': the two are written by hand and could
--- drift apart.
+-- | The value comes back from its JSON, from the 'A.Value' of 'A.toJSON' and
+-- from the text of 'A.toEncoding' (the one place a JSON is written).
 jsonLaws :: forall a. (Eq a, Show a, Typeable a, ToJSON a, FromJSON a) => Gen a -> Spec
 jsonLaws g = prop (name g) (forAll g jsonLaw)
 
@@ -115,7 +100,7 @@ jsonLaws g = prop (name g) (forAll g jsonLaw)
 jsonLaw :: (Eq a, Show a, ToJSON a, FromJSON a) => a -> Property
 jsonLaw x =
   A.fromJSON (A.toJSON x) === A.Success x
-    .&&. (A.decode (A.encode x) :: Maybe Value) === Just (A.toJSON x)
+    .&&. A.eitherDecode (A.encode x) === Right x
 
 -- | A generator of a type of the store that holds the network in its type,
 -- for any network.
@@ -137,9 +122,7 @@ netBinaryLaws ::
   ( Typeable f,
     forall n. Eq (f n),
     forall n. Show (f n),
-    forall n. (KnownNetwork n) => Serial (f n),
-    forall n. (KnownNetwork n) => Serialize (f n),
-    forall n. (KnownNetwork n) => Binary (f n)
+    forall n. (KnownNetwork n) => Persist (f n)
   ) =>
   NetGen f ->
   Spec

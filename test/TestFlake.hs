@@ -13,9 +13,10 @@ module TestFlake
 where
 
 import Control.Monad (forM_, unless)
-import Crypto.Hash (Digest, SHA256, hash)
 import Data.ByteString qualified as B
 import Data.ByteString.Char8 qualified as C
+import Data.Text qualified as T
+import Haskoin (encodeHex, encodeSerial, sha256)
 import System.Directory (XdgDirectory (XdgCache), createDirectoryIfMissing, doesFileExist, getXdgDirectory, renameFile)
 import System.FilePath (takeDirectory, (</>))
 import System.Info (arch)
@@ -29,8 +30,8 @@ import System.Posix.Process (getProcessID)
 flakeFolder :: IO FilePath
 flakeFolder = do
   contents <- mapM (\f -> (,) f <$> B.readFile f) flakeFiles
-  let digest = hash (B.concat (concatMap (\(f, b) -> [C.pack f, "\0", b, "\0"]) contents)) :: Digest SHA256
-      tag = take 16 (show digest)
+  let digest = sha256 (B.concat (concatMap (\(f, b) -> [C.pack f, "\0", b, "\0"]) contents))
+      tag = take 16 (T.unpack (encodeHex (encodeSerial digest)))
   cache <- getXdgDirectory XdgCache "haskoin-client-tests"
   let dir = cache </> ("flake-" <> tag)
   forM_ contents $ \(f, bytes) -> do

@@ -54,8 +54,7 @@ module Haskoin.Store.Api.Binfo.Query
 where
 
 import Data.Aeson (Value (..))
-import Data.Bytes.Put (runPutS)
-import Data.Bytes.Serial (Serial, serialize)
+import Data.Persist (Persist)
 import Data.Proxy (Proxy (..))
 import Data.Text (Text)
 import Data.Text qualified as T
@@ -72,7 +71,7 @@ import Haskoin.Store.Api.Docs.Binfo qualified as D
 import Haskoin.Store.Api.Params (addressCodec, blockHashCodec, examplePublicKey)
 import Haskoin.Store.Data (BinfoTxId)
 import Haskoin.Transaction (Tx)
-import Haskoin.Util (decodeHex, decodeSerial, encodeHex)
+import Haskoin.Util (decodeHex, decodeSerial, encodeHex, encodeSerial)
 import Network.HTTP.Types (status400, status404, status409)
 import Text.Read (readMaybe)
 import Warpy.Codec (Codec (..), withCodecExamples)
@@ -263,14 +262,14 @@ blockHexCodec :: (KnownNetwork n) => Codec (Block n)
 blockHexCodec = serialHex "BlockHex" "A block, serialized in hexadecimal"
 
 -- | A serialized value in hexadecimal, read whole.
-serialHex :: (Serial a) => Text -> Text -> Codec a
+serialHex :: (Persist a) => Text -> Text -> Codec a
 serialHex n d =
   Codec
     { name = n,
       schema = described d (hexString Nothing),
       parse = \t ->
         maybe (Left "not hexadecimal") Right (decodeHex t) >>= either (Left . T.pack) Right . decodeSerial,
-      render = encodeHex . runPutS . serialize,
+      render = encodeHex . encodeSerial,
       refuse = const Nothing,
       examples = []
     }

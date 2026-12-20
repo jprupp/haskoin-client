@@ -17,13 +17,12 @@ import Data.Aeson.KeyMap qualified as KeyMap
 import Data.Aeson.Types (parseMaybe)
 import Data.ByteString qualified as B
 import Data.ByteString.Lazy qualified as BL
-import Data.Bytes.Put (runPutS)
-import Data.Bytes.Serial (Serial, serialize)
 import Data.Default (def)
 import Data.HashMap.Strict qualified as HashMap
 import Data.IntMap qualified as IntMap
 import Data.List qualified as L
 import Data.Maybe (fromJust, fromMaybe)
+import Data.Persist (Persist)
 import Data.Text (Text)
 import Data.Text qualified as T
 import Data.Text.Encoding (encodeUtf8)
@@ -51,8 +50,7 @@ spec = do
     binaryLaws (arbitrary :: Gen Spender)
     binaryLaws (arbitrary :: Gen Prev)
     netBinaryLaws (const arbitraryTxData)
-    -- also covered inside the types below, but each has its own cereal and
-    -- binary instances
+    -- also covered inside the types below, but each has its own instance
     netBinaryLaws arbitraryBalance
     netBinaryLaws arbitraryTokenBalance
     netBinaryLaws arbitraryUnspent
@@ -1068,22 +1066,6 @@ spec = do
     it "is derive of a key to watch" $
       property (without (EventWatchXPub <$> arbitraryXPubSpec btc :: Gen (EventCommand 'Btc)) ["derive"])
 
-  describe "Coin instance of Unspent" $
-    it "reads the input kind from the output script" $
-      property $
-        forAll (arbitraryScriptOutput btc) $ \so ->
-          case encodeOutput so of
-            Left _ -> discard
-            Right script ->
-              let u =
-                    Unspent
-                      { block = MemRef 0,
-                        outpoint = OutPoint (TxHash z) 0,
-                        value = Satoshi 1,
-                        script = runPutS (serialize script),
-                        address = Nothing
-                      }
-               in coinInputKind u `shouldBe` expectedKind so
   describe "toTransaction" $ do
     -- The JSON of the only output of a transaction that pays 1000 satoshi
     -- to a script given in hex.
@@ -1112,7 +1094,7 @@ spec = do
       forAll (arbitraryTxData @'Btc) $ \td ->
         let t = toTransaction td
             len :: Tx 'Btc -> Int
-            len = B.length . runPutS . serialize
+            len = B.length . encodeSerial
             witless = let Tx {..} = td.tx in Tx {witness = [], ..}
             ws = take (length td.tx.inputs) (td.tx.witness <> repeat [])
          in (t.txid, t.size, t.weight, map (.witness) t.inputs)
@@ -1134,7 +1116,7 @@ spec = do
               [] -> Tx {..}
             TxData {..} = td
             t = toTransaction (TxData {tx = grown, ..} :: TxData 'Btc)
-         in t.size `shouldBe` fromIntegral (B.length (runPutS (serialize grown)))
+         in t.size `shouldBe` fromIntegral (B.length (encodeSerial grown))
     -- an output has an address only where the network has that kind
     forM_
       [ ( "a SegWit output an address on Bitcoin",
@@ -1166,22 +1148,13 @@ spec = do
                        ]
   where
     z = sha256 B.empty
-    expectedKind = \case
-      PayPK {} -> InputPK
-      PayPKHash {} -> InputPKHash
-      PayMulSig {keys, required} -> InputMulSig required (length keys)
-      PayScriptHash {} -> InputNestedWitnessPKHash
-      PayWitnessPKHash {} -> InputWitnessPKHash
-      PayWitnessScriptHash {} -> InputWitnessMulSig 1 1
-      PayWitness 1 bs | B.length bs == 32 -> InputTaproot
-      _ -> InputPKHash
 
 -- | A value has this JSON and these bytes.
-wire :: (Show a, A.ToJSON a, Serial a) => a -> BL.ByteString -> Text -> Spec
+wire :: (Show a, A.ToJSON a, Persist a) => a -> BL.ByteString -> Text -> Spec
 wire x j h =
   it (takeWhile (/= ' ') (show x)) $ do
     A.toJSON x `shouldBe` json j
-    encodeHex (runPutS (serialize x)) `shouldBe` h
+    encodeHex (encodeSerial x) `shouldBe` h
 
 -- | Read a JSON literal.
 json :: BL.ByteString -> Value

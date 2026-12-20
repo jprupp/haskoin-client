@@ -11,8 +11,8 @@
 - No Cabal or Stack tests: validate with one pass of `haskell-dev test` and `haskell-dev docs`.
 - **Temporary:** haskoin-core 5.0.0 is not released. `flake.nix` takes it from the master of
   jprupp/haskoin-core (the commit is in `flake.lock`), and `stack.yaml` names the same commit
-  (b81c7b54, jprupp/haskoin-core#513). `package.yaml` bounds it `>= 4.0.0 && < 5.1`. When it is on
-  Hackage: the tag `v5.0.0`, `haskoin-core-5.0.0` and `>= 5.0.0 && < 5.1`.
+  (0dae48d4, branch `one-encoding`, jprupp/haskoin-core#515). `package.yaml` bounds it
+  `>= 4.0.0 && < 5.1`. When it is on Hackage: the tag `v5.0.0`, `haskoin-core-5.0.0` and `>= 5.0.0 && < 5.1`.
 
 ## Where this comes from
 

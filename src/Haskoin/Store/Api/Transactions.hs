@@ -56,12 +56,10 @@ import Data.Aeson qualified as A
 import Data.Aeson.Encoding qualified as E
 import Data.ByteString.Char8 qualified as C
 import Data.ByteString.Lazy qualified as L
-import Data.Bytes.Get (isEmpty, runGetS)
-import Data.Bytes.Put (runPutS)
-import Data.Bytes.Serial (serialize)
 import Data.Char (isSpace)
 import Data.Foldable (fold)
 import Data.Maybe (isJust)
+import Data.Persist (put, runGet, runPut)
 import Data.Proxy (Proxy (..))
 import Data.Text (Text)
 import Data.Text qualified as T
@@ -92,7 +90,7 @@ import Haskoin.Store.Data (GenericResult, RawResult, Transaction)
 import Haskoin.Store.WebCommon
 import Haskoin.Transaction (Tx (..), TxHash, hexToTxHash)
 import Haskoin.Transaction.Builder (maxTxSize)
-import Haskoin.Util (decodeHex, encodeHex)
+import Haskoin.Util (decodeHex, encodeHex, isEmpty)
 import Network.HTTP.Types (status200, status202)
 import Warpy.Codec (Codec (..), bool, describedCodec, withCodecExamples)
 import Warpy.Endpoint (Endpoint, alsoPost, get, post)
@@ -294,7 +292,7 @@ txBody =
       schema = described "A transaction in hexadecimal; white space is ignored" (hexString Nothing),
       maxBytes = 2 * maxTxSize net + 4096,
       parse = readTx . C.filter (not . isSpace) . L.toStrict,
-      render = L.fromStrict . C.pack . T.unpack . encodeHex . runPutS . serialize,
+      render = L.fromStrict . C.pack . T.unpack . encodeHex . runPut . put,
       refuse = \tx ->
         if not net.segWit && not (null tx.witness)
           then Just (T.pack net.name <> " has no SegWit: a transaction with witnesses cannot be sent")
@@ -304,7 +302,7 @@ txBody =
     net = network :: Network n
     readTx bytes = case decodeHex (T.pack (C.unpack bytes)) of
       Nothing -> Left "Failed to parse request body"
-      Just raw -> either (const (Left "Failed to parse request body")) Right (runGetS whole raw)
+      Just raw -> either (const (Left "Failed to parse request body")) Right (runGet whole raw)
     whole = do
       tx <- getNetworkTx
       done <- isEmpty

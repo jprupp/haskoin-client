@@ -51,9 +51,6 @@ module Haskoin.Store.Api.Binfo.Params
 where
 
 import Control.Applicative ((<|>))
-import Data.Bytes.Put (runPutS)
-import Data.Bytes.Serial (serialize)
-import Data.Serialize qualified as S
 import Data.Text (Text)
 import Data.Text qualified as T
 import Data.Time (Day, defaultTimeLocale, formatTime, utctDay)
@@ -83,7 +80,7 @@ import Haskoin.Store.Data
     parseBinfoTxId,
   )
 import Haskoin.Transaction (txHashToHex)
-import Haskoin.Util (decodeHex, decodeSerial, encodeHex)
+import Haskoin.Util (decodeHex, decodeSerial, encodeHex, encodeSerial)
 import Numeric.Natural (Natural)
 import Warpy.Codec (Codec (..), withCodecExamples)
 import Warpy.Schema (anyOf, decimalString, described, enum, hexString, integerBetween, string)
@@ -147,7 +144,7 @@ hash160Codec =
       schema = described "A hash of 160 bits, in hexadecimal" (hexString (Just 40)),
       parse = \t ->
         maybe (Left "not a hash of 160 bits") Right (decodeHex t >>= either (const Nothing) Just . decodeSerial),
-      render = encodeHex . S.encode,
+      render = encodeHex . encodeSerial,
       refuse = const Nothing,
       examples = []
     }
@@ -160,7 +157,7 @@ pubKeyCodec =
     { name = "PublicKey",
       schema = described "A public key, in hexadecimal" (anyOf [hexString (Just 66), hexString (Just 130)]),
       parse = \t -> maybe (Left "not a public key") Right (decodeHex t >>= either (const Nothing) Just . decodeSerial),
-      render = encodeHex . runPutS . serialize,
+      render = encodeHex . encodeSerial,
       refuse = const Nothing,
       examples = []
     }

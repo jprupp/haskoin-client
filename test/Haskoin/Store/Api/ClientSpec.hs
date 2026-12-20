@@ -19,8 +19,6 @@ import Control.Exception (bracket)
 import Data.Aeson qualified as A
 import Data.ByteString (ByteString)
 import Data.ByteString qualified as B
-import Data.Bytes.Put (runPutS)
-import Data.Bytes.Serial (serialize)
 import Data.HashMap.Strict qualified as HashMap
 import Data.IORef (IORef, atomicModifyIORef', modifyIORef', newIORef, readIORef, writeIORef)
 import Data.Text qualified as T
@@ -88,7 +86,7 @@ freshRaw :: (Eq i, Show i) => String -> Endpoint i (Stream ByteString) -> i -> B
 freshRaw n e i b =
   Case n e i (streamOf (inParts bytes)) (\sc e' -> fmap (fmap B.concat) . storeStrict sc e') bytes
   where
-    bytes = runPutS (serialize b)
+    bytes = encodeSerial b
 
 -- | The case of @\/blockchain\/rawblock@: a block of Blockchain.info in
 -- parts, read back whole. One route serves an endpoint, so the answer in
@@ -178,7 +176,7 @@ spec = do
         storeStrict sc (getBlockRaw net) (GetBlockRaw hash)
           >>= (`shouldSatisfy` \case Left (AnswerTooLarge _) -> True; _ -> False)
   describe "Calls that recover" $ do
-    block <- runIO (generate (runPutS . serialize <$> arbitraryBlock @'Bch))
+    block <- runIO (generate (encodeSerial <$> arbitraryBlock @'Bch))
     let best = [serve (getBlockBestRaw net) (\_ -> return (streamOf (inParts block)))]
     it "wait the Retry-After of a 429 and ask again, with a recovery set" $ do
       asked <- newIORef 0
@@ -425,7 +423,7 @@ allCases bals =
       fresh "Q hashtoaddress" (Q.getHashAddress @'Bch) <$> arbitraryHash160 <*> address,
       fresh "Q addrpubkey" (Q.getPubKeyAddress @'Bch) <$> (snd <$> arbitraryKeyPair) <*> address,
       fresh "Q pubkeyaddr" (Q.getAddressPubKey @'Bch) <$> address <*> pure "02aa",
-      fresh "Q hashpubkey" Q.getPubKeyHash "02aa" <$> (encodeHex . runPutS . serialize <$> arbitraryHash160),
+      fresh "Q hashpubkey" Q.getPubKeyHash "02aa" <$> (encodeHex . encodeSerial <$> arbitraryHash160),
       fresh "Q getblockcount" Q.getBlockCount () <$> arbitrary,
       fresh "Q latesthash" Q.getLatestHash () <$> arbitraryBlockHash,
       fresh "Q bcperblock" Q.getBlockSubsidy () <$> pure 3.125,

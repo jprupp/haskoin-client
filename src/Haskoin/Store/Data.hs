@@ -20,8 +20,8 @@
 --
 -- Most types have two encodings:
 --
--- * binary ('Serial', 'Binary' and 'Serialize' instances), for the types that
---   the server keeps in its database and its caches, and only for those;
+-- * binary ('Persist' instances), for the types that the server keeps in its
+--   database and its caches, and only for those;
 -- * JSON ('ToJSON' and 'FromJSON' instances), the encoding of the API;
 --
 -- The types that hold addresses or transactions take their network as a
@@ -32,15 +32,9 @@
 -- 'ToJSON' instances always write the network's own form (CashAddr on
 -- Bitcoin Cash), never the legacy one.
 --
--- The binary encoding is written once for each type, in its 'Serial'
--- instance, for any monad. The 'Serialize' instances of these types run
--- that code on a buffer directly, with 'putDirect' and 'getDirect' of
--- "Haskoin.Util.Direct", not through the builder of cereal; they give the
--- same bytes and the same errors. The smallest records, of two or three
--- fields, are only read that way. To write or read a record on its own,
--- use 'encodeSerial' and 'decodeSerial'. The 'Serial' methods are marked
--- @INLINEABLE@ so that GHC can compile them for those functions wherever
--- they are called.
+-- The binary encoding is written once for each type, in its 'Persist'
+-- instance. To write or read a record on its own, use 'encodeSerial' and
+-- 'decodeSerial'.
 --
 -- Types whose names start with @Binfo@ belong to the API compatible with
 -- Blockchain.info.
@@ -220,15 +214,11 @@ import Data.Aeson
 import Data.Aeson qualified as A
 import Data.Aeson.Encoding qualified as A
 import Data.Aeson.KeyMap qualified as KeyMap
-import Data.Aeson.Types (Pair, Parser, parseMaybe)
-import Data.Binary (Binary (get, put))
+import Data.Aeson.Types (Parser, parseMaybe)
 import Data.Bits (Bits (..))
 import Data.Bool (bool)
 import Data.ByteString (ByteString)
 import Data.ByteString qualified as B
-import Data.Bytes.Get
-import Data.Bytes.Put
-import Data.Bytes.Serial
 import Data.Default (Default (..))
 import Data.Foldable (find, toList)
 import Data.Function (on)
@@ -248,9 +238,9 @@ import Data.Maybe
     maybeToList,
   )
 import Data.Ord qualified as Ord
+import Data.Persist (Get, Persist (..), Put, getBE, getByteString, putBE, putByteString, runGet, runPut, runPutLazy)
 import Data.Proxy (Proxy (..))
 import Data.Sequence qualified as Seq
-import Data.Serialize (Serialize (..))
 import Data.String.Conversions (cs)
 import Data.Text (Text)
 import Data.Text qualified as T
@@ -266,11 +256,10 @@ import Data.Time.Format
     formatTime,
     parseTimeM,
   )
-import Data.Word (Word32, Word64)
+import Data.Word (Word32, Word64, Word8)
 import GHC.Generics (Generic)
 import GHC.Records (HasField (..))
 import Haskoin
-import Haskoin.Util.Direct (getDirect, putDirect)
 -- The fields of the records of the API, which record wildcards bind, have
 -- the names of these functions.
 import Prelude hiding (head, last, max, min, sequence)
@@ -320,29 +309,19 @@ deriveTypeToText DeriveP2SH = "compat"
 deriveTypeToText DeriveP2WPKH = "segwit"
 deriveTypeToText DeriveP2TR = "taproot"
 
-instance Serial DeriveType where
-  {-# INLINEABLE serialize #-}
-  {-# INLINEABLE deserialize #-}
-  serialize DeriveNormal = putWord8 0x00
-  serialize DeriveP2SH = putWord8 0x01
-  serialize DeriveP2WPKH = putWord8 0x02
-  serialize DeriveP2TR = putWord8 0x03
+instance Persist DeriveType where
+  put DeriveNormal = put @Word8 0x00
+  put DeriveP2SH = put @Word8 0x01
+  put DeriveP2WPKH = put @Word8 0x02
+  put DeriveP2TR = put @Word8 0x03
 
-  deserialize =
-    getWord8 >>= \case
+  get =
+    get @Word8 >>= \case
       0x00 -> return DeriveNormal
       0x01 -> return DeriveP2SH
       0x02 -> return DeriveP2WPKH
       0x03 -> return DeriveP2TR
       x -> fail ("Unknown derivation type: " <> show x)
-
-instance Binary DeriveType where
-  put = serialize
-  get = deserialize
-
-instance Serialize DeriveType where
-  put = serialize
-  get = deserialize
 
 instance Default DeriveType where
   def = DeriveNormal
@@ -359,46 +338,36 @@ data XPubSpec = XPubSpec
 instance Hashable XPubSpec where
   hashWithSalt i = hashWithSalt i . (.key.key)
 
-instance Serial XPubSpec where
-  {-# INLINEABLE serialize #-}
-  {-# INLINEABLE deserialize #-}
-  serialize XPubSpec {key = k, deriv = t} = do
-    putWord8 k.depth
-    serialize k.parent
-    putWord32be k.index
-    serialize k.chain
+instance Persist XPubSpec where
+  put XPubSpec {key = k, deriv = t} = do
+    put @Word8 k.depth
+    put k.parent
+    putBE @Word32 k.index
+    put k.chain
     putByteString k.key.get
-    serialize t
-  deserialize = do
-    depth <- getWord8
-    parent <- deserialize
-    index <- getWord32be
-    chain <- deserialize
+    put t
+  get = do
+    depth <- get @Word8
+    parent <- get
+    index <- getBE @Word32
+    chain <- get
     -- The internal form of libsecp256k1, as the key was stored; pubKey
     -- checks that it is one
     key <- maybe (fail "XPubSpec: not a public key") return . pubKey =<< getByteString 64
-    deriv <- deserialize
+    deriv <- get
     return XPubSpec {key = XPubKey {..}, deriv}
-
-instance Serialize XPubSpec where
-  put x = putDirect (serialize x)
-  get = getDirect deserialize
-
-instance Binary XPubSpec where
-  put = serialize
-  get = deserialize
 
 -- | Seconds since the Unix epoch.
 type UnixTime = Word64
 
 -- | Binary such that ordering is inverted.
-putUnixTime :: (MonadPut m) => Word64 -> m ()
-putUnixTime w = putWord64be $ maxBound - w
+putUnixTime :: Word64 -> Put ()
+putUnixTime w = putBE @Word64 $ maxBound - w
 {-# INLINE putUnixTime #-}
 
 -- | Inverse of 'putUnixTime'.
-getUnixTime :: (MonadGet m) => m Word64
-getUnixTime = (maxBound -) <$> getWord64be
+getUnixTime :: Get Word64
+getUnixTime = (maxBound -) <$> getBE @Word64
 {-# INLINE getUnixTime #-}
 
 -- | Reference to a block where a transaction is stored.
@@ -417,18 +386,16 @@ data BlockRef
   deriving (Show, Read, Eq, Ord, Generic, Hashable, NFData)
 
 -- | Serial entities will sort in reverse order.
-instance Serial BlockRef where
-  {-# INLINEABLE serialize #-}
-  {-# INLINEABLE deserialize #-}
-  serialize MemRef {timestamp = t} = do
-    putWord8 0x00
+instance Persist BlockRef where
+  put MemRef {timestamp = t} = do
+    put @Word8 0x00
     putUnixTime t
-  serialize BlockRef {height = h, position = p} = do
-    putWord8 0x01
-    putWord32be (maxBound - h)
-    putWord32be (maxBound - p)
-  deserialize =
-    getWord8 >>= \case
+  put BlockRef {height = h, position = p} = do
+    put @Word8 0x01
+    putBE @Word32 (maxBound - h)
+    putBE @Word32 (maxBound - p)
+  get =
+    get @Word8 >>= \case
       0x00 -> getmemref
       0x01 -> getblockref
       _ -> fail "Cannot decode BlockRef"
@@ -436,17 +403,9 @@ instance Serial BlockRef where
       getmemref = do
         MemRef <$> getUnixTime
       getblockref = do
-        h <- (maxBound -) <$> getWord32be
-        p <- (maxBound -) <$> getWord32be
+        h <- (maxBound -) <$> getBE @Word32
+        p <- (maxBound -) <$> getBE @Word32
         return BlockRef {height = h, position = p}
-
-instance Serialize BlockRef where
-  put = serialize
-  get = getDirect deserialize
-
-instance Binary BlockRef where
-  put = serialize
-  get = deserialize
 
 -- | Whether a position is in a block rather than in the mempool.
 confirmed :: BlockRef -> Bool
@@ -454,13 +413,7 @@ confirmed BlockRef {} = True
 confirmed MemRef {} = False
 
 instance ToJSON BlockRef where
-  toJSON BlockRef {height = h, position = p} =
-    A.object
-      [ "height" .= h,
-        "position" .= p
-      ]
-  toJSON MemRef {timestamp = t} =
-    A.object ["mempool" .= t]
+  toJSON = encodingToValue . toEncoding
   toEncoding BlockRef {height = h, position = p} =
     A.pairs $
       mconcat
@@ -491,30 +444,16 @@ data TxRef = TxRef
   }
   deriving (Show, Eq, Ord, Generic, Hashable, NFData)
 
-instance Serial TxRef where
-  {-# INLINEABLE serialize #-}
-  {-# INLINEABLE deserialize #-}
-  serialize (TxRef b h) = do
-    serialize b
-    serialize h
+instance Persist TxRef where
+  put (TxRef b h) = do
+    put b
+    put h
 
-  deserialize =
-    TxRef <$> deserialize <*> deserialize
-
-instance Binary TxRef where
-  put = serialize
-  get = deserialize
-
-instance Serialize TxRef where
-  put = serialize
-  get = getDirect deserialize
+  get =
+    TxRef <$> get <*> get
 
 instance ToJSON TxRef where
-  toJSON x =
-    A.object
-      [ "txid" .= x.txid,
-        "block" .= x.block
-      ]
+  toJSON = encodingToValue . toEncoding
   toEncoding btx =
     A.pairs $
       mconcat
@@ -547,33 +486,23 @@ data Balance (n :: Net) = Balance
   }
   deriving (Show, Read, Eq, Ord, Generic, Hashable, NFData)
 
-instance (KnownNetwork n) => Serial (Balance n) where
-  {-# INLINEABLE serialize #-}
-  {-# INLINEABLE deserialize #-}
-  serialize b = do
-    serialize b.address
-    putWord64be b.confirmed.get
-    putWord64be b.unconfirmed.get
-    putWord64be b.utxo
-    putWord64be b.txs
-    putWord64be b.received.get
+instance (KnownNetwork n) => Persist (Balance n) where
+  put b = do
+    put b.address
+    putBE @Word64 b.confirmed.get
+    putBE @Word64 b.unconfirmed.get
+    putBE @Word64 b.utxo
+    putBE @Word64 b.txs
+    putBE @Word64 b.received.get
 
-  deserialize = do
-    address <- deserialize
-    conf <- Satoshi <$> getWord64be
-    unconfirmed <- Satoshi <$> getWord64be
-    utxo <- getWord64be
-    txs <- getWord64be
-    received <- Satoshi <$> getWord64be
+  get = do
+    address <- get
+    conf <- Satoshi <$> getBE @Word64
+    unconfirmed <- Satoshi <$> getBE @Word64
+    utxo <- getBE @Word64
+    txs <- getBE @Word64
+    received <- Satoshi <$> getBE @Word64
     return Balance {confirmed = conf, ..}
-
-instance (KnownNetwork n) => Binary (Balance n) where
-  put = serialize
-  get = deserialize
-
-instance (KnownNetwork n) => Serialize (Balance n) where
-  put x = putDirect (serialize x)
-  get = getDirect deserialize
 
 -- | Balance of an address that was never used.
 zeroBalance :: Address n -> Balance n
@@ -649,51 +578,30 @@ data TokenBalance (n :: Net) = TokenBalance
   }
   deriving (Show, Read, Eq, Ord, Generic, Hashable, NFData)
 
-instance (KnownNetwork n) => Serial (TokenBalance n) where
-  {-# INLINEABLE serialize #-}
-  {-# INLINEABLE deserialize #-}
-  serialize b = do
-    serialize b.address
-    serialize b.category
-    putWord64be b.confirmedTokens.get
-    putWord64be b.unconfirmedTokens.get
-    putWord64be b.nfts
-    putWord64be b.tokenUtxo
-    putWord64be b.tokenTxs
-    putWord64be b.receivedTokens.get
+instance (KnownNetwork n) => Persist (TokenBalance n) where
+  put b = do
+    put b.address
+    put b.category
+    putBE @Word64 b.confirmedTokens.get
+    putBE @Word64 b.unconfirmedTokens.get
+    putBE @Word64 b.nfts
+    putBE @Word64 b.tokenUtxo
+    putBE @Word64 b.tokenTxs
+    putBE @Word64 b.receivedTokens.get
 
-  deserialize = do
-    address <- deserialize
-    category <- deserialize
-    confirmedTokens <- TokenAmount <$> getWord64be
-    unconfirmedTokens <- TokenAmount <$> getWord64be
-    nfts <- getWord64be
-    tokenUtxo <- getWord64be
-    tokenTxs <- getWord64be
-    receivedTokens <- TokenAmount <$> getWord64be
+  get = do
+    address <- get
+    category <- get
+    confirmedTokens <- TokenAmount <$> getBE @Word64
+    unconfirmedTokens <- TokenAmount <$> getBE @Word64
+    nfts <- getBE @Word64
+    tokenUtxo <- getBE @Word64
+    tokenTxs <- getBE @Word64
+    receivedTokens <- TokenAmount <$> getBE @Word64
     return TokenBalance {..}
 
-instance (KnownNetwork n) => Binary (TokenBalance n) where
-  put = serialize
-  get = deserialize
-
-instance (KnownNetwork n) => Serialize (TokenBalance n) where
-  put x = putDirect (serialize x)
-  get = getDirect deserialize
-
 instance (KnownNetwork n) => ToJSON (TokenBalance n) where
-  toJSON b =
-    A.object
-      [ "address" .= toJSON b.address,
-        "category" .= b.category,
-        "confirmed" .= show b.confirmedTokens.get,
-        "unconfirmed" .= show b.unconfirmedTokens.get,
-        "nfts" .= b.nfts,
-        "utxo" .= b.tokenUtxo,
-        "txs" .= b.tokenTxs,
-        "received" .= show b.receivedTokens.get
-      ]
-
+  toJSON = encodingToValue . toEncoding
   toEncoding b =
     A.pairs $
       mconcat
@@ -749,28 +657,13 @@ scriptTokens p script
 -- | The @token@ field of the JSON of an output: on the Bitcoin Cash networks
 -- only, so that the JSON of the other networks has no such field, and @null@
 -- for an output without tokens.
-tokenPairs :: (KnownNetwork n) => proxy n -> ByteString -> [Pair]
-tokenPairs p script
-  | isJust (networkOf p).cashAddrPrefix = ["token" .= scriptTokens p script]
-  | otherwise = []
-
--- | 'tokenPairs' as an encoding.
 tokenSeries :: (KnownNetwork n) => proxy n -> ByteString -> A.Series
 tokenSeries p script
   | isJust (networkOf p).cashAddrPrefix = "token" `A.pair` toEncoding (scriptTokens p script)
   | otherwise = mempty
 
 instance (KnownNetwork n) => ToJSON (Balance n) where
-  toJSON b =
-    A.object
-      [ "address" .= toJSON b.address,
-        "confirmed" .= b.confirmed,
-        "unconfirmed" .= b.unconfirmed,
-        "utxo" .= b.utxo,
-        "txs" .= b.txs,
-        "received" .= b.received
-      ]
-
+  toJSON = encodingToValue . toEncoding
   toEncoding b =
     A.pairs $
       mconcat
@@ -808,96 +701,24 @@ data Unspent (n :: Net) = Unspent
   }
   deriving (Show, Eq, Ord, Generic, Hashable, NFData)
 
-instance (KnownNetwork n) => Serial (Unspent n) where
-  {-# INLINEABLE serialize #-}
-  {-# INLINEABLE deserialize #-}
-  serialize u = do
-    serialize u.block
-    serialize u.outpoint
-    putWord64be u.value.get
+instance (KnownNetwork n) => Persist (Unspent n) where
+  put u = do
+    put u.block
+    put u.outpoint
+    putBE @Word64 u.value.get
     putLengthBytes u.script
-    putMaybe serialize u.address
+    putMaybe put u.address
 
-  deserialize = do
-    block <- deserialize
-    outpoint <- deserialize
-    value <- Satoshi <$> getWord64be
+  get = do
+    block <- get
+    outpoint <- get
+    value <- Satoshi <$> getBE @Word64
     script <- getLengthBytes
-    address <- getMaybe deserialize
+    address <- getMaybe get
     return Unspent {..}
 
-instance (KnownNetwork n) => Binary (Unspent n) where
-  put = serialize
-  get = deserialize
-
-instance (KnownNetwork n) => Serialize (Unspent n) where
-  put x = putDirect (serialize x)
-  get = getDirect deserialize
-
-instance Coin (Unspent n) where
-  coinValue = (.value)
-  coinInputKind = scriptInputKind . (.script)
-
--- | Kind of the input that spends an output with this script, for fee
--- estimation. It is read from the shape of the script bytes, without
--- parsing public keys. A script hash or witness script hash does not tell
--- what it hides, so it is taken for the most common case: a nested witness
--- public key hash, or a one-of-one witness multisig. Any other script
--- counts as a public key hash.
-scriptInputKind :: ByteString -> InputKind
-scriptInputKind s
-  | len == 25 && B.take 3 s == B.pack [0x76, 0xa9, 0x14] && B.drop 23 s == B.pack [0x88, 0xac] =
-      InputPKHash
-  | len == 23 && B.take 2 s == B.pack [0xa9, 0x14] && B.last s == 0x87 =
-      InputNestedWitnessPKHash
-  | len == 22 && B.take 2 s == B.pack [0x00, 0x14] =
-      InputWitnessPKHash
-  | len == 34 && B.take 2 s == B.pack [0x00, 0x20] =
-      InputWitnessMulSig 1 1
-  | len == 34 && B.take 2 s == B.pack [0x51, 0x20] =
-      InputTaproot
-  | (len == 35 && B.head s == 0x21 || len == 67 && B.head s == 0x41) && B.last s == 0xac =
-      InputPK
-  | Right (Script ops) <- runGetS deserialize s,
-    Just (m, n) <- multisig ops =
-      InputMulSig m n
-  | otherwise =
-      InputPKHash
-  where
-    len = B.length s
-    multisig (op_m : rest)
-      | Just m <- op_int op_m,
-        (op_n : [OP_CHECKMULTISIG]) <- drop (length rest - 2) rest,
-        Just n <- op_int op_n,
-        keys <- take (length rest - 2) rest,
-        length keys == n,
-        all is_key keys,
-        m >= 1,
-        m <= n =
-          Just (m, n)
-    multisig _ = Nothing
-    -- OP_1 to OP_16, or a one-byte push for counts above 16
-    op_int op = case scriptOpToInt op of
-      Right i -> Just i
-      Left _ -> case pushOpData op of
-        Just b | B.length b == 1 -> Just (fromIntegral (B.head b))
-        _ -> Nothing
-    is_key op = case pushOpData op of
-      Just k -> B.length k == 33 || B.length k == 65
-      Nothing -> False
-
 instance (KnownNetwork n) => ToJSON (Unspent n) where
-  toJSON u =
-    A.object $
-      [ "address" .= fmap toJSON u.address,
-        "block" .= u.block,
-        "txid" .= u.outpoint.hash,
-        "index" .= u.outpoint.index,
-        "pkscript" .= encodeHex u.script,
-        "value" .= u.value
-      ]
-        <> tokenPairs (Proxy @n) u.script
-
+  toJSON = encodingToValue . toEncoding
   toEncoding u =
     A.pairs $
       mconcat
@@ -948,41 +769,31 @@ data BlockData (n :: Net) = BlockData
   }
   deriving (Show, Read, Eq, Ord, Generic, Hashable, NFData)
 
-instance Serial (BlockData n) where
-  {-# INLINEABLE serialize #-}
-  {-# INLINEABLE deserialize #-}
-  serialize b = do
-    putWord32be b.height
-    serialize b.main
+instance Persist (BlockData n) where
+  put b = do
+    putBE @Word32 b.height
+    put b.main
     putInteger b.work
-    serialize b.header
-    putWord32be b.size
-    putWord32be b.weight
-    putList serialize b.txs
-    putWord64be b.outputs.get
-    putWord64be b.fee.get
-    putWord64be b.subsidy.get
+    put b.header
+    putBE @Word32 b.size
+    putBE @Word32 b.weight
+    putList put b.txs
+    putBE @Word64 b.outputs.get
+    putBE @Word64 b.fee.get
+    putBE @Word64 b.subsidy.get
 
-  deserialize = do
-    height <- getWord32be
-    main <- deserialize
+  get = do
+    height <- getBE @Word32
+    main <- get
     work <- getInteger
-    header <- deserialize
-    size <- getWord32be
-    weight <- getWord32be
-    txs <- getList deserialize
-    outputs <- Satoshi <$> getWord64be
-    fee <- Satoshi <$> getWord64be
-    subsidy <- Satoshi <$> getWord64be
+    header <- get
+    size <- getBE @Word32
+    weight <- getBE @Word32
+    txs <- getList get
+    outputs <- Satoshi <$> getBE @Word64
+    fee <- Satoshi <$> getBE @Word64
+    subsidy <- Satoshi <$> getBE @Word64
     return BlockData {..}
-
-instance Serialize (BlockData n) where
-  put x = putDirect (serialize x)
-  get = getDirect deserialize
-
-instance Binary (BlockData n) where
-  put = serialize
-  get = deserialize
 
 instance FromJSON (BlockData n) where
   parseJSON =
@@ -1007,26 +818,7 @@ instance FromJSON (BlockData n) where
       return BlockData {header = BlockHeader {..}, ..}
 
 instance (KnownNetwork n) => ToJSON (BlockData n) where
-  toJSON b =
-    A.object $
-      [ "hash" .= headerHash b.header,
-        "height" .= b.height,
-        "mainchain" .= b.main,
-        "previous" .= b.header.prev,
-        "time" .= b.header.timestamp,
-        "version" .= b.header.version,
-        "bits" .= b.header.bits,
-        "nonce" .= b.header.nonce,
-        "size" .= b.size,
-        "tx" .= b.txs,
-        "merkle" .= TxHash b.header.merkle,
-        "subsidy" .= b.subsidy,
-        "fees" .= b.fee,
-        "outputs" .= b.outputs,
-        "work" .= b.work
-      ]
-        <> ["weight" .= b.weight | (network @n).segWit]
-
+  toJSON = encodingToValue . toEncoding
   toEncoding b =
     A.pairs $
       mconcat
@@ -1098,33 +890,7 @@ isCoinbase StoreCoinbase {} = True
 isCoinbase StoreInput {} = False
 
 instance (KnownNetwork n) => ToJSON (StoreInput n) where
-  toJSON StoreInput {..} =
-    A.object $
-      [ "coinbase" .= False,
-        "txid" .= outpoint.hash,
-        "output" .= outpoint.index,
-        "sigscript" .= String (encodeHex script),
-        "sequence" .= sequence,
-        "pkscript" .= String (encodeHex pkscript),
-        "value" .= value,
-        "address" .= (toJSON <$> address),
-        "witness" .= map encodeHex witness
-      ]
-        <> tokenPairs (Proxy @n) pkscript
-  toJSON StoreCoinbase {..} =
-    A.object $
-      [ "coinbase" .= True,
-        "txid" .= outpoint.hash,
-        "output" .= outpoint.index,
-        "sigscript" .= String (encodeHex script),
-        "sequence" .= sequence,
-        "pkscript" .= Null,
-        "value" .= Null,
-        "address" .= Null,
-        "witness" .= map encodeHex witness
-      ]
-        <> tokenPairs (Proxy @n) B.empty
-
+  toJSON = encodingToValue . toEncoding
   toEncoding StoreInput {..} =
     A.pairs $
       mconcat
@@ -1188,28 +954,14 @@ data Spender = Spender
   }
   deriving (Show, Read, Eq, Ord, Generic, Hashable, NFData)
 
-instance Serial Spender where
-  {-# INLINEABLE serialize #-}
-  {-# INLINEABLE deserialize #-}
-  serialize s = do
-    serialize s.txid
-    putWord32be s.index
-  deserialize = Spender <$> deserialize <*> getWord32be
-
-instance Serialize Spender where
-  put = serialize
-  get = getDirect deserialize
-
-instance Binary Spender where
-  put = serialize
-  get = deserialize
+instance Persist Spender where
+  put s = do
+    put s.txid
+    putBE @Word32 s.index
+  get = Spender <$> get <*> getBE @Word32
 
 instance ToJSON Spender where
-  toJSON s =
-    A.object
-      [ "txid" .= s.txid,
-        "input" .= s.index
-      ]
+  toJSON = encodingToValue . toEncoding
   toEncoding s =
     A.pairs $
       mconcat
@@ -1236,16 +988,7 @@ data StoreOutput (n :: Net) = StoreOutput
   deriving (Show, Read, Eq, Ord, Generic, Hashable, NFData)
 
 instance (KnownNetwork n) => ToJSON (StoreOutput n) where
-  toJSON o =
-    A.object $
-      [ "address" .= (toJSON <$> o.address),
-        "pkscript" .= encodeHex o.script,
-        "value" .= o.value,
-        "spent" .= isJust o.spender,
-        "spender" .= o.spender
-      ]
-        <> tokenPairs (Proxy @n) o.script
-
+  toJSON = encodingToValue . toEncoding
   toEncoding o =
     A.pairs $
       mconcat
@@ -1277,24 +1020,14 @@ data Prev = Prev
   }
   deriving (Show, Eq, Ord, Generic, Hashable, NFData)
 
-instance Serial Prev where
-  {-# INLINEABLE serialize #-}
-  {-# INLINEABLE deserialize #-}
-  serialize p = do
+instance Persist Prev where
+  put p = do
     putLengthBytes p.script
-    putWord64be p.value.get
-  deserialize = do
+    putBE @Word64 p.value.get
+  get = do
     script <- getLengthBytes
-    value <- Satoshi <$> getWord64be
+    value <- Satoshi <$> getBE @Word64
     return Prev {..}
-
-instance Binary Prev where
-  put = serialize
-  get = deserialize
-
-instance Serialize Prev where
-  put = serialize
-  get = getDirect deserialize
 
 -- | Input with information about the output it spends, which is missing for a coinbase.
 toInput :: (KnownNetwork n) => TxIn -> Maybe Prev -> WitnessStack -> StoreInput n
@@ -1345,34 +1078,24 @@ data TxData (n :: Net) = TxData
   }
   deriving (Show, Eq, Ord, Generic, NFData)
 
-instance (KnownNetwork n) => Serial (TxData n) where
-  {-# INLINEABLE serialize #-}
-  {-# INLINEABLE deserialize #-}
-  serialize t = do
-    serialize t.block
-    serialize t.tx
-    putIntMap (putWord64be . fromIntegral) serialize t.prevs
-    serialize t.deleted
-    serialize t.rbf
-    putWord64be t.timestamp
-    putIntMap (putWord64be . fromIntegral) serialize t.spenders
-  deserialize = do
-    block <- deserialize
-    tx <- deserialize
-    prevs <- getIntMap (fromIntegral <$> getWord64be) deserialize
-    deleted <- deserialize
-    rbf <- deserialize
-    timestamp <- getWord64be
-    spenders <- getIntMap (fromIntegral <$> getWord64be) deserialize
+instance (KnownNetwork n) => Persist (TxData n) where
+  put t = do
+    put t.block
+    put t.tx
+    putIntMap (putBE @Word64 . fromIntegral) put t.prevs
+    put t.deleted
+    put t.rbf
+    putBE @Word64 t.timestamp
+    putIntMap (putBE @Word64 . fromIntegral) put t.spenders
+  get = do
+    block <- get
+    tx <- get
+    prevs <- getIntMap (fromIntegral <$> getBE @Word64) get
+    deleted <- get
+    rbf <- get
+    timestamp <- getBE @Word64
+    spenders <- getIntMap (fromIntegral <$> getBE @Word64) get
     return TxData {..}
-
-instance (KnownNetwork n) => Serialize (TxData n) where
-  put x = putDirect (serialize x)
-  get = getDirect deserialize
-
-instance (KnownNetwork n) => Binary (TxData n) where
-  put = serialize
-  get = deserialize
 
 -- | A whole number written in decimal digits and nothing else, if it fits
 -- its type. 'Text.Read.readMaybe' also takes a sign, hexadecimal and
@@ -1409,14 +1132,6 @@ unixSeconds t
   | otherwise = Just (fromInteger s)
   where
     s = floor (utcTimeToPOSIXSeconds t) :: Integer
-
--- | Read one value from all of the bytes: bytes after it are an error.
-whole :: (Serial a) => ByteString -> Either String a
-whole = runGetS $ do
-  x <- deserialize
-  end <- isEmpty
-  unless end (fail "Bytes after the value")
-  return x
 
 -- | A difference that stops at zero. Amounts are unsigned, and one taken
 -- from a smaller one would wrap around to a number near 2^64.
@@ -1477,7 +1192,7 @@ toTransactionWithId txid t =
     g n o = toOutput o $ IntMap.lookup n t.spenders
 
 -- | The length of a transaction serialized, and its length without the
--- witness, counted from the lengths of its parts as 'serialize' writes
+-- witness, counted from the lengths of its parts as 'put' writes
 -- them: the witness, with its marker and flag, only if 'hasWitness', and
 -- one stack for each input.
 txSizes :: Tx n -> (Int, Int)
@@ -1568,22 +1283,7 @@ transactionData t =
       | otherwise = xs
 
 instance (KnownNetwork n) => ToJSON (Transaction n) where
-  toJSON t =
-    A.object
-      [ "txid" .= t.txid,
-        "size" .= t.size,
-        "version" .= t.version,
-        "locktime" .= t.locktime,
-        "fee" .= t.fee,
-        "inputs" .= map toJSON t.inputs,
-        "outputs" .= map toJSON t.outputs,
-        "block" .= t.block,
-        "deleted" .= t.deleted,
-        "time" .= t.timestamp,
-        "rbf" .= t.rbf,
-        "weight" .= t.weight
-      ]
-
+  toJSON = encodingToValue . toEncoding
   toEncoding t =
     A.pairs $
       mconcat
@@ -1627,32 +1327,17 @@ data XPubBal (n :: Net) = XPubBal
   }
   deriving (Show, Ord, Eq, Generic, NFData)
 
-instance (KnownNetwork n) => Serial (XPubBal n) where
-  {-# INLINEABLE serialize #-}
-  {-# INLINEABLE deserialize #-}
-  serialize b = do
-    putList putWord32be b.path
-    serialize b.balance
-  deserialize = do
-    path <- getList getWord32be
-    balance <- deserialize
+instance (KnownNetwork n) => Persist (XPubBal n) where
+  put b = do
+    putList (putBE @Word32) b.path
+    put b.balance
+  get = do
+    path <- getList (getBE @Word32)
+    balance <- get
     return XPubBal {..}
 
-instance (KnownNetwork n) => Serialize (XPubBal n) where
-  put x = putDirect (serialize x)
-  get = getDirect deserialize
-
-instance (KnownNetwork n) => Binary (XPubBal n) where
-  put = serialize
-  get = deserialize
-
 instance (KnownNetwork n) => ToJSON (XPubBal n) where
-  toJSON b =
-    A.object
-      [ "path" .= b.path,
-        "balance" .= toJSON b.balance
-      ]
-
+  toJSON = encodingToValue . toEncoding
   toEncoding b =
     A.pairs $
       mconcat
@@ -1677,12 +1362,7 @@ data XPubUnspent (n :: Net) = XPubUnspent
   deriving (Show, Eq, Ord, Generic, NFData)
 
 instance (KnownNetwork n) => ToJSON (XPubUnspent n) where
-  toJSON u =
-    A.object
-      [ "unspent" .= toJSON u.unspent,
-        "path" .= u.path
-      ]
-
+  toJSON = encodingToValue . toEncoding
   toEncoding u =
     A.pairs $
       mconcat
@@ -1715,21 +1395,7 @@ data XPubSummary = XPubSummary
   deriving (Eq, Show, Generic, NFData)
 
 instance ToJSON XPubSummary where
-  toJSON s =
-    A.object
-      [ "balance"
-          .= A.object
-            [ "confirmed" .= s.confirmed,
-              "unconfirmed" .= s.unconfirmed,
-              "received" .= s.received,
-              "utxo" .= s.utxo
-            ],
-        "indices"
-          .= A.object
-            [ "change" .= s.change,
-              "external" .= s.external
-            ]
-      ]
+  toJSON = encodingToValue . toEncoding
   toEncoding s =
     A.pairs $
       mconcat
@@ -1834,8 +1500,7 @@ instance HasField "degraded" Health Bool where
   getField h = h.ok && any (\c -> c.status == Degraded) h.checks
 
 instance ToJSON Health where
-  toJSON h =
-    A.object ["ok" .= h.ok, "degraded" .= h.degraded, "text" .= h.text, "checks" .= h.checks]
+  toJSON = encodingToValue . toEncoding
   toEncoding h =
     A.pairs ("ok" .= h.ok <> "degraded" .= h.degraded <> "text" .= h.text <> "checks" .= h.checks)
 
@@ -1903,14 +1568,7 @@ instance HasField "degraded" Check Bool where
   getField c = c.status == Degraded
 
 instance ToJSON Check where
-  toJSON c =
-    A.object
-      [ "type" .= checkType c.detail,
-        "ok" .= c.ok,
-        "degraded" .= c.degraded,
-        "text" .= c.text,
-        "data" .= detailData c.detail
-      ]
+  toJSON = encodingToValue . toEncoding
   toEncoding c =
     A.pairs $
       "type" .= checkType c.detail
@@ -1970,19 +1628,6 @@ checkType = \case
   FleetDetail _ -> "fleet"
   PricesDetail _ -> "prices"
   OtherDetail kind _ -> kind
-
--- | The @data@ of a check in the JSON.
-detailData :: Detail -> Value
-detailData = \case
-  ServiceDetail s -> toJSON s
-  PreparationDetail p -> toJSON p
-  NodeDetail n -> toJSON n
-  BlocksDetail b -> toJSON b
-  DatabaseDetail d -> toJSON d
-  MempoolDetail m -> toJSON m
-  FleetDetail f -> toJSON f
-  PricesDetail p -> toJSON p
-  OtherDetail _ v -> v
 
 -- | The @data@ of a check, written with its fields in their order.
 detailEncoding :: Detail -> A.Encoding
@@ -2078,7 +1723,7 @@ data ServiceHealth = ServiceHealth
   deriving (Show, Eq, Generic, NFData)
 
 instance ToJSON ServiceHealth where
-  toJSON = A.object . serviceHealthPairs
+  toJSON = encodingToValue . toEncoding
   toEncoding = A.pairs . mconcat . serviceHealthPairs
 
 -- | The fields of a t'ServiceHealth' in the JSON, in the order in which they are written.
@@ -2181,7 +1826,8 @@ phaseName = \case
   PrepareBootstrap -> "bootstrap"
 
 instance ToJSON PreparePhase where
-  toJSON = A.String . phaseName
+  toJSON = encodingToValue . toEncoding
+  toEncoding = A.text . phaseName
 
 instance FromJSON PreparePhase where
   parseJSON = A.withText "PreparePhase" $ \t ->
@@ -2189,7 +1835,7 @@ instance FromJSON PreparePhase where
       find ((== t) . phaseName) [minBound .. maxBound]
 
 instance ToJSON PreparationHealth where
-  toJSON = A.object . preparationHealthPairs
+  toJSON = encodingToValue . toEncoding
   toEncoding = A.pairs . mconcat . preparationHealthPairs
 
 -- | The fields of a t'PreparationHealth' in the JSON, in the order in which they are written.
@@ -2331,7 +1977,7 @@ following :: NodeHealth -> Bool
 following n = isNothing n.stop && isNothing n.checking
 
 instance ToJSON NodeHealth where
-  toJSON = A.object . nodeHealthPairs
+  toJSON = encodingToValue . toEncoding
   toEncoding = A.pairs . mconcat . nodeHealthPairs
 
 -- | The fields of a t'NodeHealth' in the JSON, in the order in which they are written.
@@ -2491,7 +2137,7 @@ blocksLag :: BlocksHealth -> Maybe Integer
 blocksLag b = (\top -> toInteger top - toInteger b.blocks) <$> b.headers
 
 instance ToJSON BlocksHealth where
-  toJSON = A.object . blocksHealthPairs
+  toJSON = encodingToValue . toEncoding
   toEncoding = A.pairs . mconcat . blocksHealthPairs
 
 -- | The fields of a t'BlocksHealth' in the JSON, in the order in which they are written.
@@ -2590,7 +2236,8 @@ data DatabaseWrites
   deriving (Show, Eq, Ord, Enum, Bounded, Generic, NFData)
 
 instance ToJSON DatabaseWrites where
-  toJSON = A.String . writesName
+  toJSON = encodingToValue . toEncoding
+  toEncoding = A.text . writesName
 
 instance FromJSON DatabaseWrites where
   parseJSON = A.withText "DatabaseWrites" $ \t ->
@@ -2652,7 +2299,7 @@ data DatabaseHealth = DatabaseHealth
   deriving (Show, Eq, Generic, NFData)
 
 instance ToJSON DatabaseHealth where
-  toJSON = A.object . databaseHealthPairs
+  toJSON = encodingToValue . toEncoding
   toEncoding = A.pairs . mconcat . databaseHealthPairs
 
 -- | The fields of a t'DatabaseHealth' in the JSON, in the order in which they are written.
@@ -2824,7 +2471,7 @@ data MempoolHealth = MempoolHealth
   deriving (Show, Eq, Generic, NFData)
 
 instance ToJSON MempoolHealth where
-  toJSON = A.object . mempoolHealthPairs
+  toJSON = encodingToValue . toEncoding
   toEncoding = A.pairs . mconcat . mempoolHealthPairs
 
 -- | The fields of a t'MempoolHealth' in the JSON, in the order in which they are written.
@@ -2947,7 +2594,7 @@ data FleetHealth = FleetHealth
   deriving (Show, Eq, Generic, NFData)
 
 instance ToJSON FleetHealth where
-  toJSON = A.object . fleetHealthPairs
+  toJSON = encodingToValue . toEncoding
   toEncoding = A.pairs . mconcat . fleetHealthPairs
 
 -- | The fields of a t'FleetHealth' in the JSON, in the order in which they are written.
@@ -3056,10 +2703,23 @@ priceUnavailable p = down p.ticker || down p.history
       _ -> False
 
 instance ToJSON PriceService where
-  toJSON = \case
-    PriceNotAsked -> A.object ["asked" .= False]
-    PriceUp age -> A.object ["asked" .= True, "up" .= True, "success-age" .= age]
-    PriceDown age -> A.object ["asked" .= True, "up" .= False, "success-age" .= age]
+  toJSON = encodingToValue . toEncoding
+  toEncoding = \case
+    PriceNotAsked -> A.pairs ("asked" `A.pair` toEncoding False)
+    PriceUp age ->
+      A.pairs $
+        mconcat
+          [ "asked" `A.pair` toEncoding True,
+            "success-age" `A.pair` toEncoding age,
+            "up" `A.pair` toEncoding True
+          ]
+    PriceDown age ->
+      A.pairs $
+        mconcat
+          [ "asked" `A.pair` toEncoding True,
+            "success-age" `A.pair` toEncoding age,
+            "up" `A.pair` toEncoding False
+          ]
 
 instance FromJSON PriceService where
   parseJSON =
@@ -3077,7 +2737,7 @@ instance FromJSON PriceService where
         (True, _, _) -> fail "a price service asked needs up and success-age"
 
 instance ToJSON PriceHealth where
-  toJSON = A.object . priceHealthPairs
+  toJSON = encodingToValue . toEncoding
   toEncoding = A.pairs . mconcat . priceHealthPairs
 
 -- | The fields of a t'PriceHealth' in the JSON, in the order in which they are written.
@@ -3291,8 +2951,9 @@ data OpenFilesLimit
   deriving (Show, Eq, Generic, NFData)
 
 instance ToJSON OpenFilesLimit where
-  toJSON OpenFilesUnlimited = A.String "unlimited"
-  toJSON (OpenFilesAtMost n) = toJSON n
+  toJSON = encodingToValue . toEncoding
+  toEncoding OpenFilesUnlimited = A.text "unlimited"
+  toEncoding (OpenFilesAtMost n) = toEncoding n
 
 instance FromJSON OpenFilesLimit where
   parseJSON = \case
@@ -3301,13 +2962,15 @@ instance FromJSON OpenFilesLimit where
     v -> fail ("Not a limit of open files: " <> show v)
 
 instance ToJSON DbBlockCache where
-  toJSON c =
-    A.object
-      [ "capacity-bytes" .= c.capacityBytes,
-        "usage-bytes" .= c.usageBytes,
-        "pinned-bytes" .= c.pinnedBytes,
-        "text" .= blockCacheText c
-      ]
+  toJSON = encodingToValue . toEncoding
+  toEncoding c =
+    A.pairs $
+      mconcat
+        [ "capacity-bytes" `A.pair` toEncoding c.capacityBytes,
+          "usage-bytes" `A.pair` toEncoding c.usageBytes,
+          "pinned-bytes" `A.pair` toEncoding c.pinnedBytes,
+          "text" `A.pair` toEncoding (blockCacheText c)
+        ]
 
 instance FromJSON DbBlockCache where
   parseJSON =
@@ -3318,19 +2981,21 @@ instance FromJSON DbBlockCache where
       return DbBlockCache {..}
 
 instance ToJSON DbFamilyStats where
-  toJSON f =
-    A.object
-      [ "name" .= f.name,
-        "memtable-bytes" .= f.memtableBytes,
-        "table-reader-bytes" .= f.tableReaderBytes,
-        "immutable-memtables" .= f.immutableMemtables,
-        "pending-compaction-bytes" .= f.pendingCompactionBytes,
-        "live-data-bytes" .= f.liveDataBytes,
-        "sst-file-bytes" .= f.sstFileBytes,
-        "files-per-level" .= f.filesPerLevel,
-        "estimated-keys" .= f.estimatedKeys,
-        "text" .= familyText f
-      ]
+  toJSON = encodingToValue . toEncoding
+  toEncoding f =
+    A.pairs $
+      mconcat
+        [ "name" `A.pair` toEncoding f.name,
+          "memtable-bytes" `A.pair` toEncoding f.memtableBytes,
+          "table-reader-bytes" `A.pair` toEncoding f.tableReaderBytes,
+          "immutable-memtables" `A.pair` toEncoding f.immutableMemtables,
+          "pending-compaction-bytes" `A.pair` toEncoding f.pendingCompactionBytes,
+          "live-data-bytes" `A.pair` toEncoding f.liveDataBytes,
+          "sst-file-bytes" `A.pair` toEncoding f.sstFileBytes,
+          "files-per-level" `A.pair` toEncoding f.filesPerLevel,
+          "estimated-keys" `A.pair` toEncoding f.estimatedKeys,
+          "text" `A.pair` toEncoding (familyText f)
+        ]
 
 instance FromJSON DbFamilyStats where
   parseJSON =
@@ -3396,18 +3061,24 @@ dbTotals s =
     summed f = sum <$> traverse (fmap toInteger . f) s.families
 
 instance ToJSON DbTotals where
-  toJSON t =
-    A.object
-      [ "memtable-bytes" .= t.memtableBytes,
-        "table-reader-bytes" .= t.tableReaderBytes,
-        "immutable-memtables" .= t.immutableMemtables,
-        "pending-compaction-bytes" .= t.pendingCompactionBytes,
-        "live-data-bytes" .= t.liveDataBytes,
-        "sst-file-bytes" .= t.sstFileBytes,
-        "table-files" .= t.tableFiles,
-        "estimated-keys" .= t.estimatedKeys,
-        "memory-bytes" .= t.memoryBytes
-      ]
+  toJSON = encodingToValue . toEncoding
+  toEncoding = A.pairs . dbTotalsPairs
+
+-- | The fields of the totals of a database, which t'DbStats' writes again
+-- with a text of its own.
+dbTotalsPairs :: DbTotals -> A.Series
+dbTotalsPairs t =
+  mconcat
+    [ "memtable-bytes" `A.pair` toEncoding t.memtableBytes,
+      "table-reader-bytes" `A.pair` toEncoding t.tableReaderBytes,
+      "immutable-memtables" `A.pair` toEncoding t.immutableMemtables,
+      "pending-compaction-bytes" `A.pair` toEncoding t.pendingCompactionBytes,
+      "live-data-bytes" `A.pair` toEncoding t.liveDataBytes,
+      "sst-file-bytes" `A.pair` toEncoding t.sstFileBytes,
+      "table-files" `A.pair` toEncoding t.tableFiles,
+      "estimated-keys" `A.pair` toEncoding t.estimatedKeys,
+      "memory-bytes" `A.pair` toEncoding t.memoryBytes
+    ]
 
 instance FromJSON DbTotals where
   parseJSON =
@@ -3424,25 +3095,23 @@ instance FromJSON DbTotals where
       return DbTotals {..}
 
 instance ToJSON DbStats where
-  toJSON s =
-    A.object
-      [ "families" .= s.families,
-        "total" .= explained (dbTotals s),
-        "block-cache" .= s.blockCache,
-        "running-compactions" .= s.runningCompactions,
-        "running-flushes" .= s.runningFlushes,
-        "write-stopped" .= s.writeStopped,
-        "delayed-write-rate-bytes-per-second" .= s.delayedWriteRate,
-        "background-errors" .= s.backgroundErrors,
-        "open-files-limit" .= s.openFilesLimit,
-        "text" .= dbStatsText s
-      ]
-    where
-      -- the totals with what they mean, which takes the limit of open
-      -- files of the whole: a t'DbTotals' does not have it
-      explained t = case toJSON t of
-        A.Object o -> A.Object (KeyMap.insert "text" (A.String (totalsText s)) o)
-        v -> v
+  toJSON = encodingToValue . toEncoding
+  toEncoding s =
+    A.pairs $
+      mconcat
+        [ "families" `A.pair` toEncoding s.families,
+          -- the totals, and what they mean in words, which needs the whole
+          -- t'DbStats': a t'DbTotals' alone does not have its text
+          "total" `A.pair` A.pairs (dbTotalsPairs (dbTotals s) <> "text" `A.pair` toEncoding (totalsText s)),
+          "block-cache" `A.pair` toEncoding s.blockCache,
+          "running-compactions" `A.pair` toEncoding s.runningCompactions,
+          "running-flushes" `A.pair` toEncoding s.runningFlushes,
+          "write-stopped" `A.pair` toEncoding s.writeStopped,
+          "delayed-write-rate-bytes-per-second" `A.pair` toEncoding s.delayedWriteRate,
+          "background-errors" `A.pair` toEncoding s.backgroundErrors,
+          "open-files-limit" `A.pair` toEncoding s.openFilesLimit,
+          "text" `A.pair` toEncoding (dbStatsText s)
+        ]
 
 instance FromJSON DbStats where
   parseJSON =
@@ -3645,10 +3314,7 @@ data Event
   deriving (Show, Eq, Generic, NFData)
 
 instance ToJSON Event where
-  toJSON (EventTx h) =
-    A.object ["type" .= String "tx", "id" .= h]
-  toJSON (EventBlock h) =
-    A.object ["type" .= String "block", "id" .= h]
+  toJSON = encodingToValue . toEncoding
   toEncoding (EventTx h) =
     A.pairs ("type" `A.pair` A.text "tx" <> "id" `A.pair` toEncoding h)
   toEncoding (EventBlock h) =
@@ -3736,33 +3402,36 @@ filterElement d
 -- | The text of an address and that of an extended public key depend on the
 -- network.
 instance (KnownNetwork n) => ToJSON (EventCommand n) where
-  toJSON = \case
+  toJSON = encodingToValue . toEncoding
+  toEncoding = \case
     EventWatch as -> addresses "watch" as
     EventUnwatch as -> addresses "unwatch" as
     EventWatchXPub x -> xpub "watch" x
     EventUnwatchXPub x -> xpub "unwatch" x
     EventFilterLoad f ->
-      A.object
-        [ "type" .= String "filterload",
-          "filter" .= encodeHex (B.pack (toList f.array)),
-          "functions" .= f.functions,
-          "tweak" .= f.tweak,
-          "flags" .= B.head (runPutS (serialize f.flags))
-        ]
+      A.pairs $
+        mconcat
+          [ "type" `A.pair` A.text "filterload",
+            "filter" `A.pair` A.text (encodeHex (B.pack (toList f.array))),
+            "functions" `A.pair` toEncoding f.functions,
+            "tweak" `A.pair` toEncoding f.tweak,
+            "flags" `A.pair` toEncoding (B.head (runPut (put f.flags)))
+          ]
     EventFilterAdd d ->
-      A.object ["type" .= String "filteradd", "data" .= encodeHex d]
-    EventFilterClear -> A.object ["type" .= String "filterclear"]
-    EventAll -> A.object ["type" .= String "all"]
-    EventNone -> A.object ["type" .= String "none"]
+      A.pairs ("type" `A.pair` A.text "filteradd" <> "data" `A.pair` A.text (encodeHex d))
+    EventFilterClear -> A.pairs ("type" `A.pair` A.text "filterclear")
+    EventAll -> A.pairs ("type" `A.pair` A.text "all")
+    EventNone -> A.pairs ("type" `A.pair` A.text "none")
     where
       addresses t as =
-        A.object ["type" .= String t, "addresses" .= map toJSON as]
+        A.pairs ("type" `A.pair` A.text t <> "addresses" `A.pair` A.list toEncoding as)
       xpub t x =
-        A.object
-          [ "type" .= String t,
-            "xpub" .= marshalValue (network @n) x.key,
-            "derive" .= deriveTypeToText x.deriv
-          ]
+        A.pairs $
+          mconcat
+            [ "type" `A.pair` A.text t,
+              "xpub" `A.pair` marshalEncoding (network @n) x.key,
+              "derive" `A.pair` A.text (deriveTypeToText x.deriv)
+            ]
 
 instance (KnownNetwork n) => FromJSON (EventCommand n) where
   parseJSON =
@@ -3796,7 +3465,7 @@ instance (KnownNetwork n) => FromJSON (EventCommand n) where
       hex = maybe (fail "Not hexadecimal") return . decodeHex
       flag n
         | n > 2 = fail "Unknown filter flags"
-        | otherwise = either fail return $ runGetS deserialize (B.singleton n)
+        | otherwise = either fail return $ runGet get (B.singleton n)
 
 -- | Response that wraps a single value, encoded in JSON as @{\"result\": value}@.
 newtype GenericResult a = GenericResult {get :: a}
@@ -3804,7 +3473,7 @@ newtype GenericResult a = GenericResult {get :: a}
   deriving anyclass (NFData)
 
 instance (ToJSON a) => ToJSON (GenericResult a) where
-  toJSON (GenericResult b) = A.object ["result" .= b]
+  toJSON = encodingToValue . toEncoding
   toEncoding (GenericResult b) = A.pairs ("result" `A.pair` toEncoding b)
 
 instance (FromJSON a) => FromJSON (GenericResult a) where
@@ -3817,17 +3486,16 @@ newtype RawResult a = RawResult {get :: a}
   deriving stock (Show, Eq, Generic)
   deriving anyclass (NFData)
 
-instance (Serial a) => ToJSON (RawResult a) where
-  toJSON (RawResult b) =
-    A.object ["result" .= String (encodeHex $ runPutS $ serialize b)]
+instance (Persist a) => ToJSON (RawResult a) where
+  toJSON = encodingToValue . toEncoding
   toEncoding (RawResult b) =
-    A.pairs $ "result" `A.pair` hexEncoding (runPutL $ serialize b)
+    A.pairs $ "result" `A.pair` hexEncoding (runPutLazy $ put b)
 
-instance (Serial a) => FromJSON (RawResult a) where
+instance (Persist a) => FromJSON (RawResult a) where
   parseJSON =
     A.withObject "RawResult" $ \o -> do
       res <- o .: "result"
-      let m = eitherToMaybe . whole =<< decodeHex res
+      let m = eitherToMaybe . decodeSerial =<< decodeHex res
       maybe (fail "Not the hexadecimal of one value") (return . RawResult) m
 
 -- | List response, a JSON array.
@@ -3842,7 +3510,7 @@ instance Monoid (SerialList a) where
   mempty = SerialList mempty
 
 instance (ToJSON a) => ToJSON (SerialList a) where
-  toJSON (SerialList ls) = toJSON ls
+  toJSON = encodingToValue . toEncoding
   toEncoding (SerialList ls) = A.list toEncoding ls
 
 instance (FromJSON a) => FromJSON (SerialList a) where
@@ -3860,18 +3528,17 @@ instance Semigroup (RawResultList a) where
 instance Monoid (RawResultList a) where
   mempty = RawResultList mempty
 
-instance (Serial a) => ToJSON (RawResultList a) where
-  toJSON (RawResultList xs) =
-    toJSON $ String . encodeHex . runPutS . serialize <$> xs
+instance (Persist a) => ToJSON (RawResultList a) where
+  toJSON = encodingToValue . toEncoding
   toEncoding (RawResultList xs) =
-    A.list (hexEncoding . runPutL . serialize) xs
+    A.list (hexEncoding . runPutLazy . put) xs
 
-instance (Serial a) => FromJSON (RawResultList a) where
+instance (Persist a) => FromJSON (RawResultList a) where
   parseJSON =
     A.withArray "RawResultList" $ \vec ->
       RawResultList <$> mapM parseElem (toList vec)
     where
-      deser = eitherToMaybe . whole
+      deser = eitherToMaybe . decodeSerial
       parseElem =
         A.withText "RawResultListItem" $ \t ->
           maybe (fail "Not the hexadecimal of one value") return (decodeHex t >>= deser)
@@ -3884,7 +3551,7 @@ newtype TxId
   deriving anyclass (NFData)
 
 instance ToJSON TxId where
-  toJSON (TxId h) = A.object ["txid" .= h]
+  toJSON = encodingToValue . toEncoding
   toEncoding (TxId h) = A.pairs ("txid" `A.pair` toEncoding h)
 
 instance FromJSON TxId where
@@ -3924,50 +3591,24 @@ data Except
 instance Exception Except
 
 instance ToJSON Except where
-  toJSON e =
-    A.object $
-      case e of
-        ThingNotFound ->
-          [ "error" .= String "not-found-or-invalid-arg",
-            "message" .= String "Item not found or argument invalid"
-          ]
-        ServerError ->
-          [ "error" .= String "server-error",
-            "message" .= String "Server error"
-          ]
-        BadRequest ->
-          [ "error" .= String "bad-request",
-            "message" .= String "Invalid request"
-          ]
-        UserError msg' ->
-          [ "error" .= String "user-error",
-            "message" .= String (cs msg')
-          ]
-        StringError msg' ->
-          [ "error" .= String "string-error",
-            "message" .= String (cs msg')
-          ]
-        TxIndexConflict txids ->
-          [ "error" .= String "multiple-tx-index",
-            "message" .= String "Multiple txs match that index",
-            "txids" .= txids
-          ]
-        ServerTimeout ->
-          [ "error" .= String "server-timeout",
-            "message" .= String "Request is taking too long"
-          ]
-        RequestTooLarge ->
-          [ "error" .= String "request-too-large",
-            "message" .= String "Request body too large"
-          ]
-        BehindFleet ->
-          [ "error" .= String "behind-fleet",
-            "message" .= String "This server is not synchronized with the network"
-          ]
-        KeyExposure msg' ->
-          [ "error" .= String "key-exposure",
-            "message" .= String (cs msg')
-          ]
+  toJSON = encodingToValue . toEncoding
+  toEncoding e =
+    A.pairs $ case e of
+      ThingNotFound -> failure "not-found-or-invalid-arg" "Item not found or argument invalid"
+      ServerError -> failure "server-error" "Server error"
+      BadRequest -> failure "bad-request" "Invalid request"
+      UserError msg' -> failure "user-error" (cs msg')
+      StringError msg' -> failure "string-error" (cs msg')
+      TxIndexConflict txids ->
+        failure "multiple-tx-index" "Multiple txs match that index"
+          <> "txids" `A.pair` toEncoding txids
+      ServerTimeout -> failure "server-timeout" "Request is taking too long"
+      RequestTooLarge -> failure "request-too-large" "Request body too large"
+      BehindFleet -> failure "behind-fleet" "This server is not synchronized with the network"
+      KeyExposure msg' -> failure "key-exposure" (cs msg')
+    where
+      failure :: Text -> Text -> A.Series
+      failure code message = "error" `A.pair` A.text code <> "message" `A.pair` A.text message
 
 instance FromJSON Except where
   parseJSON =
@@ -4018,8 +3659,8 @@ instance FromJSON Except where
 -- eleven bits.
 toIntTxId :: TxHash -> Word64
 toIntTxId h =
-  let bs = runPutS (serialize h)
-   in either error id (runGetS getWord64be bs) `shift` (-11)
+  let bs = runPut (put h)
+   in either error id (runGet (getBE @Word64) bs) `shift` (-11)
 
 -- | A height as Blockchain.info routes read it: decimal digits and nothing
 -- else, of any length. The store keeps a height in 32 bits, so a larger one
@@ -4090,8 +3731,7 @@ parseBinfoTxId t =
     <|> (BinfoTxIdIndex <$> decimal t)
 
 instance ToJSON BinfoTxId where
-  toJSON (BinfoTxIdHash h) = toJSON h
-  toJSON (BinfoTxIdIndex i) = toJSON i
+  toJSON = encodingToValue . toEncoding
   toEncoding (BinfoTxIdHash h) = toEncoding h
   toEncoding (BinfoTxIdIndex i) = A.word64 i
 
@@ -4149,18 +3789,7 @@ data BinfoMultiAddr (n :: Net) = BinfoMultiAddr
   deriving (Eq, Show, Generic, NFData)
 
 instance (KnownNetwork n) => ToJSON (BinfoMultiAddr n) where
-  toJSON m =
-    A.object $
-      [ "addresses" .= map (marshalValue form) m.addresses,
-        "wallet" .= m.wallet,
-        "txs" .= map (marshalValue form) m.txs,
-        "info" .= m.info,
-        "recommend_include_fee" .= m.recommendFee
-      ]
-        ++ ["cash_addr" .= True | m.cashAddr]
-    where
-      form = binfoAddrForm m.cashAddr
-
+  toJSON = encodingToValue . toEncoding
   toEncoding m =
     A.pairs $
       mconcat
@@ -4224,11 +3853,6 @@ binfoAddressText BinfoLegacyAddr a =
 -- form, or @null@ for an address that has none in it. A @null@ does not read
 -- back as an address, so the mistake shows where the JSON is read, and no
 -- wrong text goes out.
-binfoAddressValue :: (KnownNetwork n) => BinfoAddrForm -> Address n -> Value
-binfoAddressValue form = maybe Null String . binfoAddressText form
-
--- | 'binfoAddressValue' as an aeson 'A.Encoding', which writes the same
--- bytes as the 'Value' does.
 binfoAddressEncoding :: (KnownNetwork n) => BinfoAddrForm -> Address n -> A.Encoding
 binfoAddressEncoding form = maybe A.null_ A.text . binfoAddressText form
 
@@ -4252,27 +3876,7 @@ data BinfoRawAddr (n :: Net) = BinfoRawAddr
   deriving (Eq, Show, Generic, NFData)
 
 instance (KnownNetwork n) => ToJSON (BinfoRawAddr n) where
-  toJSON r =
-    A.object
-      [ "hash160" .= h160,
-        "address" .= address,
-        "n_tx" .= r.ntx,
-        "n_unredeemed" .= r.utxo,
-        "total_received" .= r.received,
-        "total_sent" .= r.sent,
-        "final_balance" .= r.balance,
-        "txs" .= map toJSON r.txs
-      ]
-    where
-      address = case r.address of
-        BinfoAddr a -> toJSON a
-        BinfoXpub x -> marshalValue (network @n) x
-      h160 =
-        encodeHex . runPutS . serialize
-          <$> case r.address of
-            BinfoAddr a -> addressHash160 a
-            _ -> Nothing
-
+  toJSON = encodingToValue . toEncoding
   toEncoding r =
     A.pairs $
       mconcat
@@ -4290,7 +3894,7 @@ instance (KnownNetwork n) => ToJSON (BinfoRawAddr n) where
         BinfoAddr a -> toEncoding a
         BinfoXpub x -> marshalEncoding (network @n) x
       h160 =
-        hexEncoding . runPutL . serialize
+        hexEncoding . runPutLazy . put
           <$> case r.address of
             BinfoAddr a -> addressHash160 a
             _ -> Nothing
@@ -4322,12 +3926,7 @@ data BinfoShortBal = BinfoShortBal
   deriving (Eq, Show, Read, Generic, NFData)
 
 instance ToJSON BinfoShortBal where
-  toJSON b =
-    A.object
-      [ "final_balance" .= b.final,
-        "n_tx" .= b.ntx,
-        "total_received" .= b.received
-      ]
+  toJSON = encodingToValue . toEncoding
   toEncoding b =
     A.pairs $
       mconcat
@@ -4379,25 +3978,6 @@ data BinfoBalance (n :: Net)
   deriving (Eq, Show, Generic, NFData)
 
 instance (KnownNetwork n) => MarshalJSON BinfoAddrForm (BinfoBalance n) where
-  marshalValue form b@BinfoAddrBalance {} =
-    A.object
-      [ "address" .= binfoAddressValue form b.address,
-        "final_balance" .= b.balance,
-        "n_tx" .= b.txs,
-        "total_received" .= b.received,
-        "total_sent" .= b.sent
-      ]
-  marshalValue _ b@BinfoXPubBalance {} =
-    A.object
-      [ "address" .= marshalValue (network @n) b.xpub,
-        "change_index" .= b.change,
-        "account_index" .= b.external,
-        "final_balance" .= b.balance,
-        "n_tx" .= b.txs,
-        "total_received" .= b.received,
-        "total_sent" .= b.sent
-      ]
-
   marshalEncoding form b@BinfoAddrBalance {} =
     A.pairs $
       mconcat
@@ -4422,7 +4002,7 @@ instance (KnownNetwork n) => MarshalJSON BinfoAddrForm (BinfoBalance n) where
   unmarshalValue _ = parseJSON
 
 instance (KnownNetwork n) => ToJSON (BinfoBalance n) where
-  toJSON = marshalValue BinfoNetworkAddr
+  toJSON = encodingToValue . toEncoding
   toEncoding = marshalEncoding BinfoNetworkAddr
 
 instance (KnownNetwork n) => FromJSON (BinfoBalance n) where
@@ -4462,14 +4042,7 @@ data BinfoWallet = BinfoWallet
   deriving (Eq, Show, Generic, NFData)
 
 instance ToJSON BinfoWallet where
-  toJSON w =
-    A.object
-      [ "final_balance" .= w.balance,
-        "n_tx" .= w.txs,
-        "n_tx_filtered" .= w.filtered,
-        "total_received" .= w.received,
-        "total_sent" .= w.sent
-      ]
+  toJSON = encodingToValue . toEncoding
   toEncoding w =
     A.pairs $
       mconcat
@@ -4500,8 +4073,8 @@ binfoHexValue (Satoshi w64) =
   where
     bs =
       B.dropWhile (== 0x00) $
-        runPutS $
-          serialize w64
+        runPut $
+          putBE w64
 
 -- | Unspent output in @\/blockchain\/unspent@.
 data BinfoUnspent (n :: Net) = BinfoUnspent
@@ -4523,26 +4096,12 @@ data BinfoUnspent (n :: Net) = BinfoUnspent
   deriving (Eq, Show, Generic, NFData)
 
 instance (KnownNetwork n) => ToJSON (BinfoUnspent n) where
-  toJSON u =
-    A.object $
-      [ "tx_hash_big_endian" .= u.txid,
-        "tx_hash" .= encodeHex (runPutS (serialize u.txid.get)),
-        "tx_output_n" .= u.index,
-        "script" .= encodeHex u.script,
-        "value" .= u.value,
-        "value_hex" .= binfoHexValue u.value,
-        "confirmations" .= u.confirmations,
-        "tx_index" .= u.txidx
-      ]
-        <> [ "xpub" .= toJSON x
-           | x <- maybeToList u.xpub
-           ]
-
+  toJSON = encodingToValue . toEncoding
   toEncoding u =
     A.pairs $
       mconcat
         [ "tx_hash_big_endian" `A.pair` toEncoding u.txid,
-          "tx_hash" `A.pair` hexEncoding (runPutL (serialize u.txid.get)),
+          "tx_hash" `A.pair` hexEncoding (runPutLazy (put u.txid.get)),
           "tx_output_n" `A.pair` A.word32 u.index,
           "script" `A.pair` hexEncoding (B.fromStrict u.script),
           "value" `A.pair` A.word64 u.value.get,
@@ -4570,12 +4129,7 @@ newtype BinfoUnspents (n :: Net) = BinfoUnspents [BinfoUnspent n]
   deriving anyclass (NFData)
 
 instance (KnownNetwork n) => ToJSON (BinfoUnspents n) where
-  toJSON (BinfoUnspents us) =
-    A.object
-      [ "notice" .= T.empty,
-        "unspent_outputs" .= map toJSON us
-      ]
-
+  toJSON = encodingToValue . toEncoding
   toEncoding (BinfoUnspents us) =
     A.pairs $
       mconcat
@@ -4654,26 +4208,7 @@ binfoBlockWithTxs :: [BinfoTx n] -> BinfoBlock n -> BinfoBlock n
 binfoBlockWithTxs t BinfoBlock {txs = _, ..} = BinfoBlock {txs = t, ..}
 
 instance (KnownNetwork n) => ToJSON (BinfoBlock n) where
-  toJSON b =
-    A.object
-      [ "hash" .= b.hash,
-        "ver" .= b.version,
-        "prev_block" .= b.prev,
-        "mrkl_root" .= TxHash b.merkle,
-        "time" .= b.timestamp,
-        "bits" .= b.bits,
-        "next_block" .= b.next,
-        "fee" .= b.fee,
-        "nonce" .= b.nonce,
-        "n_tx" .= b.ntx,
-        "size" .= b.size,
-        "block_index" .= b.index,
-        "main_chain" .= b.main,
-        "height" .= b.height,
-        "weight" .= b.weight,
-        "tx" .= map toJSON b.txs
-      ]
-
+  toJSON = encodingToValue . toEncoding
   toEncoding b =
     A.pairs (binfoBlockHead b <> "tx" `A.pair` A.list toEncoding b.txs)
 
@@ -4745,34 +4280,6 @@ data BinfoTx (n :: Net) = BinfoTx
   deriving (Eq, Show, Generic, NFData)
 
 instance (KnownNetwork n) => MarshalJSON BinfoAddrForm (BinfoTx n) where
-  marshalValue form t =
-    A.object $
-      [ "hash" .= t.txid,
-        "ver" .= t.version,
-        "vin_sz" .= t.inputCount,
-        "vout_sz" .= t.outputCount,
-        "size" .= t.size,
-        "weight" .= t.weight,
-        "fee" .= t.fee,
-        "relayed_by" .= T.decodeUtf8Lenient t.relayed,
-        "lock_time" .= t.locktime,
-        "tx_index" .= t.index,
-        "double_spend" .= t.doubleSpend,
-        "time" .= t.timestamp,
-        "block_index" .= t.blockIndex,
-        "block_height" .= t.blockHeight,
-        "inputs" .= map (marshalValue form) t.inputs,
-        "out" .= map (marshalValue form) t.outputs
-      ]
-        ++ bal
-        ++ rbf
-    where
-      bal =
-        case t.balance of
-          Nothing -> []
-          Just (r, b) -> ["result" .= r, "balance" .= b]
-      rbf = ["rbf" .= True | t.rbf]
-
   marshalEncoding form t =
     A.pairs $
       mconcat
@@ -4806,7 +4313,7 @@ instance (KnownNetwork n) => MarshalJSON BinfoAddrForm (BinfoTx n) where
   unmarshalValue _ = parseJSON
 
 instance (KnownNetwork n) => ToJSON (BinfoTx n) where
-  toJSON = marshalValue BinfoNetworkAddr
+  toJSON = encodingToValue . toEncoding
   toEncoding = marshalEncoding BinfoNetworkAddr
 
 instance (KnownNetwork n) => FromJSON (BinfoTx n) where
@@ -4850,15 +4357,6 @@ data BinfoTxInput (n :: Net) = BinfoTxInput
   deriving (Eq, Show, Generic, NFData)
 
 instance (KnownNetwork n) => MarshalJSON BinfoAddrForm (BinfoTxInput n) where
-  marshalValue form i =
-    A.object
-      [ "sequence" .= i.sequence,
-        "witness" .= encodeHex i.witness,
-        "script" .= encodeHex i.script,
-        "index" .= i.index,
-        "prev_out" .= marshalValue form i.output
-      ]
-
   marshalEncoding form i =
     A.pairs $
       mconcat
@@ -4872,7 +4370,7 @@ instance (KnownNetwork n) => MarshalJSON BinfoAddrForm (BinfoTxInput n) where
   unmarshalValue _ = parseJSON
 
 instance (KnownNetwork n) => ToJSON (BinfoTxInput n) where
-  toJSON = marshalValue BinfoNetworkAddr
+  toJSON = encodingToValue . toEncoding
   toEncoding = marshalEncoding BinfoNetworkAddr
 
 instance (KnownNetwork n) => FromJSON (BinfoTxInput n) where
@@ -4915,24 +4413,6 @@ data BinfoTxOutput (n :: Net) = BinfoTxOutput
   deriving (Eq, Show, Generic, NFData)
 
 instance (KnownNetwork n) => MarshalJSON BinfoAddrForm (BinfoTxOutput n) where
-  marshalValue form o =
-    A.object $
-      [ "type" .= o.typ,
-        "spent" .= o.spent,
-        "value" .= o.value,
-        "spending_outpoints" .= o.spenders,
-        "n" .= o.index,
-        "tx_index" .= o.txidx,
-        "script" .= encodeHex o.script
-      ]
-        <> [ "addr" .= v
-           | a <- maybeToList o.address,
-             v <- maybeToList (binfoAddressText form a)
-           ]
-        <> [ "xpub" .= toJSON x
-           | x <- maybeToList o.xpub
-           ]
-
   marshalEncoding form o =
     A.pairs $
       mconcat $
@@ -4955,7 +4435,7 @@ instance (KnownNetwork n) => MarshalJSON BinfoAddrForm (BinfoTxOutput n) where
   unmarshalValue _ = parseJSON
 
 instance (KnownNetwork n) => ToJSON (BinfoTxOutput n) where
-  toJSON = marshalValue BinfoNetworkAddr
+  toJSON = encodingToValue . toEncoding
   toEncoding = marshalEncoding BinfoNetworkAddr
 
 instance (KnownNetwork n) => FromJSON (BinfoTxOutput n) where
@@ -4982,11 +4462,7 @@ data BinfoSpender = BinfoSpender
   deriving (Eq, Show, Generic, NFData)
 
 instance ToJSON BinfoSpender where
-  toJSON s =
-    A.object
-      [ "tx_index" .= s.txidx,
-        "n" .= s.input
-      ]
+  toJSON = encodingToValue . toEncoding
   toEncoding s =
     A.pairs $
       mconcat
@@ -5025,12 +4501,7 @@ instance Ord (BinfoXPubPath n) where
         )
 
 instance (KnownNetwork n) => ToJSON (BinfoXPubPath n) where
-  toJSON p =
-    A.object
-      [ "m" .= marshalValue (network @n) p.key,
-        "path" .= ("M" ++ pathToStr p.deriv)
-      ]
-
+  toJSON = encodingToValue . toEncoding
   toEncoding p =
     A.pairs $
       mconcat
@@ -5063,14 +4534,7 @@ data BinfoInfo = BinfoInfo
   deriving (Eq, Show, Generic, NFData)
 
 instance ToJSON BinfoInfo where
-  toJSON i =
-    A.object
-      [ "nconnected" .= i.connected,
-        "conversion" .= i.conversion,
-        "symbol_local" .= i.fiat,
-        "symbol_btc" .= i.crypto,
-        "latest_block" .= i.head
-      ]
+  toJSON = encodingToValue . toEncoding
   toEncoding i =
     A.pairs $
       mconcat
@@ -5105,13 +4569,7 @@ data BinfoBlockInfo = BinfoBlockInfo
   deriving (Eq, Show, Generic, NFData)
 
 instance ToJSON BinfoBlockInfo where
-  toJSON i =
-    A.object
-      [ "hash" .= i.hash,
-        "height" .= i.height,
-        "time" .= i.timestamp,
-        "block_index" .= i.index
-      ]
+  toJSON = encodingToValue . toEncoding
   toEncoding i =
     A.pairs $
       mconcat
@@ -5152,12 +4610,7 @@ data BinfoRate = BinfoRate
   deriving (Eq, Show, Generic, NFData)
 
 instance ToJSON BinfoRate where
-  toJSON r =
-    A.object
-      [ "timestamp" .= r.timestamp,
-        "price" .= r.price,
-        "volume24h" .= r.vol24
-      ]
+  toJSON = encodingToValue . toEncoding
   toEncoding r =
     A.pairs $
       mconcat
@@ -5198,18 +4651,7 @@ data BinfoHistory = BinfoHistory
   deriving (Eq, Show, Generic, NFData)
 
 instance ToJSON BinfoHistory where
-  toJSON h =
-    A.object
-      [ "date" .= h.date,
-        "time" .= h.time,
-        "type" .= h.typ,
-        "amount" .= h.amount,
-        "value_then" .= h.valueThen,
-        "value_now" .= h.valueNow,
-        "exchange_rate_then" .= h.rateThen,
-        "tx" .= h.txid,
-        "fee" .= h.fee
-      ]
+  toJSON = encodingToValue . toEncoding
   toEncoding h =
     A.pairs $
       mconcat
@@ -5310,14 +4752,7 @@ instance Default BinfoTicker where
       }
 
 instance ToJSON BinfoTicker where
-  toJSON t =
-    A.object
-      [ "symbol" .= t.symbol,
-        "sell" .= t.sell,
-        "buy" .= t.buy,
-        "last" .= t.last,
-        "15m" .= t.fifteen
-      ]
+  toJSON = encodingToValue . toEncoding
   toEncoding t =
     A.pairs $
       mconcat
@@ -5367,15 +4802,7 @@ instance Default BinfoSymbol where
       }
 
 instance ToJSON BinfoSymbol where
-  toJSON s =
-    A.object
-      [ "code" .= s.code,
-        "symbol" .= s.symbol,
-        "name" .= s.name,
-        "conversion" .= s.conversion,
-        "symbolAppearsAfter" .= s.after,
-        "local" .= s.local
-      ]
+  toJSON = encodingToValue . toEncoding
   toEncoding s =
     A.pairs $
       mconcat
@@ -5468,7 +4895,7 @@ toBinfoTxInputs numtxid abook t =
     wit i =
       case i.witness of
         [] -> B.empty
-        ws -> runPutS (put_witness ws)
+        ws -> runPut (put_witness ws)
     prev = inputToBinfoTxOutput numtxid abook t
     put_witness ws = do
       putVarInt (length ws)
@@ -5658,14 +5085,7 @@ data BinfoHeader = BinfoHeader
   deriving (Eq, Show, Generic, NFData)
 
 instance ToJSON BinfoHeader where
-  toJSON h =
-    A.object
-      [ "hash" .= h.hash,
-        "time" .= h.timestamp,
-        "block_index" .= h.index,
-        "height" .= h.height,
-        "txIndexes" .= h.txids
-      ]
+  toJSON = encodingToValue . toEncoding
   toEncoding h =
     A.pairs $
       mconcat
@@ -5692,9 +5112,7 @@ newtype BinfoMempool (n :: Net) = BinfoMempool {get :: [BinfoTx n]}
   deriving anyclass (NFData)
 
 instance (KnownNetwork n) => ToJSON (BinfoMempool n) where
-  toJSON (BinfoMempool txs) =
-    A.object ["txs" .= map toJSON txs]
-
+  toJSON = encodingToValue . toEncoding
   toEncoding (BinfoMempool txs) =
     A.pairs $ A.pair "txs" $ A.list toEncoding txs
 
