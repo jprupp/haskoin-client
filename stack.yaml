@@ -1,0 +1,17 @@
+resolver: nightly-2026-12-18
+extra-deps:
+  # TEMPORARY: haskoin-core 5.0.0 is not released. This is its master commit
+  # that moved Haskoin.Store.* out of it (jprupp/haskoin-core#513). Replace the entry with `haskoin-core-5.0.0`
+  # when it is on Hackage, and drop the git input of flake.nix likewise.
+  - git: https://github.com/jprupp/haskoin-core
+    commit: b81c7b54a852a9e78b8688a525ee160bc0ca1703
+  - secp256k1-haskell-3.2.0
+  - testbed-0.3.1
+  - warpy-0.1.0
+  - warpy-server-0.1.0
+nix:
+  packages:
+    - secp256k1
+    - pkg-config
+    # warpy's dependencies (websockets, http-client) need zlib
+    - zlib
