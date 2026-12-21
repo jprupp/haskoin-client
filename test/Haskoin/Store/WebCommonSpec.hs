@@ -10,8 +10,8 @@ module Haskoin.Store.WebCommonSpec (spec) where
 import Chains
 import Data.ByteString qualified as B
 import Data.Proxy (Proxy (..))
-import Data.String.Conversions (cs)
 import Data.Text (Text)
+import Data.Text qualified as T
 import Data.Word (Word64)
 import Haskoin
 import Haskoin.Store.Data (DeriveType (..))
@@ -78,7 +78,7 @@ roundTrip g =
         (encodeParam net p >>= parseParam net) `shouldBe` Just p
   where
     named :: RoundTrip 'Btc -> String
-    named (RoundTrip (_ :: Gen a)) = cs (proxyLabel btc (Proxy :: Proxy a))
+    named (RoundTrip (_ :: Gen a)) = T.unpack (proxyLabel btc (Proxy :: Proxy a))
 
 instance Arbitrary StartParam where
   arbitrary =

@@ -92,6 +92,7 @@ module Haskoin.Store.Data
     XPubUnspent (..),
     XPubSummary (..),
     DeriveType (..),
+    defaultDeriveType,
     textToDeriveType,
     deriveTypeToText,
 
@@ -187,7 +188,9 @@ module Haskoin.Store.Data
     BinfoBlockInfo (..),
     toBinfoBlockInfo,
     BinfoSymbol (..),
+    defaultBinfoSymbol,
     BinfoTicker (..),
+    defaultBinfoTicker,
     BinfoRate (..),
     BinfoHistory (..),
     toBinfoHistory,
@@ -219,7 +222,7 @@ import Data.Bits (Bits (..))
 import Data.Bool (bool)
 import Data.ByteString (ByteString)
 import Data.ByteString qualified as B
-import Data.Default (Default (..))
+import Data.ByteString.Lazy qualified as LB
 import Data.Foldable (find, toList)
 import Data.Function (on)
 import Data.HashMap.Strict (HashMap)
@@ -241,7 +244,6 @@ import Data.Ord qualified as Ord
 import Data.Persist (Get, Persist (..), Put, getBE, getByteString, putBE, putByteString, runGet, runPut, runPutLazy)
 import Data.Proxy (Proxy (..))
 import Data.Sequence qualified as Seq
-import Data.String.Conversions (cs)
 import Data.Text (Text)
 import Data.Text qualified as T
 import Data.Text.Encoding qualified as T
@@ -323,8 +325,9 @@ instance Persist DeriveType where
       0x03 -> return DeriveP2TR
       x -> fail ("Unknown derivation type: " <> show x)
 
-instance Default DeriveType where
-  def = DeriveNormal
+-- | The derivation of ordinary P2PKH addresses.
+defaultDeriveType :: DeriveType
+defaultDeriveType = DeriveNormal
 
 -- | Extended public key with the type of the addresses to derive from it.
 data XPubSpec = XPubSpec
@@ -1831,7 +1834,7 @@ instance ToJSON PreparePhase where
 
 instance FromJSON PreparePhase where
   parseJSON = A.withText "PreparePhase" $ \t ->
-    maybe (fail ("Not a phase of the preparation: " <> cs t)) return $
+    maybe (fail ("Not a phase of the preparation: " <> T.unpack t)) return $
       find ((== t) . phaseName) [minBound .. maxBound]
 
 instance ToJSON PreparationHealth where
@@ -2241,7 +2244,7 @@ instance ToJSON DatabaseWrites where
 
 instance FromJSON DatabaseWrites where
   parseJSON = A.withText "DatabaseWrites" $ \t ->
-    maybe (fail ("Not a state of writes: " <> cs t)) return $
+    maybe (fail ("Not a state of writes: " <> T.unpack t)) return $
       find ((== t) . writesName) [minBound .. maxBound]
 
 -- | The name of a state of writes in JSON.
@@ -3597,15 +3600,15 @@ instance ToJSON Except where
       ThingNotFound -> failure "not-found-or-invalid-arg" "Item not found or argument invalid"
       ServerError -> failure "server-error" "Server error"
       BadRequest -> failure "bad-request" "Invalid request"
-      UserError msg' -> failure "user-error" (cs msg')
-      StringError msg' -> failure "string-error" (cs msg')
+      UserError msg' -> failure "user-error" (T.pack msg')
+      StringError msg' -> failure "string-error" (T.pack msg')
       TxIndexConflict txids ->
         failure "multiple-tx-index" "Multiple txs match that index"
           <> "txids" `A.pair` toEncoding txids
       ServerTimeout -> failure "server-timeout" "Request is taking too long"
       RequestTooLarge -> failure "request-too-large" "Request body too large"
       BehindFleet -> failure "behind-fleet" "This server is not synchronized with the network"
-      KeyExposure msg' -> failure "key-exposure" (cs msg')
+      KeyExposure msg' -> failure "key-exposure" (T.pack msg')
     where
       failure :: Text -> Text -> A.Series
       failure code message = "error" `A.pair` A.text code <> "message" `A.pair` A.text message
@@ -3620,7 +3623,7 @@ instance FromJSON Except where
         o .:? "message" >>= \case
           Nothing -> return ""
           Just (String t) -> return (T.unpack t)
-          Just other -> return (cs (A.encode other))
+          Just other -> return (T.unpack (T.decodeUtf8Lenient (LB.toStrict (A.encode other))))
       case ctr of
         String "not-found-or-invalid-arg" ->
           return ThingNotFound
@@ -4723,7 +4726,7 @@ parseBinfoDate :: Text -> Maybe BinfoDate
 parseBinfoDate t =
   (p "%d-%m-%Y" <|> p "%d/%m/%Y") >>= fmap BinfoDate . unixSeconds
   where
-    p fmt = parseTimeM False defaultTimeLocale fmt (cs t)
+    p fmt = parseTimeM False defaultTimeLocale fmt (T.unpack t)
 
 -- | Price of the coin of the network in a fiat currency, from the ticker
 -- service.
@@ -4741,15 +4744,16 @@ data BinfoTicker = BinfoTicker
   }
   deriving (Eq, Show, Generic, NFData)
 
-instance Default BinfoTicker where
-  def =
-    BinfoTicker
-      { symbol = "XXX",
-        fifteen = 0.0,
-        last = 0.0,
-        buy = 0.0,
-        sell = 0.0
-      }
+-- | A ticker for no currency: the symbol @XXX@ and every price 0.
+defaultBinfoTicker :: BinfoTicker
+defaultBinfoTicker =
+  BinfoTicker
+    { symbol = "XXX",
+      fifteen = 0.0,
+      last = 0.0,
+      buy = 0.0,
+      sell = 0.0
+    }
 
 instance ToJSON BinfoTicker where
   toJSON = encodingToValue . toEncoding
@@ -4790,16 +4794,17 @@ data BinfoSymbol = BinfoSymbol
   }
   deriving (Eq, Show, Generic, NFData)
 
-instance Default BinfoSymbol where
-  def =
-    BinfoSymbol
-      { code = "XXX",
-        symbol = "¤",
-        name = "No currency",
-        conversion = 0.0,
-        after = False,
-        local = True
-      }
+-- | A symbol for no currency: the code @XXX@, and a conversion of 0.
+defaultBinfoSymbol :: BinfoSymbol
+defaultBinfoSymbol =
+  BinfoSymbol
+    { code = "XXX",
+      symbol = "¤",
+      name = "No currency",
+      conversion = 0.0,
+      after = False,
+      local = True
+    }
 
 instance ToJSON BinfoSymbol where
   toJSON = encodingToValue . toEncoding

@@ -17,7 +17,6 @@ import Data.Aeson.KeyMap qualified as KeyMap
 import Data.Aeson.Types (parseMaybe)
 import Data.ByteString qualified as B
 import Data.ByteString.Lazy qualified as BL
-import Data.Default (def)
 import Data.HashMap.Strict qualified as HashMap
 import Data.IntMap qualified as IntMap
 import Data.List qualified as L
@@ -123,7 +122,13 @@ spec = do
             { addresses = [BinfoAddrBalance a 1 (Satoshi 2) (Satoshi 1) (Satoshi 1)],
               wallet = BinfoWallet (Satoshi 1) 1 1 (Satoshi 2) (Satoshi 1),
               txs = [],
-              info = BinfoInfo 0 1 def def (BinfoBlockInfo (BlockHash (sha256 B.empty)) 1 1 1),
+              info =
+                BinfoInfo
+                  0
+                  1
+                  defaultBinfoSymbol
+                  defaultBinfoSymbol
+                  (BinfoBlockInfo (BlockHash (sha256 B.empty)) 1 1 1),
               recommendFee = True,
               cashAddr
             }

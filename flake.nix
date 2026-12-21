@@ -14,11 +14,11 @@
     # lib.haskellFlake, which makes the outputs
     tools.url = "github:jprupp/tools";
     # TEMPORARY: haskoin-core 5.0.0 is not released, so it comes from the
-    # master (after jprupp/haskoin-core#515), at the commit that
+    # master (branch drop-sc-dd, jprupp/haskoin-core#517), at the commit that
     # stack.yaml names. When it is released, take it from its tag
     # (github:jprupp/haskoin-core/v5.0.0) and update stack.yaml likewise.
     haskoin-core = {
-      url = "github:jprupp/haskoin-core/a8fb28339ba9828aad5f33da93134cde6f312d0f";
+      url = "github:jprupp/haskoin-core/afb93cdcfb5918775804ebfe57287c511112ca19";
       flake = false;
     };
     # The owner's libraries at the release tags that stack.yaml names (not in

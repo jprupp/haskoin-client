@@ -68,20 +68,21 @@ module Haskoin.Store.WebCommon
     Param (..),
     StartParam (..),
     OffsetParam (..),
+    defaultOffsetParam,
     LimitParam (..),
     LimitsParam (..),
+    defaultLimitsParam,
     HeightParam (..),
     HeightsParam (..),
     TimeParam (..),
     NoTx (..),
+    defaultNoTx,
   )
 where
 
 import Control.Applicative ((<|>))
 import Control.Monad (guard)
-import Data.Default (Default, def)
 import Data.Proxy (Proxy (..))
-import Data.String.Conversions (cs)
 import Data.Text (Text)
 import Data.Text qualified as T
 import Haskoin.Address
@@ -353,10 +354,10 @@ instance Param n StartParam where
       StartParamHash h -> return [txHashToHex (TxHash h)]
       StartParamHeight h -> do
         guard $ toInteger h <= startLimit
-        return [cs $ show h]
+        return [T.pack $ show h]
       StartParamTime t -> do
         guard $ toInteger t > startLimit
-        return [cs $ show t]
+        return [T.pack $ show t]
   parseParam _net [s] =
     parseHash <|> parseHeight <|> parseUnix
     where
@@ -394,12 +395,13 @@ bounded t = do
 newtype OffsetParam = OffsetParam {get :: Natural}
   deriving (Eq, Show, Read, Enum, Ord, Num, Real, Integral)
 
-instance Default OffsetParam where
-  def = OffsetParam 0
+-- | No offset: start at the first result.
+defaultOffsetParam :: OffsetParam
+defaultOffsetParam = OffsetParam 0
 
 instance Param n OffsetParam where
   proxyLabel _ = const "offset"
-  encodeParam _net (OffsetParam o) = Just [cs $ show o]
+  encodeParam _net (OffsetParam o) = Just [T.pack $ show o]
   parseParam _net [s] = OffsetParam <$> natural s
   parseParam _net _ = Nothing
 
@@ -409,7 +411,7 @@ newtype LimitParam = LimitParam {get :: Natural}
 
 instance Param n LimitParam where
   proxyLabel _ = const "limit"
-  encodeParam _net (LimitParam l) = Just [cs $ show l]
+  encodeParam _net (LimitParam l) = Just [T.pack $ show l]
   parseParam _net [s] = LimitParam <$> natural s
   parseParam _net _ = Nothing
 
@@ -425,8 +427,9 @@ data LimitsParam = LimitsParam
   }
   deriving (Eq, Show)
 
-instance Default LimitsParam where
-  def = LimitsParam Nothing def Nothing
+-- | No limit, no offset and no start: the server's own defaults.
+defaultLimitsParam :: LimitsParam
+defaultLimitsParam = LimitsParam Nothing defaultOffsetParam Nothing
 
 -- | Block height (@height@).
 newtype HeightParam = HeightParam {get :: Natural}
@@ -434,7 +437,7 @@ newtype HeightParam = HeightParam {get :: Natural}
 
 instance Param n HeightParam where
   proxyLabel _ = const "height"
-  encodeParam _net (HeightParam h) = Just [cs $ show h]
+  encodeParam _net (HeightParam h) = Just [T.pack $ show h]
   parseParam _net [s] = HeightParam <$> natural s
   parseParam _net _ = Nothing
 
@@ -444,7 +447,7 @@ newtype HeightsParam = HeightsParam {get :: [Natural]}
 
 instance Param n HeightsParam where
   proxyLabel _ = const "heights"
-  encodeParam _net (HeightsParam hs) = Just $ cs . show <$> hs
+  encodeParam _net (HeightsParam hs) = Just $ T.pack . show <$> hs
   parseParam _net xs = HeightsParam <$> mapM natural xs
 
 -- | Unix timestamp in seconds (@time@).
@@ -453,7 +456,7 @@ newtype TimeParam = TimeParam {get :: Store.UnixTime}
 
 instance Param n TimeParam where
   proxyLabel _ = const "time"
-  encodeParam _net (TimeParam t) = Just [cs $ show t]
+  encodeParam _net (TimeParam t) = Just [T.pack $ show t]
   parseParam _net [s] = TimeParam <$> bounded s
   parseParam _net _ = Nothing
 
@@ -480,8 +483,9 @@ instance (KnownNetwork n) => Param n Store.DeriveType where
 newtype NoTx = NoTx {get :: Bool}
   deriving (Eq, Show, Read)
 
-instance Default NoTx where
-  def = NoTx False
+-- | Keep the transaction hashes of a block.
+defaultNoTx :: NoTx
+defaultNoTx = NoTx False
 
 instance Param n NoTx where
   proxyLabel _ = const "notx"

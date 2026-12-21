@@ -10,6 +10,11 @@ and this project adheres to the
 
 ### Changed
 
+- **No `data-default` and no `string-conversions`.** The package depends on neither. The `Default`
+  instances are gone, and plain values take their place: `defaultDeriveType`, `defaultBinfoTicker`,
+  `defaultBinfoSymbol`, `defaultOffsetParam`, `defaultLimitsParam` and `defaultNoTx`, with the
+  same fields. Text is converted with `Data.Text`, and bytes are read as text leniently
+  (`decodeUtf8Lenient`) where they were before.
 - **One binary encoding, `Persist`.** The types of `Haskoin.Store.Data` have a
   `Persist` instance and no longer a `Serialize`, `Binary` or `Serial` one, as in
   haskoin-core 5. It writes the bytes that the `Serial` instance wrote, so
