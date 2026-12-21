@@ -14,36 +14,39 @@
     # lib.haskellFlake, which makes the outputs
     tools.url = "github:jprupp/tools";
     # TEMPORARY: haskoin-core 5.0.0 is not released, so it comes from the
-    # master (branch drop-sc-dd, jprupp/haskoin-core#517), at the commit that
+    # master (after jprupp/haskoin-core#518), at the commit that
     # stack.yaml names. When it is released, take it from its tag
     # (github:jprupp/haskoin-core/v5.0.0) and update stack.yaml likewise.
     haskoin-core = {
-      url = "github:jprupp/haskoin-core/afb93cdcfb5918775804ebfe57287c511112ca19";
+      url = "github:jprupp/haskoin-core/363623f07153c2dcde857838dfd79e35074035c4";
       flake = false;
     };
-    # The owner's libraries at the release tags that stack.yaml names (not in
-    # nixpkgs' Haskell set).
+    # TEMPORARY: the owner's libraries at their master commits (see stack.yaml).
+    murmur3 = {
+      url = "github:jprupp/murmur3/debb5b441085f172c7b66c3cecfee19e62ff80c9";
+      flake = false;
+    };
     secp256k1-haskell = {
-      url = "github:jprupp/secp256k1-haskell/v3.2.0";
+      url = "github:jprupp/secp256k1-haskell/1d40c03112977fa687ced923b5b92a297f9ab60b";
       flake = false;
     };
     warpy = {
-      url = "github:jprupp/warpy/v0.1.0";
+      url = "github:jprupp/warpy/7a5736e8160565b9a430d458c32b87961abc037c";
       flake = false;
     };
     # the test suite only
     testbed = {
-      url = "github:jprupp/testbed/v0.3.1";
+      url = "github:jprupp/testbed/4edb68bd26154e995cd826b71487fc0f063b783b";
       flake = false;
     };
     # for the test suite only
     warpy-server = {
-      url = "github:jprupp/warpy-server/v0.1.0";
+      url = "github:jprupp/warpy-server/e26c19de7fff27a1bd7bcb3ba75e01953c2e2725";
       flake = false;
     };
   };
 
-  outputs = { self, nixpkgs, tools, haskoin-core, secp256k1-haskell, warpy, warpy-server, testbed }:
+  outputs = { self, nixpkgs, tools, murmur3, haskoin-core, secp256k1-haskell, warpy, warpy-server, testbed }:
     tools.lib.haskellFlake {
       inherit nixpkgs;
       name = "haskoin-client";
@@ -93,6 +96,7 @@
             warpy = final.callCabal2nix "warpy" warpy { };
             # the test suite only
             warpy-server = final.callCabal2nix "warpy-server" warpy-server { };
+            murmur3 = final.callCabal2nix "murmur3" murmur3 { };
             testbed = final.callCabal2nix "testbed" testbed { };
           };
           cabalTools = hs: [ hs.hspec-discover ];
