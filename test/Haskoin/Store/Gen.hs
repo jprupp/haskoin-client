@@ -44,8 +44,9 @@ where
 import Data.Aeson qualified as A
 import Data.Aeson.Key (fromText)
 import Data.ByteString qualified as B
-import Data.String.Conversions (cs)
 import Data.Text (Text)
+import Data.Text qualified as T
+import Data.Text.Encoding (encodeUtf8)
 import Haskoin
 import Haskoin.Store.Data
 import Haskoin.Util.Arbitrary
@@ -71,7 +72,7 @@ instance Arbitrary BinfoHeight where
   arbitrary =
     oneof
       [ BinfoHeightAt <$> arbitrary,
-        BinfoHeightPast . cs . show . (4294967296 +) <$> chooseInteger (0, 10 ^ (30 :: Int))
+        BinfoHeightPast . T.pack . show . (4294967296 +) <$> chooseInteger (0, 10 ^ (30 :: Int))
       ]
 
 instance Arbitrary Prev where
@@ -249,7 +250,7 @@ instance Arbitrary Health where
 
 -- | Some text, of any characters that print.
 arbitraryText :: Gen Text
-arbitraryText = cs <$> listOf arbitraryPrintableChar
+arbitraryText = T.pack <$> listOf arbitraryPrintableChar
 
 -- | Some text or none.
 maybeText :: Gen (Maybe Text)
@@ -280,7 +281,7 @@ instance Arbitrary DbBlockCache where
 instance Arbitrary DbFamilyStats where
   arbitrary =
     DbFamilyStats
-      <$> (cs <$> listOf1 arbitraryPrintableChar)
+      <$> (T.pack <$> listOf1 arbitraryPrintableChar)
       <*> arbitrary
       <*> arbitrary
       <*> arbitrary
@@ -304,7 +305,10 @@ instance Arbitrary DbStats where
       <*> arbitrary
       <*> arbitrary
     where
-      named = zipWith (\i DbFamilyStats {..} -> DbFamilyStats {name = name <> "-" <> cs (show i), ..}) [0 :: Int ..]
+      named =
+        zipWith
+          (\i DbFamilyStats {..} -> DbFamilyStats {name = name <> "-" <> T.pack (show i), ..})
+          [0 :: Int ..]
 
 arbitraryXPubSpec :: Network n -> Gen XPubSpec
 arbitraryXPubSpec net = XPubSpec <$> arbitraryXPubKey <*> arbitraryDeriveType net
@@ -544,7 +548,7 @@ binfoTxOf addrs = do
   size <- arbitrary
   weight <- arbitrary
   fee <- genSatoshi
-  relayed <- cs <$> listOf arbitraryUnicodeChar
+  relayed <- encodeUtf8 . T.pack <$> listOf arbitraryUnicodeChar
   locktime <- LockTime <$> arbitrary
   index <- arbitrary
   doubleSpend <- arbitrary
@@ -620,9 +624,9 @@ instance Arbitrary BinfoBlockInfo where
 
 instance Arbitrary BinfoSymbol where
   arbitrary = do
-    code <- cs <$> listOf1 arbitraryUnicodeChar
-    symbol <- cs <$> listOf1 arbitraryUnicodeChar
-    name <- cs <$> listOf1 arbitraryUnicodeChar
+    code <- T.pack <$> listOf1 arbitraryUnicodeChar
+    symbol <- T.pack <$> listOf1 arbitraryUnicodeChar
+    name <- T.pack <$> listOf1 arbitraryUnicodeChar
     conversion <- arbitrary
     after <- arbitrary
     local <- arbitrary
@@ -637,14 +641,14 @@ instance Arbitrary BinfoTicker where
     sell <- arbitrary
     buy <- arbitrary
     last <- arbitrary
-    symbol <- cs <$> listOf1 arbitraryUnicodeChar
+    symbol <- T.pack <$> listOf1 arbitraryUnicodeChar
     return BinfoTicker {..}
 
 instance Arbitrary BinfoHistory where
   arbitrary = do
-    date <- cs <$> listOf1 arbitraryUnicodeChar
-    time <- cs <$> listOf1 arbitraryUnicodeChar
-    typ <- cs <$> listOf1 arbitraryUnicodeChar
+    date <- T.pack <$> listOf1 arbitraryUnicodeChar
+    time <- T.pack <$> listOf1 arbitraryUnicodeChar
+    typ <- T.pack <$> listOf1 arbitraryUnicodeChar
     amount <- arbitrary
     valueThen <- arbitrary
     valueNow <- arbitrary

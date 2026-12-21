@@ -103,7 +103,7 @@ same ref x =
   encodeSerial x
     === built (ref x)
     .&&. decodeSerial (built (ref x))
-    === Right x
+      === Right x
 
 netSame :: (Persist (f n), Eq (f n), Show (f n)) => (f n -> Builder) -> f n -> Property
 netSame = same
