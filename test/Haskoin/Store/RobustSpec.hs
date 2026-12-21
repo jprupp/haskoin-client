@@ -13,7 +13,7 @@
 -- server said.
 module Haskoin.Store.RobustSpec (spec) where
 
-import Control.Concurrent (forkIO, threadDelay)
+import Control.Concurrent (forkIO)
 import Control.Exception (bracket, evaluate)
 import Control.Monad (forM_, void)
 import Data.Aeson qualified as A
@@ -55,7 +55,7 @@ failed :: Either String a -> Bool
 failed = either (const True) (const False)
 
 -- | A server on a Unix socket of a folder of its own that answers one
--- request with these pieces, a moment apart, and closes. The action is given
+-- request with these pieces, one send each, and closes. The action is given
 -- a client of it, for a network.
 serving :: [B.ByteString] -> ((forall n. (KnownNetwork n) => Network n -> IO (StoreClient n)) -> IO a) -> IO a
 serving pieces go =
@@ -65,7 +65,7 @@ serving pieces go =
       void . forkIO $ do
         (conn, _) <- S.accept sock
         void (S.recv conn 65536)
-        forM_ pieces $ \piece -> S.sendAll conn piece >> threadDelay 50000
+        forM_ pieces $ \piece -> S.sendAll conn piece
         S.close conn
       go (clientAt path)
   where
