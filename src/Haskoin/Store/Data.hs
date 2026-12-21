@@ -3372,8 +3372,8 @@ data EventCommand (n :: Net)
     EventUnwatch ![Address n]
   | -- | @{"type":"watch","xpub":"...","derive":"segwit"}@: watch the
     -- addresses of this key as well, those in use and the gap after them,
-    -- which moves on as they get used; @derive@ may be left out for legacy
-    -- addresses
+    -- which moves on as they get used; @derive@ is required, and is
+    -- @legacy@, @compat@, @segwit@ or @taproot@
     EventWatchXPub !XPubSpec
   | -- | @{"type":"unwatch","xpub":"...","derive":"segwit"}@: stop
     -- watching this key
