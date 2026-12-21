@@ -18,7 +18,7 @@
     # stack.yaml names. When it is released, take it from its tag
     # (github:jprupp/haskoin-core/v5.0.0) and update stack.yaml likewise.
     haskoin-core = {
-      url = "github:jprupp/haskoin-core/d05a2a134f91049d8f9c43101ece28e2e5d147e7";
+      url = "github:jprupp/haskoin-core/afb93cdcfb5918775804ebfe57287c511112ca19";
       flake = false;
     };
     # The owner's libraries at the release tags that stack.yaml names (not in

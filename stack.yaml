@@ -5,7 +5,7 @@ extra-deps:
   # `haskoin-core-5.0.0` when it is on Hackage, and drop the git input of
   # flake.nix likewise.
   - git: https://github.com/jprupp/haskoin-core
-    commit: d05a2a134f91049d8f9c43101ece28e2e5d147e7
+    commit: afb93cdcfb5918775804ebfe57287c511112ca19
   - secp256k1-haskell-3.2.0
   - testbed-0.3.1
   - warpy-0.1.0
