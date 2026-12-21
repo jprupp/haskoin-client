@@ -18,30 +18,30 @@
     # stack.yaml names. When it is released, take it from its tag
     # (github:jprupp/haskoin-core/v5.0.0) and update stack.yaml likewise.
     haskoin-core = {
-      url = "github:jprupp/haskoin-core/363623f07153c2dcde857838dfd79e35074035c4";
+      url = "github:jprupp/haskoin-core/2a5db0a85bb1cb3df3adbbb9dc350d119fffede4";
       flake = false;
     };
     # TEMPORARY: the owner's libraries at their master commits (see stack.yaml).
     murmur3 = {
-      url = "github:jprupp/murmur3/debb5b441085f172c7b66c3cecfee19e62ff80c9";
+      url = "github:jprupp/murmur3/ff58a70e3914dde118fd1537ce0defb3d21fef9f";
       flake = false;
     };
     secp256k1-haskell = {
-      url = "github:jprupp/secp256k1-haskell/1d40c03112977fa687ced923b5b92a297f9ab60b";
+      url = "github:jprupp/secp256k1-haskell/ddde2cd669733c70e7beed25be17734c75504b0b";
       flake = false;
     };
     warpy = {
-      url = "github:jprupp/warpy/7a5736e8160565b9a430d458c32b87961abc037c";
+      url = "github:jprupp/warpy/d6a72ea6cb0f05ad1616aa33cb676c3a0f5406ff";
       flake = false;
     };
     # the test suite only
     testbed = {
-      url = "github:jprupp/testbed/4edb68bd26154e995cd826b71487fc0f063b783b";
+      url = "github:jprupp/testbed/166ec17d90a5c3183586526ddf9ee0110b22300a";
       flake = false;
     };
     # for the test suite only
     warpy-server = {
-      url = "github:jprupp/warpy-server/e26c19de7fff27a1bd7bcb3ba75e01953c2e2725";
+      url = "github:jprupp/warpy-server/4656835c305234f0837d830894116c271b717b1a";
       flake = false;
     };
   };
