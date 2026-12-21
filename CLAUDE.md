@@ -7,7 +7,7 @@
 - `haskell-dev` is a script of [jprupp/tools](https://github.com/jprupp/tools), not a file of this
   repository; its settings for this package are in `haskell-dev.toml`. It runs Cabal in the flake's
   development shell, in `dist-haskell-dev-nix*`: a new module must be in git (`git add -N`) first, and
-  `hpack` writes `haskoin-client.cabal` again in the Nix shell (the file is tracked).
+  `hpack` writes `haskoin-client.cabal` in the Nix shell (git keeps no `.cabal` file).
 - No Cabal or Stack tests: validate with one pass of `haskell-dev test` and `haskell-dev docs`.
 - **Temporary:** haskoin-core 5.0.0 is not released. `flake.nix` takes it from the master of
   jprupp/haskoin-core (the commit is in `flake.lock`), and `stack.yaml` names the same commit
@@ -41,7 +41,7 @@ Write for a human reader: start with what a thing is for, then how to use it; pl
 Every line of code, in Haskell, YAML, cabal, workflows, scripts and documentation examples, is under 120
 columns. Split long strings with `unwords [...]`, `unlines [...]` or string gaps; split long constants into
 equal pieces. Leave a line long only where a tool needs it so (a URL, a lock file). List the long lines with
-`git ls-files '*.hs' '*.yaml' '*.cabal' '*.md' | xargs grep -n '.\{120,\}'`.
+`git ls-files '*.hs' '*.yaml' '*.md' | xargs grep -n '.\{120,\}'`.
 
 ## Scripts
 
