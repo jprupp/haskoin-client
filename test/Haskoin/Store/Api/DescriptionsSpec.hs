@@ -14,7 +14,7 @@
 module Haskoin.Store.Api.DescriptionsSpec (spec) where
 
 import Chains
-import Data.Aeson (Value (..))
+import Data.Aeson (Value (..), decode)
 import Data.Aeson.Key qualified as Key
 import Data.Aeson.KeyMap qualified as KeyMap
 import Data.Foldable (toList)
@@ -24,7 +24,14 @@ import Haskoin
 import Haskoin.Store.Api
 import Haskoin.Store.Api.Docs (prose)
 import Test.Hspec
-import Warpy.Tree (toValue)
+import Warpy.Tree (Tree, toJsonBytes)
+
+-- | A tree as an aeson 'Value', read back from the JSON that warpy writes
+-- (warpy 0.1.0 at master has no @toValue@).
+treeValue :: Tree -> Value
+treeValue t = case decode (toJsonBytes t) of
+  Just v -> v
+  Nothing -> error "warpy wrote JSON that aeson does not read"
 
 -- | The keys of the OpenAPI file whose strings are written for people.
 humanKeys :: [Key.Key]
@@ -56,7 +63,7 @@ handMade t = "\n" `T.isSuffixOf` t || prose (T.lines t) /= t
 offenders :: (KnownNetwork n) => Network n -> Bool -> ApiLimits -> [(Text, Text)]
 offenders net binfo lims = case storeOpenApi net lims binfo of
   Left problems -> error (show problems)
-  Right tree -> filter (handMade . snd) (humanTexts (toValue tree))
+  Right tree -> filter (handMade . snd) (humanTexts (treeValue tree))
 
 spec :: Spec
 spec = describe "The words of the reference" $ do
@@ -96,6 +103,6 @@ spec = describe "The words of the reference" $ do
     it "has texts to check" $
       case storeOpenApi bch unknownLimits True of
         Left problems -> expectationFailure (show problems)
-        Right tree -> length (humanTexts (toValue tree)) `shouldSatisfy` (> 500)
+        Right tree -> length (humanTexts (treeValue tree)) `shouldSatisfy` (> 500)
   where
     someLimits = ApiLimits (Just 100000) (Just 5000) (Just 100) (Just 50000)

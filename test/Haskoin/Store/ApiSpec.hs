@@ -74,7 +74,14 @@ import Warpy.OpenApi (Described (..), Operation (..), examplesConform, openApiJs
 import Warpy.Request (Incoming (..), Refusal (..), Rendered (..), Request, parseRequest, renderRequest)
 import Warpy.Response (Outgoing (..), Payload (..), Response (..))
 import Warpy.Stream (streamOf)
-import Warpy.Tree (toValue)
+import Warpy.Tree (Tree, toJsonBytes)
+
+-- | A tree as an aeson 'Value', read back from the JSON that warpy writes
+-- (warpy 0.1.0 at master has no @toValue@).
+treeValue :: Tree -> Value
+treeValue t = case A.decode (toJsonBytes t) of
+  Just v -> v
+  Nothing -> error "warpy wrote JSON that aeson does not read"
 
 spec :: Spec
 spec = do
@@ -427,7 +434,7 @@ paramDifferences =
 undocumented :: (KnownNetwork n) => Network n -> [Text]
 undocumented net = case storeOpenApi net unknownLimits True of
   Left problems -> problems
-  Right tree -> concatMap operation (operationList (toValue tree))
+  Right tree -> concatMap operation (operationList (treeValue tree))
   where
     operation (method, path, op) =
       [where' <> ": no summary" | text "summary" op == Nothing]
@@ -504,7 +511,7 @@ swaggerOperations = do
 generatedOperations :: (KnownNetwork n) => Network n -> Map.Map (Text, Text) [(Text, Bool)]
 generatedOperations net = case storeOpenApi net unknownLimits True of
   Left problems -> error (show problems)
-  Right tree -> operationsOf (toValue tree)
+  Right tree -> operationsOf (treeValue tree)
 
 -- | The operations of an OpenAPI file: the method and path of each, and
 -- its parameters with whether each is required, @$ref@ resolved.
