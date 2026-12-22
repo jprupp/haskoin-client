@@ -20,10 +20,10 @@
 ## Networks
 
 - Store types are indexed by `(n :: Net)`; JSON needs `KnownNetwork n`,
-  `Persist` does not. Endpoints in `Api/` take no `Network n` argument: `n` is in their type
+  `Serial` does not. Endpoints in `Api/` take no `Network n` argument: `n` is in their type
   (`getBlock @'Btc`), or they take a `proxy n` when nothing else names it
   (`getTxAfter`, `binfoApi`, `xPubCodec`); `-Wredundant-constraints` is an error, so drop
-  `KnownNetwork n` where only `Persist` or codecs without addresses are used.
+  `KnownNetwork n` where only `Serial` or codecs without addresses are used.
 - On Bitcoin Cash, `Address n` has no SegWit constructors; the legacy
   Blockchain.info form (`BinfoLegacyAddr`) gives base58 for P2PKH and P2SH
   and nothing for P2SH32 or other CashAddr: `null` in a balance, the field

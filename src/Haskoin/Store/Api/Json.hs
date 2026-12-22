@@ -147,7 +147,7 @@ import Data.Aeson.Encoding qualified as E
 import Data.Foldable (toList)
 import Data.Int (Int32, Int64)
 import Data.Maybe (isJust)
-import Data.Persist (Persist (..), runGet, runPut)
+import Data.Bytewise (Serial (..), runGet, runPut)
 import Data.Proxy (Proxy (..))
 import Data.Text (Text)
 import Data.Text qualified as T
@@ -406,17 +406,17 @@ genericResultJson n j =
 
 -- | A value in its serialization, in hexadecimal under @result@, as
 -- 'RawResult' writes it, under the name given (@RawBlock@, @RawTx@).
-rawResultJson :: (Persist a) => Text -> Json (RawResult a)
+rawResultJson :: (Serial a) => Text -> Json (RawResult a)
 rawResultJson n = instances n (object [field "result" hexSchema])
 
 -- | Values in their serialization, a JSON array of hexadecimal, as
 -- 'RawResultList' writes them, under the name given.
-rawResultListJson :: (Persist a) => Text -> Json (RawResultList a)
+rawResultListJson :: (Serial a) => Text -> Json (RawResultList a)
 rawResultListJson n = instances n (array hexSchema)
 
 -- | A value in its serialization, as a JSON string of hexadecimal: an item
 -- of 'rawResultListJson', read one at a time.
-serialHexJson :: (Persist a) => Text -> Json a
+serialHexJson :: (Serial a) => Text -> Json a
 serialHexJson n =
   jsonOf
     n

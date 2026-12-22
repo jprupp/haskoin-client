@@ -20,7 +20,7 @@
 --
 -- Most types have two encodings:
 --
--- * binary ('Persist' instances), for the types that the server keeps in its
+-- * binary ('Serial' instances), for the types that the server keeps in its
 --   database and its caches, and only for those;
 -- * JSON ('ToJSON' and 'FromJSON' instances), the encoding of the API;
 --
@@ -32,7 +32,7 @@
 -- 'ToJSON' instances always write the network's own form (CashAddr on
 -- Bitcoin Cash), never the legacy one.
 --
--- The binary encoding is written once for each type, in its 'Persist'
+-- The binary encoding is written once for each type, in its 'Serial'
 -- instance. To write or read a record on its own, use 'encodeSerial' and
 -- 'decodeSerial'.
 --
@@ -243,7 +243,7 @@ import Data.Maybe
     maybeToList,
   )
 import Data.Ord qualified as Ord
-import Data.Persist (Get, Persist (..), Put, getBE, getByteString, putBE, putByteString, runGet, runPut, runPutLazy)
+import Data.Bytewise (Get, Serial (..), Put, getBE, getByteString, putBE, putByteString, runGet, runPut, runPutLazy)
 import Data.Proxy (Proxy (..))
 import Data.Sequence qualified as Seq
 import Data.Text (Text)
@@ -313,7 +313,7 @@ deriveTypeToText DeriveP2SH = "compat"
 deriveTypeToText DeriveP2WPKH = "segwit"
 deriveTypeToText DeriveP2TR = "taproot"
 
-instance Persist DeriveType where
+instance Serial DeriveType where
   put DeriveNormal = put @Word8 0x00
   put DeriveP2SH = put @Word8 0x01
   put DeriveP2WPKH = put @Word8 0x02
@@ -343,7 +343,7 @@ data XPubSpec = XPubSpec
 instance Hashable XPubSpec where
   hashWithSalt i = hashWithSalt i . (.key.key)
 
-instance Persist XPubSpec where
+instance Serial XPubSpec where
   put XPubSpec {key = k, deriv = t} = do
     put @Word8 k.depth
     put k.parent
@@ -391,7 +391,7 @@ data BlockRef
   deriving (Show, Read, Eq, Ord, Generic, Hashable, NFData)
 
 -- | Serial entities will sort in reverse order.
-instance Persist BlockRef where
+instance Serial BlockRef where
   put MemRef {timestamp = t} = do
     put @Word8 0x00
     putUnixTime t
@@ -421,7 +421,7 @@ instance ToJSON BlockRef where
   toJSON = encodingToValue . toEncoding
   toEncoding = A.unsafeToEncoding . blockRefBuilder
 
--- | The JSON of a 'BlockRef', written straight into the buffer: the bytes
+-- | The JSON of a t'BlockRef', written straight into the buffer: the bytes
 -- of @pairs@ with the same fields, for the many of a long list.
 blockRefBuilder :: BlockRef -> BB.Builder
 blockRefBuilder = \case
@@ -450,7 +450,7 @@ data TxRef = TxRef
   }
   deriving (Show, Eq, Ord, Generic, Hashable, NFData)
 
-instance Persist TxRef where
+instance Serial TxRef where
   put (TxRef b h) = do
     put b
     put h
@@ -493,7 +493,7 @@ data Balance (n :: Net) = Balance
   }
   deriving (Show, Read, Eq, Ord, Generic, Hashable, NFData)
 
-instance (KnownNetwork n) => Persist (Balance n) where
+instance (KnownNetwork n) => Serial (Balance n) where
   put b = do
     put b.address
     putBE @Word64 b.confirmed.get
@@ -585,7 +585,7 @@ data TokenBalance (n :: Net) = TokenBalance
   }
   deriving (Show, Read, Eq, Ord, Generic, Hashable, NFData)
 
-instance (KnownNetwork n) => Persist (TokenBalance n) where
+instance (KnownNetwork n) => Serial (TokenBalance n) where
   put b = do
     put b.address
     put b.category
@@ -708,7 +708,7 @@ data Unspent (n :: Net) = Unspent
   }
   deriving (Show, Eq, Ord, Generic, Hashable, NFData)
 
-instance (KnownNetwork n) => Persist (Unspent n) where
+instance (KnownNetwork n) => Serial (Unspent n) where
   put u = do
     put u.block
     put u.outpoint
@@ -795,7 +795,7 @@ data BlockData (n :: Net) = BlockData
   }
   deriving (Show, Read, Eq, Ord, Generic, Hashable, NFData)
 
-instance Persist (BlockData n) where
+instance Serial (BlockData n) where
   put b = do
     putBE @Word32 b.height
     put b.main
@@ -980,7 +980,7 @@ data Spender = Spender
   }
   deriving (Show, Read, Eq, Ord, Generic, Hashable, NFData)
 
-instance Persist Spender where
+instance Serial Spender where
   put s = do
     put s.txid
     putBE @Word32 s.index
@@ -1046,7 +1046,7 @@ data Prev = Prev
   }
   deriving (Show, Eq, Ord, Generic, Hashable, NFData)
 
-instance Persist Prev where
+instance Serial Prev where
   put p = do
     putLengthBytes p.script
     putBE @Word64 p.value.get
@@ -1104,7 +1104,7 @@ data TxData (n :: Net) = TxData
   }
   deriving (Show, Eq, Ord, Generic, NFData)
 
-instance (KnownNetwork n) => Persist (TxData n) where
+instance (KnownNetwork n) => Serial (TxData n) where
   put t = do
     put t.block
     put t.tx
@@ -1353,7 +1353,7 @@ data XPubBal (n :: Net) = XPubBal
   }
   deriving (Show, Ord, Eq, Generic, NFData)
 
-instance (KnownNetwork n) => Persist (XPubBal n) where
+instance (KnownNetwork n) => Serial (XPubBal n) where
   put b = do
     putList (putBE @Word32) b.path
     put b.balance
@@ -3512,12 +3512,12 @@ newtype RawResult a = RawResult {get :: a}
   deriving stock (Show, Eq, Generic)
   deriving anyclass (NFData)
 
-instance (Persist a) => ToJSON (RawResult a) where
+instance (Serial a) => ToJSON (RawResult a) where
   toJSON = encodingToValue . toEncoding
   toEncoding (RawResult b) =
     A.pairs $ "result" `A.pair` hexEncoding (runPutLazy $ put b)
 
-instance (Persist a) => FromJSON (RawResult a) where
+instance (Serial a) => FromJSON (RawResult a) where
   parseJSON =
     A.withObject "RawResult" $ \o -> do
       res <- o .: "result"
@@ -3554,12 +3554,12 @@ instance Semigroup (RawResultList a) where
 instance Monoid (RawResultList a) where
   mempty = RawResultList mempty
 
-instance (Persist a) => ToJSON (RawResultList a) where
+instance (Serial a) => ToJSON (RawResultList a) where
   toJSON = encodingToValue . toEncoding
   toEncoding (RawResultList xs) =
     A.list (hexEncoding . runPutLazy . put) xs
 
-instance (Persist a) => FromJSON (RawResultList a) where
+instance (Serial a) => FromJSON (RawResultList a) where
   parseJSON =
     A.withArray "RawResultList" $ \vec ->
       RawResultList <$> mapM parseElem (toList vec)

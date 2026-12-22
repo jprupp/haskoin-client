@@ -21,7 +21,7 @@ import Data.HashMap.Strict qualified as HashMap
 import Data.IntMap qualified as IntMap
 import Data.List qualified as L
 import Data.Maybe (fromJust, fromMaybe)
-import Data.Persist (Persist)
+import Data.Bytewise (Serial)
 import Data.Text (Text)
 import Data.Text qualified as T
 import Data.Text.Encoding (encodeUtf8)
@@ -1155,7 +1155,7 @@ spec = do
     z = sha256 B.empty
 
 -- | A value has this JSON and these bytes.
-wire :: (Show a, A.ToJSON a, Persist a) => a -> BL.ByteString -> Text -> Spec
+wire :: (Show a, A.ToJSON a, Serial a) => a -> BL.ByteString -> Text -> Spec
 wire x j h =
   it (takeWhile (/= ' ') (show x)) $ do
     A.toJSON x `shouldBe` json j

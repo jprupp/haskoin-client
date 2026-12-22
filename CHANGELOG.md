@@ -15,12 +15,13 @@ and this project adheres to the
   `defaultBinfoSymbol`, `defaultOffsetParam`, `defaultLimitsParam` and `defaultNoTx`, with the
   same fields. Text is converted with `Data.Text`, and bytes are read as text leniently
   (`decodeUtf8Lenient`) where they were before.
-- **One binary encoding, `Persist`.** The types of `Haskoin.Store.Data` have a
-  `Persist` instance and no longer a `Serialize`, `Binary` or `Serial` one, as in
-  haskoin-core 5. It writes the bytes that the `Serial` instance wrote, so
-  the database of Store 2 and the wire format do not change. The `binary`,
-  `bytes` and `cereal` dependencies are gone; `persist` replaces them. Use
-  `encodeSerial` and `decodeSerial` from `Haskoin.Util` for bytes.
+- **One binary encoding, the `Serial` class of `bytewise`.** The types of
+  `Haskoin.Store.Data` have a `Serial` instance of `Data.Bytewise` and no longer a
+  `Serialize`, `Binary` or `Serial` (of `bytes`) one, as in haskoin-core 5. It
+  writes the bytes that the old `Serial` instance wrote, so the database of Store 2
+  and the wire format do not change. The `binary`, `bytes` and `cereal`
+  dependencies are gone; `bytewise` replaces them. Use `encodeSerial` and
+  `decodeSerial` from `Haskoin.Util` for bytes.
 - **One JSON encoder.** Every `ToJSON` instance is
   `toJSON = encodingToValue . toEncoding`, and `MarshalJSON` has only
   `marshalEncoding` (and `unmarshalValue`) as in haskoin-core 5. The fields

@@ -7,7 +7,7 @@
 
 -- | The bytes of the types that the server keeps in its database. Store 2
 -- stores them as the @Serial@ instances of the earlier versions wrote them,
--- and the Persist instances must write the same ones. Each type has a
+-- and the bytewise instances must write the same ones. Each type has a
 -- writer here that does not use its instance: a count is 64 bits and
 -- big-endian, a number is big-endian, a flag or an absent value is one
 -- byte, and a block position is written as its distance from the maximum,
@@ -22,7 +22,7 @@ import Data.ByteString.Builder (Builder, byteString, toLazyByteString, word32BE,
 import Data.ByteString.Lazy qualified as BL
 import Data.IntMap qualified as IntMap
 import Data.List (unfoldr)
-import Data.Persist (Persist)
+import Data.Bytewise (Serial)
 import Data.Word (Word8)
 import Haskoin
 import Haskoin.Store.Data
@@ -36,7 +36,7 @@ built :: Builder -> ByteString
 built = BL.toStrict . toLazyByteString
 
 -- | A type of haskoin-core, as haskoin-core writes it.
-core :: (Persist a) => a -> Builder
+core :: (Serial a) => a -> Builder
 core = byteString . encodeSerial
 
 -- | A count, or the length of bytes: 64 bits, big-endian.
@@ -98,14 +98,14 @@ prev :: Prev -> Builder
 prev p = lengthBytes p.script <> sat p.value
 
 -- | Writes the bytes of a value, and the value reads back from them.
-same :: (Persist a, Eq a, Show a) => (a -> Builder) -> a -> Property
+same :: (Serial a, Eq a, Show a) => (a -> Builder) -> a -> Property
 same ref x =
   encodeSerial x
     === built (ref x)
     .&&. decodeSerial (built (ref x))
       === Right x
 
-netSame :: (Persist (f n), Eq (f n), Show (f n)) => (f n -> Builder) -> f n -> Property
+netSame :: (Serial (f n), Eq (f n), Show (f n)) => (f n -> Builder) -> f n -> Property
 netSame = same
 
 spec :: Spec

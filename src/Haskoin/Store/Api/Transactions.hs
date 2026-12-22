@@ -59,7 +59,7 @@ import Data.ByteString.Lazy qualified as L
 import Data.Char (isSpace)
 import Data.Foldable (fold)
 import Data.Maybe (isJust)
-import Data.Persist (put, runGet, runPut)
+import Data.Bytewise (put, runGet, runPut)
 import Data.Proxy (Proxy (..))
 import Data.Text (Text)
 import Data.Text qualified as T

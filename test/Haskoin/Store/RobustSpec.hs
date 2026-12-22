@@ -26,7 +26,7 @@ import Data.IORef (modifyIORef', newIORef, readIORef)
 import Data.IntMap qualified as IntMap
 import Data.List (isInfixOf)
 import Data.Maybe (fromJust, isJust)
-import Data.Persist (get, runGet)
+import Data.Bytewise (get, runGet)
 import Data.Text (Text)
 import Haskoin
 import Haskoin.Store.Api.Addresses (getAddrBalance)

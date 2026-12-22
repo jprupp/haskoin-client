@@ -54,7 +54,7 @@ module Haskoin.Store.Api.Binfo.Query
 where
 
 import Data.Aeson (Value (..))
-import Data.Persist (Persist)
+import Data.Bytewise (Serial)
 import Data.Proxy (Proxy (..))
 import Data.Text (Text)
 import Data.Text qualified as T
@@ -262,7 +262,7 @@ blockHexCodec :: (KnownNetwork n) => Codec (Block n)
 blockHexCodec = serialHex "BlockHex" "A block, serialized in hexadecimal"
 
 -- | A serialized value in hexadecimal, read whole.
-serialHex :: (Persist a) => Text -> Text -> Codec a
+serialHex :: (Serial a) => Text -> Text -> Codec a
 serialHex n d =
   Codec
     { name = n,

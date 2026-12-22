@@ -34,7 +34,7 @@ import Data.Aeson qualified as A
 import Data.Aeson.Encoding (encodingToLazyByteString)
 import Data.ByteString (ByteString)
 import Data.ByteString qualified as B
-import Data.Persist (Persist (..), runGet, runPut)
+import Data.Bytewise (Serial (..), runGet, runPut)
 import Data.Proxy (Proxy (..))
 import Data.Text qualified as T
 import Data.Typeable (Typeable, typeRep)
@@ -60,14 +60,14 @@ name :: forall a. (Typeable a) => Gen a -> String
 name _ = show (typeRep (Proxy @a))
 
 -- | The value comes back from its bytes, as 'encodeSerial' writes and
--- 'decodeSerial' reads them, and 'Persist' run on its own gives the same
+-- 'decodeSerial' reads them, and 'Serial' run on its own gives the same
 -- bytes. 'decodeSerial' also gives a result, never an exception, for bytes
 -- that are cut short, changed or followed by others.
-binaryLaws :: forall a. (Eq a, Show a, Typeable a, Persist a) => Gen a -> Spec
+binaryLaws :: forall a. (Eq a, Show a, Typeable a, Serial a) => Gen a -> Spec
 binaryLaws g = prop (name g) (forAll g binaryLaw)
 
 -- | One case of 'binaryLaws'.
-binaryLaw :: forall a. (Eq a, Show a, Persist a) => a -> Property
+binaryLaw :: forall a. (Eq a, Show a, Serial a) => a -> Property
 binaryLaw x =
   let bytes = runPut (put x)
       reference :: ByteString -> Either String a
@@ -122,7 +122,7 @@ netBinaryLaws ::
   ( Typeable f,
     forall n. Eq (f n),
     forall n. Show (f n),
-    forall n. (KnownNetwork n) => Persist (f n)
+    forall n. (KnownNetwork n) => Serial (f n)
   ) =>
   NetGen f ->
   Spec
