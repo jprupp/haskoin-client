@@ -5,21 +5,21 @@ extra-deps:
   # with its Hackage version when it is released, and the git inputs of
   # flake.nix likewise.
   - git: https://github.com/jprupp/murmur3
-    commit: ff58a70e3914dde118fd1537ce0defb3d21fef9f
+    commit: da9625037629036d5673f15426356dda23fb75a1
   # TEMPORARY: haskoin-core 5.0.0 is not released. This is a commit of its
   # master (after jprupp/haskoin-core#518). Replace the entry with
   # `haskoin-core-5.0.0` when it is on Hackage, and drop the git input of
   # flake.nix likewise.
   - git: https://github.com/jprupp/haskoin-core
-    commit: d66e9499d13840edf839d02f80775e81f8e813c6
+    commit: 3af5dda497c21336ec8c628a1c9b4cdf373f546c
   - git: https://github.com/jprupp/secp256k1-haskell
-    commit: ddde2cd669733c70e7beed25be17734c75504b0b
+    commit: d6d745585d3fd6656b06782eefde4122a318f812
   - git: https://github.com/jprupp/testbed
     commit: 365615f756d9a3f7bfa3cc22fd786b8ec8286429
   - git: https://github.com/jprupp/warpy
-    commit: e7b95d6db6fe56f161f551eea2296ee61aa877d3
+    commit: 90616846695bda9c532151e90fa6045dba3d91ca
   - git: https://github.com/jprupp/warpy-server
-    commit: 8a8bb5c872987bcdda9711327273b1eba683a520
+    commit: d3b8aa3ed58461750cfc57679c4601a8900829ef
 nix:
   packages:
     - secp256k1
