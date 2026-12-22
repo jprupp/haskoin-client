@@ -13,12 +13,17 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     # lib.haskellFlake, which makes the outputs
     tools.url = "github:jprupp/tools";
-    # TEMPORARY: haskoin-core 5.0.0 is not released, so it comes from the
-    # master (after jprupp/haskoin-core#518), at the commit that
-    # stack.yaml names. When it is released, take it from its tag
+    # TEMPORARY: haskoin-core 5.0.0 is not released, so it comes from its
+    # branch own-serial (jprupp/haskoin-core#529, on bytewise), at the commit
+    # that stack.yaml names. When it is released, take it from its tag
     # (github:jprupp/haskoin-core/v5.0.0) and update stack.yaml likewise.
     haskoin-core = {
-      url = "github:jprupp/haskoin-core/3af5dda497c21336ec8c628a1c9b4cdf373f546c";
+      url = "github:jprupp/haskoin-core/89051633c7f6103a739a8d25a3dcea67d41722cd";
+      flake = false;
+    };
+    # TEMPORARY: bytewise, from its branch first-release until it is on Hackage.
+    bytewise = {
+      url = "github:jprupp/bytewise/24d32c4d9c6ea5b01bea4259b2478687bc2e41a7";
       flake = false;
     };
     # TEMPORARY: the owner's libraries at their master commits (see stack.yaml).
@@ -46,7 +51,7 @@
     };
   };
 
-  outputs = { self, nixpkgs, tools, murmur3, haskoin-core, secp256k1-haskell, warpy, warpy-server, testbed }:
+  outputs = { self, nixpkgs, tools, murmur3, bytewise, haskoin-core, secp256k1-haskell, warpy, warpy-server, testbed }:
     tools.lib.haskellFlake {
       inherit nixpkgs;
       name = "haskoin-client";
@@ -97,6 +102,7 @@
             # the test suite only
             warpy-server = final.callCabal2nix "warpy-server" warpy-server { };
             murmur3 = final.callCabal2nix "murmur3" murmur3 { };
+            bytewise = final.callCabal2nix "bytewise" bytewise { };
             testbed = final.callCabal2nix "testbed" testbed { };
           };
           cabalTools = hs: [ hs.hspec-discover ];

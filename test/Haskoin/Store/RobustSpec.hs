@@ -22,11 +22,11 @@ import Data.Aeson.Types qualified as A
 import Data.ByteString qualified as B
 import Data.ByteString.Char8 qualified as C
 import Data.ByteString.Lazy qualified as BL
+import Data.Bytewise (get, runGet)
 import Data.IORef (modifyIORef', newIORef, readIORef)
 import Data.IntMap qualified as IntMap
 import Data.List (isInfixOf)
 import Data.Maybe (fromJust, isJust)
-import Data.Bytewise (get, runGet)
 import Data.Text (Text)
 import Haskoin
 import Haskoin.Store.Api.Addresses (getAddrBalance)

@@ -7,11 +7,14 @@ extra-deps:
   - git: https://github.com/jprupp/murmur3
     commit: da9625037629036d5673f15426356dda23fb75a1
   # TEMPORARY: haskoin-core 5.0.0 is not released. This is a commit of its
-  # master (after jprupp/haskoin-core#518). Replace the entry with
-  # `haskoin-core-5.0.0` when it is on Hackage, and drop the git input of
-  # flake.nix likewise.
+  # branch own-serial (jprupp/haskoin-core#529, on bytewise). Replace the
+  # entry with `haskoin-core-5.0.0` when it is on Hackage, and drop the git
+  # input of flake.nix likewise.
   - git: https://github.com/jprupp/haskoin-core
-    commit: 3af5dda497c21336ec8c628a1c9b4cdf373f546c
+    commit: 89051633c7f6103a739a8d25a3dcea67d41722cd
+  # TEMPORARY: bytewise, from its branch first-release until it is on Hackage.
+  - git: https://github.com/jprupp/bytewise
+    commit: 24d32c4d9c6ea5b01bea4259b2478687bc2e41a7
   - git: https://github.com/jprupp/secp256k1-haskell
     commit: d6d745585d3fd6656b06782eefde4122a318f812
   - git: https://github.com/jprupp/testbed

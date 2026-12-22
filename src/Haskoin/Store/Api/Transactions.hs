@@ -56,10 +56,10 @@ import Data.Aeson qualified as A
 import Data.Aeson.Encoding qualified as E
 import Data.ByteString.Char8 qualified as C
 import Data.ByteString.Lazy qualified as L
+import Data.Bytewise (put, runGet, runPut)
 import Data.Char (isSpace)
 import Data.Foldable (fold)
 import Data.Maybe (isJust)
-import Data.Bytewise (put, runGet, runPut)
 import Data.Proxy (Proxy (..))
 import Data.Text (Text)
 import Data.Text qualified as T

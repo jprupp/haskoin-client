@@ -20,9 +20,9 @@ import Data.ByteString (ByteString)
 import Data.ByteString qualified as B
 import Data.ByteString.Builder (Builder, byteString, toLazyByteString, word32BE, word64BE, word8)
 import Data.ByteString.Lazy qualified as BL
+import Data.Bytewise (Serial)
 import Data.IntMap qualified as IntMap
 import Data.List (unfoldr)
-import Data.Bytewise (Serial)
 import Data.Word (Word8)
 import Haskoin
 import Haskoin.Store.Data

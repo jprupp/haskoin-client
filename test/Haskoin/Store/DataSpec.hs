@@ -17,11 +17,11 @@ import Data.Aeson.KeyMap qualified as KeyMap
 import Data.Aeson.Types (parseMaybe)
 import Data.ByteString qualified as B
 import Data.ByteString.Lazy qualified as BL
+import Data.Bytewise (Serial)
 import Data.HashMap.Strict qualified as HashMap
 import Data.IntMap qualified as IntMap
 import Data.List qualified as L
 import Data.Maybe (fromJust, fromMaybe)
-import Data.Bytewise (Serial)
 import Data.Text (Text)
 import Data.Text qualified as T
 import Data.Text.Encoding (encodeUtf8)

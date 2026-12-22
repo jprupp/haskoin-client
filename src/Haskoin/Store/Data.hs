@@ -225,6 +225,7 @@ import Data.ByteString (ByteString)
 import Data.ByteString qualified as B
 import Data.ByteString.Builder qualified as BB
 import Data.ByteString.Lazy qualified as LB
+import Data.Bytewise (Get, Put, Serial (..), getBE, getByteString, putBE, putByteString, runGet, runPut, runPutLazy)
 import Data.Foldable (find, toList)
 import Data.Function (on)
 import Data.HashMap.Strict (HashMap)
@@ -243,7 +244,6 @@ import Data.Maybe
     maybeToList,
   )
 import Data.Ord qualified as Ord
-import Data.Bytewise (Get, Serial (..), Put, getBE, getByteString, putBE, putByteString, runGet, runPut, runPutLazy)
 import Data.Proxy (Proxy (..))
 import Data.Sequence qualified as Seq
 import Data.Text (Text)

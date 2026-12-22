@@ -144,10 +144,10 @@ where
 import Data.Aeson (Value (..))
 import Data.Aeson qualified as A
 import Data.Aeson.Encoding qualified as E
+import Data.Bytewise (Serial (..), runGet, runPut)
 import Data.Foldable (toList)
 import Data.Int (Int32, Int64)
 import Data.Maybe (isJust)
-import Data.Bytewise (Serial (..), runGet, runPut)
 import Data.Proxy (Proxy (..))
 import Data.Text (Text)
 import Data.Text qualified as T
