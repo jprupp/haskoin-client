@@ -85,6 +85,7 @@ module Haskoin.Store.Data
 
     -- * Unspent Outputs
     Unspent (..),
+    unspentJsonWith,
 
     -- * Extended Public Keys
     XPubSpec (..),
@@ -725,29 +726,36 @@ instance (KnownNetwork n) => Persist (Unspent n) where
 
 instance (KnownNetwork n) => ToJSON (Unspent n) where
   toJSON = encodingToValue . toEncoding
+
   -- the bytes of @pairs@ with these fields, written straight into the
   -- buffer: a long list of outputs is mostly this
-  toEncoding u =
-    A.unsafeToEncoding $
-      BB.byteString "{\"address\":"
-        <> maybe (BB.byteString "null") addrJson u.address
-        <> BB.byteString ",\"block\":"
-        <> blockRefBuilder u.block
-        <> BB.byteString ",\"txid\":"
-        <> A.fromEncoding (toEncoding u.outpoint.hash)
-        <> BB.byteString ",\"index\":"
-        <> BB.word32Dec u.outpoint.index
-        <> BB.byteString ",\"pkscript\":\""
-        <> BB.byteStringHex u.script
-        <> BB.byteString "\",\"value\":"
-        <> BB.word64Dec u.value.get
-        <> tokenField
-        <> BB.char7 '}'
-    where
-      tokenField
-        | isJust (networkOf (Proxy @n)).cashAddrPrefix =
-            BB.byteString ",\"token\":" <> A.fromEncoding (toEncoding (scriptTokens (Proxy @n) u.script))
-        | otherwise = mempty
+  toEncoding u = A.unsafeToEncoding (unspentJsonWith (maybe (BB.byteString "null") addrJson u.address) u)
+
+-- | The JSON of an unspent output ('toEncoding'), with the JSON of its
+-- address given: the bytes of 'addrJson' of its address, or @null@. A
+-- long list of the outputs of one address writes them once.
+unspentJsonWith :: forall n. (KnownNetwork n) => BB.Builder -> Unspent n -> BB.Builder
+{-# INLINE unspentJsonWith #-}
+unspentJsonWith address u =
+  BB.byteString "{\"address\":"
+    <> address
+    <> BB.byteString ",\"block\":"
+    <> blockRefBuilder u.block
+    <> BB.byteString ",\"txid\":"
+    <> A.fromEncoding (toEncoding u.outpoint.hash)
+    <> BB.byteString ",\"index\":"
+    <> BB.word32Dec u.outpoint.index
+    <> BB.byteString ",\"pkscript\":\""
+    <> BB.byteStringHex u.script
+    <> BB.byteString "\",\"value\":"
+    <> BB.word64Dec u.value.get
+    <> tokenField
+    <> BB.char7 '}'
+  where
+    tokenField
+      | isJust (networkOf (Proxy @n)).cashAddrPrefix =
+          BB.byteString ",\"token\":" <> A.fromEncoding (toEncoding (scriptTokens (Proxy @n) u.script))
+      | otherwise = mempty
 
 instance (KnownNetwork n) => FromJSON (Unspent n) where
   parseJSON =
