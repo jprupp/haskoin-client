@@ -5180,7 +5180,7 @@ listBuilder item = \case
 
 -- | Bytes in hex, between quotes.
 quotedHex :: ByteString -> BB.Builder
-quotedHex bytes = BB.char7 '"' <> BB.byteStringHex bytes <> BB.char7 '"'
+quotedHex b = BB.char7 '"' <> BB.byteStringHex b <> BB.char7 '"'
 
 -- | Where a transaction is, as 'blockRefBuilder' writes it: at most 43
 -- bytes.
@@ -5209,8 +5209,8 @@ pokeBool b = pokeLit (if b then "true" else "false")
 
 -- | The bytes of a literal at a place, and the place after them.
 pokeLit :: ByteString -> Ptr Word8 -> IO (Ptr Word8)
-pokeLit (BI.BS bytes count) place = do
-  unsafeWithForeignPtr bytes (\from -> copyBytes place from count)
+pokeLit (BI.BS fp count) place = do
+  unsafeWithForeignPtr fp (\from -> copyBytes place from count)
   pure (place `plusPtr` count)
 {-# INLINE pokeLit #-}
 
