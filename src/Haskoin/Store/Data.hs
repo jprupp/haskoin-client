@@ -460,11 +460,12 @@ instance Persist TxRef where
 instance ToJSON TxRef where
   toJSON = encodingToValue . toEncoding
   toEncoding btx =
-    A.pairs $
-      mconcat
-        [ "txid" `A.pair` toEncoding btx.txid,
-          "block" `A.pair` toEncoding btx.block
-        ]
+    A.unsafeToEncoding $
+      BB.byteString "{\"txid\":"
+        <> A.fromEncoding (toEncoding btx.txid)
+        <> BB.byteString ",\"block\":"
+        <> blockRefBuilder btx.block
+        <> BB.char7 '}'
 
 instance FromJSON TxRef where
   parseJSON =
