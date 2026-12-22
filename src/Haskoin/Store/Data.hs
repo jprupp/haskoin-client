@@ -222,6 +222,7 @@ import Data.Bits (Bits (..))
 import Data.Bool (bool)
 import Data.ByteString (ByteString)
 import Data.ByteString qualified as B
+import Data.ByteString.Builder qualified as BB
 import Data.ByteString.Lazy qualified as LB
 import Data.Foldable (find, toList)
 import Data.Function (on)
@@ -417,14 +418,15 @@ confirmed MemRef {} = False
 
 instance ToJSON BlockRef where
   toJSON = encodingToValue . toEncoding
-  toEncoding BlockRef {height = h, position = p} =
-    A.pairs $
-      mconcat
-        [ "height" `A.pair` A.word32 h,
-          "position" `A.pair` A.word32 p
-        ]
-  toEncoding MemRef {timestamp = t} =
-    A.pairs $ "mempool" `A.pair` A.word64 t
+  toEncoding = A.unsafeToEncoding . blockRefBuilder
+
+-- | The JSON of a 'BlockRef', written straight into the buffer: the bytes
+-- of @pairs@ with the same fields, for the many of a long list.
+blockRefBuilder :: BlockRef -> BB.Builder
+blockRefBuilder = \case
+  BlockRef {height = h, position = p} ->
+    BB.byteString "{\"height\":" <> BB.word32Dec h <> BB.byteString ",\"position\":" <> BB.word32Dec p <> BB.char7 '}'
+  MemRef {timestamp = t} -> BB.byteString "{\"mempool\":" <> BB.word64Dec t <> BB.char7 '}'
 
 instance FromJSON BlockRef where
   parseJSON =
@@ -722,17 +724,29 @@ instance (KnownNetwork n) => Persist (Unspent n) where
 
 instance (KnownNetwork n) => ToJSON (Unspent n) where
   toJSON = encodingToValue . toEncoding
+  -- the bytes of @pairs@ with these fields, written straight into the
+  -- buffer: a long list of outputs is mostly this
   toEncoding u =
-    A.pairs $
-      mconcat
-        [ "address" `A.pair` maybe A.null_ toEncoding u.address,
-          "block" `A.pair` toEncoding u.block,
-          "txid" `A.pair` toEncoding u.outpoint.hash,
-          "index" `A.pair` A.word32 u.outpoint.index,
-          "pkscript" `A.pair` hexEncoding (B.fromStrict u.script),
-          "value" `A.pair` A.word64 u.value.get,
-          tokenSeries (Proxy @n) u.script
-        ]
+    A.unsafeToEncoding $
+      BB.byteString "{\"address\":"
+        <> maybe (BB.byteString "null") addrJson u.address
+        <> BB.byteString ",\"block\":"
+        <> blockRefBuilder u.block
+        <> BB.byteString ",\"txid\":"
+        <> A.fromEncoding (toEncoding u.outpoint.hash)
+        <> BB.byteString ",\"index\":"
+        <> BB.word32Dec u.outpoint.index
+        <> BB.byteString ",\"pkscript\":\""
+        <> BB.byteStringHex u.script
+        <> BB.byteString "\",\"value\":"
+        <> BB.word64Dec u.value.get
+        <> tokenField
+        <> BB.char7 '}'
+    where
+      tokenField
+        | isJust (networkOf (Proxy @n)).cashAddrPrefix =
+            BB.byteString ",\"token\":" <> A.fromEncoding (toEncoding (scriptTokens (Proxy @n) u.script))
+        | otherwise = mempty
 
 instance (KnownNetwork n) => FromJSON (Unspent n) where
   parseJSON =
