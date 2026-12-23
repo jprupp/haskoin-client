@@ -500,7 +500,7 @@ spec = do
               \\"running-compactions\":1,\"running-flushes\":0,\"immutable-memtables\":2,\
               \\"size-bytes\":70000000000,\"live-data-bytes\":69000000000,\"background-errors\":0}}"
       case A.fromJSON old of
-        A.Success c -> do
+        A.Success (c :: Check) -> do
           c.status `shouldBe` Failing
           c.text `shouldBe` "RocksDB stopped writes."
           case c.detail of
