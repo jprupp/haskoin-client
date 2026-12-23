@@ -18,7 +18,7 @@
     # that stack.yaml names. When it is released, take it from its tag
     # (github:jprupp/haskoin-core/v5.0.0) and update stack.yaml likewise.
     haskoin-core = {
-      url = "github:jprupp/haskoin-core/08a3f73817f74f2b1f6491986e3619c8cdbe445e";
+      url = "github:jprupp/haskoin-core/8559ae1a5d442c5e76c4b231c287177506321179";
       flake = false;
     };
     # TEMPORARY: bytewise, from its branch first-release until it is on Hackage.
@@ -36,7 +36,7 @@
       flake = false;
     };
     warpy = {
-      url = "github:jprupp/warpy/c31dff3230dca1da5a69e37d6126490e5503af66";
+      url = "github:jprupp/warpy/15ecb083118b9790886889243e4362f61a59fd8d";
       flake = false;
     };
     # the test suite only
@@ -46,7 +46,7 @@
     };
     # for the test suite only
     warpy-server = {
-      url = "github:jprupp/warpy-server/01ec07126f408b20d40fc3a57aab59c375e1bb0a";
+      url = "github:jprupp/warpy-server/574a09268920be74f09968eeb66138a6b1cae2c1";
       flake = false;
     };
   };
