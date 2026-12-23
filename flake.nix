@@ -18,12 +18,12 @@
     # that stack.yaml names. When it is released, take it from its tag
     # (github:jprupp/haskoin-core/v5.0.0) and update stack.yaml likewise.
     haskoin-core = {
-      url = "git+file:///home/jprupp/.cache/haskoin-work/core-json?rev=12d397779d31c3469f0079d8ad8cb7da82a268f5";
+      url = "github:jprupp/haskoin-core/67f6f6eee757c0b4aa39294eb9c7b6621983cc2e";
       flake = false;
     };
     # TEMPORARY: bytewise, from its branch first-release until it is on Hackage.
     bytewise = {
-      url = "git+file:///home/jprupp/.cache/haskoin-work/bytewise-json?rev=b2393f54cc2d92a7cf853f73cbd759fa99cab858";
+      url = "github:jprupp/bytewise/fe45fa16a74f89222ec010f3986bed4ff486966f";
       flake = false;
     };
     # TEMPORARY: the owner's libraries at their master commits (see stack.yaml).
@@ -36,7 +36,7 @@
       flake = false;
     };
     warpy = {
-      url = "git+file:///home/jprupp/.cache/haskoin-work/warpy-json?rev=1275aca7deab76010a8c836c942841052775df29";
+      url = "github:jprupp/warpy/c31dff3230dca1da5a69e37d6126490e5503af66";
       flake = false;
     };
     # the test suite only
@@ -46,7 +46,7 @@
     };
     # for the test suite only
     warpy-server = {
-      url = "git+file:///home/jprupp/.cache/haskoin-work/warpy-server-json?rev=15a6ca8ebe5e4fcf886fd524502f2d9dd88da09c";
+      url = "github:jprupp/warpy-server/01ec07126f408b20d40fc3a57aab59c375e1bb0a";
       flake = false;
     };
   };
@@ -79,7 +79,7 @@
             ];
           };
           openapi-validator =
-            let python = pkgs.python3.withPackages (ps: [ ps.jsonschema ps.referencing ps.pyyaml ]);
+            let python = pkgs.python3.withPackages (ps: [ ps.jsonschema ps.referencing ]);
             in pkgs.runCommand "openapi-validator" { } ''
               mkdir -p "$out/bin" "$out/share/openapi"
               cp -r ${openapiSource}/scripts ${openapiSource}/test "$out/share/openapi"
@@ -98,10 +98,9 @@
             # libsecp256k1 for the old Haskell binding of that name: name it.
             secp256k1-haskell =
               final.callCabal2nix "secp256k1-haskell" secp256k1-haskell { secp256k1 = pkgs.secp256k1; };
-            # TEMPORARY: tests off, as three of its own fail at the local commit 1275aca
-            warpy = pkgs.haskell.lib.dontCheck (final.callCabal2nix "warpy" warpy { });
+            warpy = final.callCabal2nix "warpy" warpy { };
             # the test suite only
-            warpy-server = pkgs.haskell.lib.dontCheck (final.callCabal2nix "warpy-server" warpy-server { });
+            warpy-server = final.callCabal2nix "warpy-server" warpy-server { };
             murmur3 = final.callCabal2nix "murmur3" murmur3 { };
             bytewise = final.callCabal2nix "bytewise" bytewise { };
             testbed = final.callCabal2nix "testbed" testbed { };

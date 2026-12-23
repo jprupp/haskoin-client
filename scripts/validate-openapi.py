@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate an OpenAPI 3.1 file, JSON or YAML, against the official schemas.
+"""Validate an OpenAPI 3.1 file against the official schemas.
 
     scripts/validate-openapi.py FILE
 
@@ -8,7 +8,7 @@ test/data: oas-3.1-schema.json for the structure of the file, and
 oas-3.1-schema-base.json, oas-3.1-dialect-base.json and
 oas-3.1-meta-base.json, its base schema, dialect and vocabulary, which also
 check every schema in the file as JSON Schema 2020-12. Needs the Python
-package jsonschema (4.18 or later), and PyYAML for a YAML file. Exits with 0
+package jsonschema (4.18 or later). Exits with 0
 if the file is valid, 1 with the problems if not.
 """
 
@@ -23,10 +23,6 @@ import referencing.jsonschema
 
 def load(path):
     text = pathlib.Path(path).read_text(encoding="utf-8")
-    if path.endswith((".yaml", ".yml")):
-        import yaml
-
-        return yaml.safe_load(text)
     return json.loads(text)
 
 

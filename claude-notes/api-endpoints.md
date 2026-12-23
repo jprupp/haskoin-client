@@ -6,7 +6,7 @@ and the clients are in `warpy.md`.
 
 - `Docs/Native.hs` and `Docs/Binfo.hs` are the source of the words and the
   examples (one `OpDoc` per operation, one `ParamText` per parameter): edit
-  them by hand. The store has no `swagger.yaml` file; it serves the one that
+  them by hand. The store keeps no OpenAPI file; it serves the JSON that
   `storeOpenApi` makes. `ApiSpec` checks that every example answer decodes
   (`answerOf`) on some network.
 - `openApi` writes a second operation `<id>_post` for `alsoPost`; the old file
@@ -36,7 +36,7 @@ and the clients are in `warpy.md`.
   coinbase's `prev_out: null`) are not read by `answerOf`: fix them in `Docs/*.hs`.
 - The OpenAPI validation is warpy's `scripts/validate-openapi.py` and its
   `test/data/oas-3.1-*.json`, copied. The flake's package `openapi-validator`
-  wraps them with a Python that has `jsonschema`, `referencing` and `pyyaml`;
+  wraps them with a Python that has `jsonschema` and `referencing`;
   the test runs it with testbed's `runTool` (`HASKOIN_TEST_OPENAPI_VALIDATOR`
   as a plain process, the flake's program in Podman). A new file the
   validator needs goes in `openapiSource` of `flake.nix` and in `flakeFiles`
