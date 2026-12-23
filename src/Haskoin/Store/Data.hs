@@ -665,9 +665,6 @@ scriptTokens p script
   | isJust (networkOf p).cashAddrPrefix = either (const Nothing) fst (splitTokenData script)
   | otherwise = Nothing
 
--- | The @token@ field of the JSON of an output: on the Bitcoin Cash networks
--- only, so that the JSON of the other networks has no such field, and @null@
--- for an output without tokens.
 instance (KnownNetwork n) => ToJSON (Balance n) where
   toJSON = encodingToValue . toEncoding
   toEncoding b =
