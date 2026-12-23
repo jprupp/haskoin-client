@@ -213,7 +213,6 @@ import Warpy.Schema
     openObject,
     optionalField,
     string,
-    withFields,
     withFormat,
   )
 
