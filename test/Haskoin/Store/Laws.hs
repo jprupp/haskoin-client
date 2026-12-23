@@ -29,12 +29,11 @@ module Haskoin.Store.Laws
 where
 
 import Chains
-import Data.Bytewise.Json (FromJSON, ToJSON)
-import Data.Bytewise.Json qualified as A
-import Data.Bytewise.Json (encodingToLazyByteString)
 import Data.ByteString (ByteString)
 import Data.ByteString qualified as B
 import Data.Bytewise (Serial (..), runGet, runPut)
+import Data.Bytewise.Json (FromJSON, ToJSON, encodingToLazyByteString)
+import Data.Bytewise.Json qualified as A
 import Data.Proxy (Proxy (..))
 import Data.Text qualified as T
 import Data.Typeable (Typeable, typeRep)

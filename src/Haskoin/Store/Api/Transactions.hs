@@ -51,12 +51,12 @@ module Haskoin.Store.Api.Transactions
   )
 where
 
-import Data.Bytewise.Json ((.:), (.:?))
-import Data.Bytewise.Json qualified as A
-import Data.Bytewise.Json qualified as E
 import Data.ByteString.Char8 qualified as C
 import Data.ByteString.Lazy qualified as L
 import Data.Bytewise (put, runGet, runPut)
+import Data.Bytewise.Json ((.:), (.:?))
+import Data.Bytewise.Json qualified as A
+import Data.Bytewise.Json qualified as E
 import Data.Char (isSpace)
 import Data.Foldable (fold)
 import Data.Maybe (isJust)

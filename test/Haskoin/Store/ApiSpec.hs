@@ -15,12 +15,12 @@
 module Haskoin.Store.ApiSpec (spec) where
 
 import Chains
-import Data.Bytewise.Json (Value (..))
-import Data.Bytewise.Json qualified as A
-import Data.Map.Strict qualified as KeyMap
 import Data.ByteString (ByteString)
 import Data.ByteString qualified as B
 import Data.ByteString.Lazy qualified as L
+import Data.Bytewise.Json (Value (..))
+import Data.Bytewise.Json qualified as A
+import Data.Bytewise.Json.KeyMap qualified as KeyMap
 import Data.Foldable (toList)
 import Data.List (sort, (\\))
 import Data.Map.Strict qualified as Map

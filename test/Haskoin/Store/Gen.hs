@@ -41,8 +41,8 @@ module Haskoin.Store.Gen
   )
 where
 
-import Data.Bytewise.Json qualified as A
 import Data.ByteString qualified as B
+import Data.Bytewise.Json qualified as A
 import Data.Text (Text)
 import Data.Text qualified as T
 import Data.Text.Encoding (encodeUtf8)

@@ -10,13 +10,12 @@
 module Haskoin.Store.DataSpec (spec) where
 
 import Control.Monad (forM_)
-import Data.Bytewise.Json (Value)
-import Data.Bytewise.Json qualified as A
-import Data.Map.Strict qualified as KeyMap
-import Data.Bytewise.Json (parseMaybe)
 import Data.ByteString qualified as B
 import Data.ByteString.Lazy qualified as BL
 import Data.Bytewise (Serial)
+import Data.Bytewise.Json (Value, parseMaybe)
+import Data.Bytewise.Json qualified as A
+import Data.Bytewise.Json.KeyMap qualified as KeyMap
 import Data.HashMap.Strict qualified as HashMap
 import Data.IntMap qualified as IntMap
 import Data.List qualified as L

@@ -16,13 +16,12 @@ module Haskoin.Store.RobustSpec (spec) where
 import Control.Concurrent (forkIO)
 import Control.Exception (bracket, evaluate)
 import Control.Monad (forM_, void)
-import Data.Bytewise.Json qualified as A
-import Data.Map.Strict qualified as KeyMap
-import Data.Bytewise.Json qualified as A
 import Data.ByteString qualified as B
 import Data.ByteString.Char8 qualified as C
 import Data.ByteString.Lazy qualified as BL
 import Data.Bytewise (get, runGet)
+import Data.Bytewise.Json qualified as A
+import Data.Bytewise.Json.KeyMap qualified as KeyMap
 import Data.IORef (modifyIORef', newIORef, readIORef)
 import Data.IntMap qualified as IntMap
 import Data.List (isInfixOf)

@@ -23,15 +23,14 @@ where
 
 import Chains
 import Control.Monad ((>=>))
-import Data.Bytewise.Json (Encoding, FromJSON, ToJSON, Value, parseJSON, toEncoding)
-import Data.Bytewise.Json qualified as A
-import Data.Bytewise.Json qualified as E
-import Data.Bytewise.Json (parseMaybe)
 import Data.ByteString (ByteString)
 import Data.ByteString qualified as B
 import Data.ByteString.Builder qualified as BB
 import Data.ByteString.Char8 qualified as C
 import Data.ByteString.Lazy qualified as L
+import Data.Bytewise.Json (Encoding, FromJSON, ToJSON, Value, parseJSON, parseMaybe, toEncoding)
+import Data.Bytewise.Json qualified as A
+import Data.Bytewise.Json qualified as E
 import Data.HashMap.Strict qualified as HashMap
 import Data.List (intersperse)
 import Data.Maybe (fromJust)

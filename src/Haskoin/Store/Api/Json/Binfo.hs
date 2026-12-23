@@ -57,7 +57,7 @@ where
 import Data.Bytewise.Json (Value (..), parseJSON, toEncoding)
 import Data.Bytewise.Json qualified as A
 import Data.Bytewise.Json qualified as E
-import Data.Map.Strict qualified as KM
+import Data.Bytewise.Json.KeyMap qualified as KM
 import Haskoin.Network.Constants (KnownNetwork)
 import Haskoin.Store.Api.Json
   ( addressPattern,

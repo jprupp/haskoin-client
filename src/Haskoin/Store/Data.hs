@@ -202,19 +202,6 @@ import Control.Applicative ((<|>))
 import Control.DeepSeq (NFData)
 import Control.Exception (Exception)
 import Control.Monad (join, mzero, when, (>=>))
-import Data.Bytewise.Json
-  ( FromJSON (..),
-    Parser,
-    ToJSON (..),
-    Value (..),
-    parseMaybe,
-    (.!=),
-    (.:),
-    (.:?),
-    (.=),
-  )
-import Data.Bytewise.Json qualified as A
-import Data.Map.Strict qualified as KeyMap
 import Data.Bits (Bits (..))
 import Data.Bool (bool)
 import Data.ByteString (ByteString)
@@ -227,6 +214,19 @@ import Data.ByteString.Internal qualified as BI
 import Data.ByteString.Lazy qualified as LB
 import Data.ByteString.Short qualified as SBS
 import Data.Bytewise (Get, Put, Serial (..), getBE, getByteString, putBE, putByteString, runGet, runPut, runPutLazy)
+import Data.Bytewise.Json
+  ( FromJSON (..),
+    Parser,
+    ToJSON (..),
+    Value (..),
+    parseMaybe,
+    (.!=),
+    (.:),
+    (.:?),
+    (.=),
+  )
+import Data.Bytewise.Json qualified as A
+import Data.Bytewise.Json.KeyMap qualified as KeyMap
 import Data.Foldable (find, toList)
 import Data.Function (on)
 import Data.HashMap.Strict (HashMap)

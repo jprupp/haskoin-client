@@ -16,10 +16,10 @@ module Haskoin.Store.Api.ClientSpec (spec) where
 
 import Control.Concurrent (forkIO, killThread)
 import Control.Exception (bracket)
-import Data.Bytewise.Json qualified as A
 import Data.ByteString (ByteString)
 import Data.ByteString qualified as B
 import Data.ByteString.Lazy qualified as L
+import Data.Bytewise.Json qualified as A
 import Data.HashMap.Strict qualified as HashMap
 import Data.IORef (IORef, atomicModifyIORef', modifyIORef', newIORef, readIORef, writeIORef)
 import Data.Text qualified as T

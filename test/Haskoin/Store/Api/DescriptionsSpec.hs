@@ -15,7 +15,7 @@ module Haskoin.Store.Api.DescriptionsSpec (spec) where
 
 import Chains
 import Data.Bytewise.Json (Value (..), decode)
-import Data.Map.Strict qualified as KeyMap
+import Data.Bytewise.Json.KeyMap qualified as KeyMap
 import Data.Foldable (toList)
 import Data.Text (Text)
 import Data.Text qualified as T

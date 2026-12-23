@@ -79,7 +79,10 @@ module Haskoin.Store.Api.Binfo
 where
 
 import Data.ByteString (ByteString)
+import Data.Bytewise.Json qualified as A
+import Data.Bytewise.Json.KeyMap qualified as KeyMap
 import Data.HashMap.Strict (HashMap)
+import Data.HashMap.Strict qualified as HashMap
 import Data.Proxy (Proxy (..))
 import Data.Text (Text)
 import Data.Time (Day)
@@ -117,7 +120,7 @@ import Network.HTTP.Types (status404)
 import Numeric.Natural (Natural)
 import Warpy.Codec (Codec (..), withCodecExamples)
 import Warpy.Endpoint (Endpoint, errorsAt, get)
-import Warpy.Json (Json (..), aeson)
+import Warpy.Json (Json (..), jsonOf)
 import Warpy.OpenApi (Described, document)
 import Warpy.Request (Request, capture, defaulted, optional, path, refusedWith, required, within)
 import Warpy.Response (Response, choice, hexText, jsonStream, text, withContentType)
@@ -234,8 +237,12 @@ getBinfoBalance =
       (binfoAnswer balancesJson)
   where
     balancesJson =
-      aeson "BinfoBalances" $
-        described "The balance of each address and extended key, by its text" (dictionary binfoShortBalJson.schema)
+      jsonOf
+        "BinfoBalances"
+        (described "The balance of each address and extended key, by its text" (dictionary binfoShortBalJson.schema))
+        -- in the order of the map, not of the addresses
+        (A.pairs . HashMap.foldMapWithKey (\a b -> A.pair a (binfoShortBalJson.encode b)))
+        (A.withObject "BinfoBalances" (fmap HashMap.fromList . traverse (traverse binfoShortBalJson.decode) . KeyMap.toList))
 
 -- | What @\/blockchain\/rawaddr\/:address@ reads.
 data BinfoRawAddrRequest (n :: Net) = BinfoRawAddrRequest

@@ -136,10 +136,10 @@ module Haskoin.Store.Api.Json
   )
 where
 
+import Data.Bytewise (Serial (..), runGet, runPut)
 import Data.Bytewise.Json (Value (..))
 import Data.Bytewise.Json qualified as A
 import Data.Bytewise.Json qualified as E
-import Data.Bytewise (Serial (..), runGet, runPut)
 import Data.Foldable (toList)
 import Data.Int (Int32, Int64)
 import Data.Maybe (isJust)

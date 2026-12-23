@@ -67,8 +67,9 @@ module Haskoin.Store.Api.Docs
 where
 
 import Control.Monad (join)
-import Data.Bytewise.Json qualified as A
 import Data.ByteString.Lazy qualified as L
+import Data.Bytewise.Json qualified as A
+import Data.Bytewise.Json.KeyMap qualified as KeyMap
 import Data.Char (isDigit)
 import Data.Maybe (fromMaybe, listToMaybe)
 import Data.Text (Text)
@@ -216,7 +217,7 @@ translated n t = do
     strings f = \case
       A.String s -> A.String (f s)
       A.Array a -> A.Array (fmap (strings f) a)
-      A.Object o -> A.Object (fmap (strings f) o)
+      A.Object o -> A.Object (KeyMap.map (strings f) o)
       other -> other
 
 -- | A string that is an address of a network, written as another network

@@ -16,14 +16,14 @@ module Haskoin.Store.JsonBytesSpec (spec) where
 import Chains
 import Control.Exception (evaluate)
 import Control.Monad (forM_, unless)
-import Data.Bytewise.Json (ToJSON)
-import Data.Bytewise.Json qualified as A
-import Data.Bytewise.Json qualified as E
 import Data.ByteString (ByteString)
 import Data.ByteString qualified as B
 import Data.ByteString.Builder (Builder, byteString, toLazyByteString)
 import Data.ByteString.Builder.Extra (BufferWriter, Next (..), runBuilder, smallChunkSize)
 import Data.ByteString.Lazy qualified as LB
+import Data.Bytewise.Json (ToJSON)
+import Data.Bytewise.Json qualified as A
+import Data.Bytewise.Json qualified as E
 import Data.Maybe (catMaybes, fromJust, isJust, listToMaybe)
 import Data.Proxy (Proxy (..))
 import Data.String (fromString)
