@@ -92,6 +92,7 @@ test-suite spec
       Haskoin.Store.BytesSpec
       Haskoin.Store.DataSpec
       Haskoin.Store.Gen
+      Haskoin.Store.JsonBytesSpec
       Haskoin.Store.Laws
       Haskoin.Store.RobustSpec
       Haskoin.Store.WebCommonSpec

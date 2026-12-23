@@ -423,15 +423,7 @@ confirmed MemRef {} = False
 
 instance ToJSON BlockRef where
   toJSON = encodingToValue . toEncoding
-  toEncoding = A.unsafeToEncoding . blockRefBuilder
-
--- | The JSON of a t'BlockRef', written straight into the buffer: the bytes
--- of @pairs@ with the same fields, for the many of a long list.
-blockRefBuilder :: BlockRef -> BB.Builder
-blockRefBuilder = \case
-  BlockRef {height = h, position = p} ->
-    BB.byteString "{\"height\":" <> BB.word32Dec h <> BB.byteString ",\"position\":" <> BB.word32Dec p <> BB.char7 '}'
-  MemRef {timestamp = t} -> BB.byteString "{\"mempool\":" <> BB.word64Dec t <> BB.char7 '}'
+  toEncoding = A.unsafeToEncoding . pokes 43 . pokeBlockRef
 
 instance FromJSON BlockRef where
   parseJSON =
@@ -464,13 +456,7 @@ instance Serial TxRef where
 
 instance ToJSON TxRef where
   toJSON = encodingToValue . toEncoding
-  toEncoding btx =
-    A.unsafeToEncoding $
-      BB.byteString "{\"txid\":"
-        <> A.fromEncoding (toEncoding btx.txid)
-        <> BB.byteString ",\"block\":"
-        <> blockRefBuilder btx.block
-        <> BB.char7 '}'
+  toEncoding = A.unsafeToEncoding . txRefBuilder
 
 instance FromJSON TxRef where
   parseJSON =
@@ -667,16 +653,7 @@ scriptTokens p script
 
 instance (KnownNetwork n) => ToJSON (Balance n) where
   toJSON = encodingToValue . toEncoding
-  toEncoding b =
-    A.pairs $
-      mconcat
-        [ "address" `A.pair` toEncoding b.address,
-          "confirmed" `A.pair` A.word64 b.confirmed.get,
-          "unconfirmed" `A.pair` A.word64 b.unconfirmed.get,
-          "utxo" `A.pair` A.word64 b.utxo,
-          "txs" `A.pair` A.word64 b.txs,
-          "received" `A.pair` A.word64 b.received.get
-        ]
+  toEncoding = A.unsafeToEncoding . balanceBuilder
 
 instance (KnownNetwork n) => FromJSON (Balance n) where
   parseJSON =
@@ -722,36 +699,7 @@ instance (KnownNetwork n) => Serial (Unspent n) where
 
 instance (KnownNetwork n) => ToJSON (Unspent n) where
   toJSON = encodingToValue . toEncoding
-
-  -- the bytes of @pairs@ with these fields, written straight into the
-  -- buffer: a long list of outputs is mostly this
-  toEncoding u = A.unsafeToEncoding (unspentJsonWith (maybe (BB.byteString "null") addrJson u.address) u)
-
--- | The JSON of an unspent output ('toEncoding'), with the JSON of its
--- address given: the bytes of 'addrJson' of its address, or @null@. A
--- long list of the outputs of one address writes them once.
-unspentJsonWith :: forall n. (KnownNetwork n) => BB.Builder -> Unspent n -> BB.Builder
-{-# INLINE unspentJsonWith #-}
-unspentJsonWith address u =
-  BB.byteString "{\"address\":"
-    <> address
-    <> BB.byteString ",\"block\":"
-    <> blockRefBuilder u.block
-    <> BB.byteString ",\"txid\":"
-    <> A.fromEncoding (toEncoding u.outpoint.hash)
-    <> BB.byteString ",\"index\":"
-    <> BB.word32Dec u.outpoint.index
-    <> BB.byteString ",\"pkscript\":\""
-    <> BB.byteStringHex u.script
-    <> BB.byteString "\",\"value\":"
-    <> BB.word64Dec u.value.get
-    <> tokenField
-    <> BB.char7 '}'
-  where
-    tokenField
-      | isJust (networkOf (Proxy @n)).cashAddrPrefix =
-          BB.byteString ",\"token\":" <> A.fromEncoding (toEncoding (scriptTokens (Proxy @n) u.script))
-      | otherwise = mempty
+  toEncoding = A.unsafeToEncoding . unspentBuilder
 
 instance (KnownNetwork n) => FromJSON (Unspent n) where
   parseJSON =
@@ -4609,12 +4557,14 @@ instance (KnownNetwork n) => FromJSON (BinfoMempool n) where
 -------------------------------------------------------------------------------
 
 -- $writers
--- The JSON of a transaction, its inputs and its outputs is written into
--- the buffer of the 'BB.Builder' with no 'A.Series': the same bytes as
--- @pairs@ of the same fields in the same order, in a third of the time.
--- The fixed fields around the lists are written in one step each
--- ('pokes'): one check of the room, and no closure for each field. Taken
--- from haskoin-indexer (@Haskoin.Indexer.Web.Json@).
+-- The JSON of the records that make the long answers (a transaction, its
+-- inputs and its outputs, a reference to one, a balance, an unspent output)
+-- is written into the buffer of the 'BB.Builder' with no 'A.Series': the
+-- same bytes as @pairs@ of the same fields in the same order, in a third of
+-- the time for a transaction. The fields of a bounded length that follow
+-- each other are written in one step ('pokes'): one check of the room, and
+-- no closure for each field. Taken from haskoin-indexer
+-- (@Haskoin.Indexer.Web.Json@).
 
 -- | A transaction, as 'toEncoding' writes it.
 transactionBuilder :: (KnownNetwork n) => Transaction n -> BB.Builder
@@ -4666,6 +4616,53 @@ outputBuilder o =
       Just sp -> pokeLit "{\"txid\":" >=> pokeHash sp.txid.get.get >=> pokeLit ",\"input\":" >=> pokeW32 sp.index >=> pokeLit "}"
 {-# INLINEABLE outputBuilder #-}
 
+-- | A reference to a transaction, as 'toEncoding' writes it.
+txRefBuilder :: TxRef -> BB.Builder
+txRefBuilder r =
+  -- 8 + 66 of the id, 9 + 43 of the block, 1
+  pokes 127 $
+    pokeLit "{\"txid\":" >=> pokeHash r.txid.get.get >=> pokeLit ",\"block\":" >=> pokeBlockRef r.block >=> pokeLit "}"
+
+-- | The balance of an address, as 'toEncoding' writes it.
+balanceBuilder :: (KnownNetwork n) => Balance n -> BB.Builder
+balanceBuilder b = BB.byteString "{\"address\":" <> addrJson b.address <> pokes 156 numbers
+  where
+    -- 13 + 15 + 8 + 7 + 12 of the names, 5 * 20 of the numbers, 1
+    numbers =
+      pokeLit ",\"confirmed\":"
+        >=> pokeW64 b.confirmed.get
+        >=> pokeLit ",\"unconfirmed\":"
+        >=> pokeW64 b.unconfirmed.get
+        >=> pokeLit ",\"utxo\":"
+        >=> pokeW64 b.utxo
+        >=> pokeLit ",\"txs\":"
+        >=> pokeW64 b.txs
+        >=> pokeLit ",\"received\":"
+        >=> pokeW64 b.received.get
+        >=> pokeLit "}"
+{-# INLINEABLE balanceBuilder #-}
+
+-- | An unspent output, as 'toEncoding' writes it.
+unspentBuilder :: (KnownNetwork n) => Unspent n -> BB.Builder
+unspentBuilder u = unspentJsonWith (maybe (BB.byteString "null") addrJson u.address) u
+{-# INLINEABLE unspentBuilder #-}
+
+-- | The JSON of an unspent output ('toEncoding'), with the JSON of its
+-- address given: the bytes of 'addrJson' of its address, or @null@. A
+-- long list of the outputs of one address writes them once.
+unspentJsonWith :: forall n. (KnownNetwork n) => BB.Builder -> Unspent n -> BB.Builder
+unspentJsonWith address u =
+  BB.byteString "{\"address\":"
+    <> address
+    -- 9 of the first name, 136 of the place, 13 of the last name
+    <> pokes 158 (pokeLit ",\"block\":" >=> pokePlace u >=> pokeLit ",\"pkscript\":\"")
+    <> BB.byteStringHex u.script
+    -- 10 + 20 of the value
+    <> pokes 30 (pokeLit "\",\"value\":" >=> pokeW64 u.value.get)
+    <> tokenBuilder (Proxy @n) u.script
+    <> BB.char7 '}'
+{-# INLINEABLE unspentJsonWith #-}
+
 -- | The CashTokens of an output script, on the networks of Bitcoin Cash
 -- only, as aeson writes them: rare, and left to aeson.
 tokenBuilder :: (KnownNetwork n) => proxy n -> ByteString -> BB.Builder
@@ -4685,12 +4682,22 @@ listBuilder item = \case
 quotedHex :: ByteString -> BB.Builder
 quotedHex b = BB.char7 '"' <> BB.byteStringHex b <> BB.char7 '"'
 
--- | Where a transaction is, as 'blockRefBuilder' writes it: at most 43
--- bytes.
+-- | Where a transaction is: at most 43 bytes, 10 + 10 of the height,
+-- 12 + 10 of the position and 1 (in the mempool 11 + 20 + 1).
 pokeBlockRef :: BlockRef -> Ptr Word8 -> IO (Ptr Word8)
 pokeBlockRef = \case
   BlockRef {height, position} -> pokeLit "{\"height\":" >=> pokeW32 height >=> pokeLit ",\"position\":" >=> pokeW32 position >=> pokeLit "}"
   MemRef {timestamp} -> pokeLit "{\"mempool\":" >=> pokeW64 timestamp >=> pokeLit "}"
+
+-- | From the value of @block@ to that of @index@ of an unspent output: at
+-- most 136 bytes, 43 of the block, 8 + 66 of the id and 9 + 10 of the index.
+pokePlace :: Unspent n -> Ptr Word8 -> IO (Ptr Word8)
+pokePlace u =
+  pokeBlockRef u.block
+    >=> pokeLit ",\"txid\":"
+    >=> pokeHash u.outpoint.hash.get.get
+    >=> pokeLit ",\"index\":"
+    >=> pokeW32 u.outpoint.index
 
 -- | Bytes that a function writes at a place, at most so many, in one
 -- step of a 'BB.Builder'.
