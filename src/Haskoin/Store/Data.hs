@@ -44,7 +44,7 @@
 -- unchanged, with a schema of each.
 --
 -- These types live in haskoin-client, apart from the server, so that clients
--- of the API can use them without depending on RocksDB, Redis or the
+-- of the API can use them without depending on Redis, the database or the
 -- server, and so that the server and its clients share one version of the
 -- types of the chain.
 --
