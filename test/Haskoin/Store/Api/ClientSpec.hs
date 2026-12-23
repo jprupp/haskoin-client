@@ -19,9 +19,11 @@ import Control.Exception (bracket)
 import Data.Aeson qualified as A
 import Data.ByteString (ByteString)
 import Data.ByteString qualified as B
+import Data.ByteString.Lazy qualified as L
 import Data.HashMap.Strict qualified as HashMap
 import Data.IORef (IORef, atomicModifyIORef', modifyIORef', newIORef, readIORef, writeIORef)
 import Data.Text qualified as T
+import Data.Text.Encoding (decodeUtf8)
 import Data.Time (fromGregorian)
 import Data.Word (Word32)
 import Haskoin
@@ -42,7 +44,7 @@ import Haskoin.Store.Data
 import Haskoin.Store.Gen
 import Haskoin.Store.WebCommon
 import Haskoin.Util.Arbitrary
-import Network.HTTP.Types (status429)
+import Network.HTTP.Types (status200, status429)
 import Network.Socket qualified as S
 import Network.Wai qualified as Wai
 import Network.Wai.Handler.Warp qualified as Warp
@@ -142,6 +144,22 @@ spec = do
         heard <- newIORef (0 :: Int)
         storeEvents sc noEvents (\_ -> modifyIORef' heard (+ 1) >> return False) `shouldReturn` Right ()
         readIORef heard `shouldReturn` 1
+  describe "Lines of events" $ do
+    let line h = "{\"type\":\"block\",\"id\":\"" <> h <> "\"}\n"
+        heardOf body = do
+          heard <- newIORef []
+          answer <- newIORef (Left ())
+          withServerOf Nothing (answering body) [] $ \sc ->
+            storeEventLines sc noEvents (\e -> modifyIORef' heard (e :) >> return True)
+              >>= writeIORef answer . either (const (Left ())) Right
+          (,) <$> readIORef answer <*> (reverse <$> readIORef heard)
+        (one, two) = (L.replicate 64 0x31, L.replicate 64 0x32)
+        events = [EventBlock h | Just h <- hexToBlockHash . decodeUtf8 . L.toStrict <$> [one, two]]
+    it "leave out what is not an event that the client knows" $ do
+      let others = ["{\"type\":\"new\"}", "{\"type\":\"tx\",\"id\":\"00\"}", "{\"n\":1E400}", "null", "[]", "1.5"]
+      heardOf (line one <> foldMap (<> "\n") others <> "\n" <> line two) `shouldReturn` (Right (), events)
+    it "fail at one that is not JSON, after the events before it" $
+      heardOf (line one <> "{\"type\":\n" <> line two) `shouldReturn` (Left (), take 1 events)
   describe "The bound on an answer" $
     it "lets through twice the most detailed answer about the largest Bitcoin Cash block" $
       -- 2,000 MB of block, the ceiling of the chain's adaptive limit, and
@@ -278,6 +296,10 @@ busyFirst asked app req respond = do
     else app req respond
   where
     busy = [("Retry-After", "2"), ("Content-Type", "application/json")]
+
+-- | A server that answers any request with these bytes, as JSON.
+answering :: L.ByteString -> Wai.Application -> Wai.Application
+answering body _ _ respond = respond (Wai.responseLBS status200 [("Content-Type", "application/json")] body)
 
 -- | Every endpoint, with a generated input and answer.
 allCases :: [Balance 'Bch] -> Gen [Case]
