@@ -142,22 +142,6 @@ arbitraryTransaction net =
     <*> arbitrary
     <*> genSatoshi
 
-instance Arbitrary DatabaseWrites where
-  arbitrary = arbitraryBoundedEnum
-
-instance Arbitrary DatabaseHealth where
-  arbitrary =
-    DatabaseHealth
-      <$> arbitrary
-      <*> arbitrary
-      <*> arbitrary
-      <*> arbitrary
-      <*> arbitrary
-      <*> arbitrary
-      <*> arbitrary
-      <*> arbitrary
-      <*> arbitrary
-
 instance Arbitrary PriceService where
   arbitrary = oneof [return PriceNotAsked, PriceUp <$> arbitrary, PriceDown <$> arbitrary]
 
@@ -231,7 +215,6 @@ instance Arbitrary Detail where
         PreparationDetail <$> arbitrary,
         NodeDetail <$> arbitrary,
         BlocksDetail <$> arbitrary,
-        DatabaseDetail <$> arbitrary,
         MempoolDetail <$> arbitrary,
         FleetDetail <$> arbitrary,
         PricesDetail <$> arbitrary,
@@ -272,43 +255,33 @@ arbitraryObject = sized $ \n -> A.object <$> small ((,) <$> (fromText <$> arbitr
           <> [A.toJSON <$> small (value (n `div` 2)) | n > 0]
           <> [A.object <$> small ((,) <$> (fromText <$> arbitraryText) <*> value (n `div` 2)) | n > 0]
 
-instance Arbitrary OpenFilesLimit where
-  arbitrary = oneof [return OpenFilesUnlimited, OpenFilesAtMost <$> arbitrary]
+instance Arbitrary DbFileKind where
+  arbitrary = arbitraryBoundedEnum
 
-instance Arbitrary DbBlockCache where
-  arbitrary = DbBlockCache <$> arbitrary <*> arbitrary <*> arbitrary
+instance Arbitrary DbBlock where
+  arbitrary = DbBlock <$> arbitrary <*> arbitraryBlockHash
 
-instance Arbitrary DbFamilyStats where
+instance Arbitrary DbFile where
   arbitrary =
-    DbFamilyStats
-      <$> (T.pack <$> listOf1 arbitraryPrintableChar)
+    DbFile
+      <$> arbitraryText
       <*> arbitrary
       <*> arbitrary
+      <*> arbitraryText
       <*> arbitrary
       <*> arbitrary
-      <*> arbitrary
-      <*> arbitrary
-      <*> frequency [(1, return Nothing), (3, Just <$> small arbitrary)]
       <*> arbitrary
 
--- | Column families with names of their own: the parser refuses a name
--- given twice.
 instance Arbitrary DbStats where
   arbitrary =
     DbStats
-      <$> (named <$> small (arbitrary :: Gen DbFamilyStats))
+      <$> arbitrary
       <*> arbitrary
       <*> arbitrary
       <*> arbitrary
       <*> arbitrary
       <*> arbitrary
-      <*> arbitrary
-      <*> arbitrary
-    where
-      named =
-        zipWith
-          (\i DbFamilyStats {..} -> DbFamilyStats {name = name <> "-" <> T.pack (show i), ..})
-          [0 :: Int ..]
+      <*> small arbitrary
 
 arbitraryXPubSpec :: Network n -> Gen XPubSpec
 arbitraryXPubSpec net = XPubSpec <$> arbitraryXPubKey <*> arbitraryDeriveType net

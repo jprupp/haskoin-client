@@ -42,9 +42,7 @@
 -- means that the schema is wrong, never the encoder.
 --
 -- warpy's schemas have no regular expressions, so an address, an extended
--- public key and a time written as text are only strings; and they have no
--- @allOf@, so the @total@ of @\/dbstats@, whose JSON adds a @text@ to that of
--- its type, has a schema of its own here.
+-- public key and a time written as text are only strings.
 --
 -- = The network
 --
@@ -118,18 +116,15 @@ module Haskoin.Store.Api.Json
     preparationHealthJson,
     nodeHealthJson,
     blocksHealthJson,
-    databaseWritesJson,
-    databaseHealthJson,
     mempoolHealthJson,
     fleetHealthJson,
     priceServiceJson,
     priceHealthJson,
 
     -- * The database
-    openFilesLimitJson,
-    dbBlockCacheJson,
-    dbFamilyStatsJson,
-    dbTotalsJson,
+    dbFileKindJson,
+    dbBlockJson,
+    dbFileJson,
     dbStatsJson,
 
     -- * Events
@@ -161,12 +156,10 @@ import Haskoin.Store.Data
     BlockRef,
     BlocksHealth,
     Check,
-    DatabaseHealth,
-    DatabaseWrites,
-    DbBlockCache,
-    DbFamilyStats,
+    DbBlock,
+    DbFile,
+    DbFileKind,
     DbStats,
-    DbTotals,
     Event,
     EventCommand,
     Except,
@@ -634,14 +627,9 @@ xPubSummaryJson =
 -- Health --
 ------------
 
--- | A @text@ for people, which every part of @\/dbstats@ has.
+-- | The @text@ of @\/dbstats@, for people.
 textField :: Field
 textField = field "text" (described "What it says, for people; it may change between versions" string)
-
--- | A schema of a part of @\/dbstats@ with the @text@ that it adds to the
--- JSON of its type.
-withText :: Schema -> Schema
-withText = withFields [textField]
 
 -- | The schema of a time as the health check writes it: ISO 8601 in UTC, to
 -- the second, @2026-12-07T01:02:03Z@.
@@ -704,7 +692,6 @@ checkJson =
       known "preparation" "What a server that is not ready yet is doing; it fails" preparationHealthJson.schema,
       known "node" "How the server stands with its node" nodeHealthJson.schema,
       known "blocks" "Whether the server has the recent blocks of its node" blocksHealthJson.schema,
-      known "database" "Whether the database takes writes" databaseHealthJson.schema,
       known "mempool" "How the server stands with the mempool of its node; it never fails" mempoolHealthJson.schema,
       known "fleet" "How the server stands with the servers of its fleet" fleetHealthJson.schema,
       known "prices" "How the server stands with its price service; it never fails" priceHealthJson.schema,
@@ -818,27 +805,6 @@ blocksHealthJson =
     lagSchema = integerBetween (Just (negate maxHeight)) (Just maxHeight)
     maxHeight = toInteger (maxBound :: Word32)
 
--- | Whether RocksDB lets the writes through.
-databaseWritesJson :: Json DatabaseWrites
-databaseWritesJson = instances "DatabaseWrites" (enum ["flowing", "delayed", "stopped"])
-
--- | The data of a check of type @database@; a number that RocksDB does not
--- give is @null@.
-databaseHealthJson :: Json DatabaseHealth
-databaseHealthJson =
-  instances "DatabaseHealth" $
-    openObject
-      [ field "writes" (nullable databaseWritesJson.schema),
-        field "pending-compaction-bytes" (nullable word64Schema),
-        field "delayed-write-rate" (nullable word64Schema),
-        field "running-compactions" (nullable word32Schema),
-        field "running-flushes" (nullable word32Schema),
-        field "immutable-memtables" (nullable word32Schema),
-        field "size-bytes" (nullable word64Schema),
-        field "live-data-bytes" (nullable word64Schema),
-        field "background-errors" (nullable word64Schema)
-      ]
-
 -- | The data of a check of type @mempool@.
 mempoolHealthJson :: Json MempoolHealth
 mempoolHealthJson =
@@ -908,76 +874,43 @@ priceHealthJson =
 -- The database --
 ------------------
 
--- | How many files RocksDB keeps open at most: a number, or @unlimited@.
-openFilesLimitJson :: Json OpenFilesLimit
-openFilesLimitJson = instances "OpenFilesLimit" (anyOf [enum ["unlimited"], word64Schema])
+-- | How a table is kept in a file.
+dbFileKindJson :: Json DbFileKind
+dbFileKindJson = instances "DbFileKind" (enum ["array", "slots", "index", "run"])
 
--- | The block cache of the database.
-dbBlockCacheJson :: Json DbBlockCache
-dbBlockCacheJson =
-  instances "DbBlockCache" $
+-- | A block of the statistics of the database.
+dbBlockJson :: Json DbBlock
+dbBlockJson = instances "DbBlock" (object [field "height" word32Schema, field "hash" hashSchema])
+
+-- | One file of a table.
+dbFileJson :: Json DbFile
+dbFileJson =
+  instances "DbFile" $
     object
-      [ field "capacity-bytes" (nullable word64Schema),
-        field "usage-bytes" (nullable word64Schema),
-        field "pinned-bytes" (nullable word64Schema),
-        textField
+      [ field "table" string,
+        field "kind" dbFileKindJson.schema,
+        field "recent" boolean,
+        field "file" string,
+        field "bytes" word64Schema,
+        field "records" (nullable word64Schema),
+        field "directory-bytes" (nullable word64Schema)
       ]
-
--- | One column family of the database.
-dbFamilyStatsJson :: Json DbFamilyStats
-dbFamilyStatsJson =
-  instances "DbFamilyStats" $
-    object
-      [ field "name" string,
-        field "memtable-bytes" (nullable word64Schema),
-        field "table-reader-bytes" (nullable word64Schema),
-        field "immutable-memtables" (nullable word64Schema),
-        field "pending-compaction-bytes" (nullable word64Schema),
-        field "live-data-bytes" (nullable word64Schema),
-        field "sst-file-bytes" (nullable word64Schema),
-        field "files-per-level" (nullable (array word64Schema)),
-        field "estimated-keys" (nullable word64Schema),
-        textField
-      ]
-
--- | The fields of a t'DbTotals': sums, of no fixed width, @null@ when a
--- column family lacks a part.
-dbTotalsFields :: [Field]
-dbTotalsFields =
-  [ field k (nullable (integerBetween (Just 0) Nothing))
-  | k <-
-      [ "memtable-bytes",
-        "table-reader-bytes",
-        "immutable-memtables",
-        "pending-compaction-bytes",
-        "live-data-bytes",
-        "sst-file-bytes",
-        "table-files",
-        "estimated-keys",
-        "memory-bytes"
-      ]
-  ]
-
--- | The totals of the database over its column families, as their own
--- JSON writes them; in t'DbStats' they carry a @text@ too.
-dbTotalsJson :: Json DbTotals
-dbTotalsJson = instances "DbTotals" (object dbTotalsFields)
 
 -- | The state of the database, as @\/dbstats@ answers it.
 dbStatsJson :: Json DbStats
 dbStatsJson =
   instances "DbStats" $
     object
-      [ field "families" (array dbFamilyStatsJson.schema),
-        field "total" (withText dbTotalsJson.schema),
-        field "block-cache" dbBlockCacheJson.schema,
-        field "running-compactions" (nullable word64Schema),
-        field "running-flushes" (nullable word64Schema),
-        field "write-stopped" (nullable boolean),
-        field "delayed-write-rate-bytes-per-second" (nullable word64Schema),
-        field "background-errors" (nullable word64Schema),
-        field "open-files-limit" openFilesLimitJson.schema,
-        textField
+      [ textField,
+        field "best" (nullable dbBlockJson.schema),
+        field "settled" (nullable dbBlockJson.schema),
+        field "generation" word64Schema,
+        field "layer-steps" word64Schema,
+        field "layer-bytes" word64Schema,
+        field "kept-steps" word64Schema,
+        field "file-bytes" (integerBetween (Just 0) Nothing),
+        field "directory-bytes" (integerBetween (Just 0) Nothing),
+        field "files" (array dbFileJson.schema)
       ]
 
 ------------

@@ -10,6 +10,18 @@ and this project adheres to the
 
 ### Changed
 
+- **The database statistics and health are those of the sediment store.** `DbStats`, the answer
+  of `/dbstats`, is now the state of the store's folder: `best` and `settled` (a `DbBlock`),
+  `generation`, `layerSteps`, `layerBytes`, `keptSteps` and the `files` (a `DbFile` with a
+  `DbFileKind`: array, slots, index or run), with the sums `dbFileBytes` and `dbDirectoryBytes`
+  and the words `dbStatsText`. It has nothing of RocksDB any more: `DbFamilyStats`, `DbBlockCache`,
+  `DbTotals`, `OpenFilesLimit`, `dbTotals`, `familyText`, `blockCacheText`, `totalsText` and the
+  schemas `dbFamilyStatsJson`, `dbBlockCacheJson`, `dbTotalsJson` and `openFilesLimitJson` are gone;
+  `dbFileKindJson`, `dbBlockJson` and `dbFileJson` are new. The check `database` of `/health`
+  (`DatabaseDetail`, `DatabaseHealth`, `DatabaseWrites`, `databaseCheck`, `databaseHealthJson`
+  and `databaseWritesJson`) is gone, as the store has no write stall to report. A client still
+  reads the `/health` of a store before 4.0.0: its `database` check comes back as an
+  `OtherDetail "database"`, with its data as sent, and counts in `ok` as before.
 - **No `data-default` and no `string-conversions`.** The package depends on neither. The `Default`
   instances are gone, and plain values take their place: `defaultDeriveType`, `defaultBinfoTicker`,
   `defaultBinfoSymbol`, `defaultOffsetParam`, `defaultLimitsParam` and `defaultNoTx`, with the

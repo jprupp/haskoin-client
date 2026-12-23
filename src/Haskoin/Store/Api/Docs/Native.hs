@@ -187,7 +187,6 @@ healthCheckDoc =
             "| `service` | never: `version`, `net`, `time` (ISO 8601) | never |",
             "| `node` | `rpc`, `zmq`, `synced` or `following` is false (`stop` says why) | never |",
             "| `blocks` | `lag` is `null` or above `max-lag`, or `age` above `max-age` (-1: no limit) | never |",
-            "| `database` | `writes` is `stopped` or `null` | `writes` is `delayed`, or `background-errors` |",
             "| `mempool` | never | `age` above `max-age`, or `pending` above `max-pending` |",
             "| `fleet` | `conflict` or `behind` is true; `rebuilding` and `keeper` are facts | never |",
             "| `prices` | never | the last request of `ticker` or `history` failed |",
@@ -201,7 +200,9 @@ healthCheckDoc =
             "know, and a field of `data` that you do not know: a later version adds",
             "them, and may drop checks. `ok`, `degraded` and `text` are all that a",
             "monitor needs; the words of the texts change between versions, and",
-            "every fact that they say is in `data`.",
+            "every fact that they say is in `data`. A server before 4.0.0 also has a",
+            "check of `type` `database`, on whether RocksDB takes writes; this one",
+            "keeps its database in files that take no such stall, and has none.",
             "",
             "A reorganisation of the chain is not a failure: the server holds",
             "requests back, deletes its mempool, reorganises and answers again, and",
@@ -232,11 +233,7 @@ healthCheckDoc =
               \ll,\"reorganising\":false}},{\"type\":\"blocks\",\"ok\":true,\"degraded\":false,\"text\":\"The databa\
               \se has every block up to the best header, at height 688,794. The best header is 54 minutes old, withi\
               \n the 2 hours allowed.\",\"data\":{\"headers\":688794,\"blocks\":688794,\"lag\":0,\"max-lag\":2,\"age\
-              \\":3279,\"max-age\":7200}},{\"type\":\"database\",\"ok\":true,\"degraded\":false,\"text\":\"RocksDB w\
-              \rites at full speed. Its files hold 412.0 GB, 405.3 GB of them live data. 1 compaction running.\",\"d\
-              \ata\":{\"writes\":\"flowing\",\"pending-compaction-bytes\":0,\"delayed-write-rate\":0,\"running-compa\
-              \ctions\":1,\"running-flushes\":0,\"immutable-memtables\":0,\"size-bytes\":412000000000,\"live-data-by\
-              \tes\":405300000000,\"background-errors\":0}},{\"type\":\"mempool\",\"ok\":true,\"degraded\":false,\"t\
+              \\":3279,\"max-age\":7200}},{\"type\":\"mempool\",\"ok\":true,\"degraded\":false,\"t\
               \ext\":\"The shared mempool holds what the node's holds.\",\"data\":{\"synced\":true,\"primed\":true,\
               \\"restoring\":false,\"dirty\":false,\"known\":0,\
               \\"held\":0,\"pending\":0,\"max-pending\":100,\"age\":0,\"max-age\":300}},\
@@ -261,11 +258,7 @@ healthCheckDoc =
               \\":\"The database is 4 blocks behind the best header, at height 688,798, more than the 2 allowed: th\
               \e store is syncing, or cannot import blocks fast enough. The best header is 54 minutes old, within t\
               \he 2 hours allowed.\",\"data\":{\"headers\":688798,\"blocks\":688794,\"lag\":4,\"max-lag\":2,\"age\"\
-              \:3279,\"max-age\":7200}},{\"type\":\"database\",\"ok\":true,\"degraded\":false,\"text\":\"RocksDB wr\
-              \ites at full speed. Its files hold 412.0 GB, 405.3 GB of them live data. 1 compaction running.\",\"d\
-              \ata\":{\"writes\":\"flowing\",\"pending-compaction-bytes\":0,\"delayed-write-rate\":0,\"running-comp\
-              \actions\":1,\"running-flushes\":0,\"immutable-memtables\":0,\"size-bytes\":412000000000,\"live-data-\
-              \bytes\":405300000000,\"background-errors\":0}},{\"type\":\"mempool\",\"ok\":true,\"degraded\":false,\
+              \:3279,\"max-age\":7200}},{\"type\":\"mempool\",\"ok\":true,\"degraded\":false,\
               \\"text\":\"The shared mempool holds what the node's holds.\",\"data\":{\"synced\":true,\"primed\":tr\
               \ue,\"restoring\":false,\"dirty\":false,\"known\":0,\
               \\"held\":0,\"pending\":0,\"max-pending\":100,\"age\":0,\"max-age\":30\
@@ -2038,17 +2031,14 @@ getDbStatsDoc =
     { summary = "Database Statistics",
       description =
         Just . prose $
-          [ "The state of the RocksDB database of this server, for its operator and",
-            "for monitoring: where its memory goes, how big it is on disk, whether",
-            "it keeps up with the writes, and the limit of open files it runs",
-            "under. Each number is an integer, in bytes or a count, with its unit",
-            "in its name; a number that RocksDB does not give is `null`, never 0.",
-            "Each part has a `text` that says what its numbers mean, for people;",
-            "programs should read the numbers, as the wording may change.",
+          [ "The state of the database of this server, for its operator and for",
+            "monitoring: the block that its files end at, the newer blocks that it",
+            "holds in memory, and the size of each file. Each number is an integer,",
+            "in bytes or a count. `text` says the main ones for people; programs",
+            "should read the numbers, as the wording may change.",
             "",
-            "The call is cheap enough to poll: it reads counters that RocksDB keeps",
-            "up to date, and walks the list of the table files in memory for two",
-            "of them."
+            "The call is cheap enough to poll: it reads the sizes of the files and",
+            "none of their contents."
           ],
       tags = ["Network"],
       operationId = "getDbStats",
@@ -2058,23 +2048,16 @@ getDbStatsDoc =
       answers =
         [ ( 200,
             Right
-              "{\"families\":[{\"name\":\"default\",\"memtable-bytes\":4194304,\"table-reader-bytes\":1048576,\
-              \\"immutable-memtables\":0,\"pending-compaction-bytes\":0,\"live-data-bytes\":52428800,\"sst-file\
-              \-bytes\":54525952,\"files-per-level\":[1,3,8],\"estimated-keys\":410000,\"text\":\"Column family\
-              \ default: its files hold 0.1 GB, 0.1 GB of them live data.\"},{\"name\":\"tx\",\"memtable-bytes\
-              \\":67108864,\"table-reader-bytes\":9437184,\"immutable-memtables\":0,\"pending-compaction-bytes\
-              \\":0,\"live-data-bytes\":120000000000,\"sst-file-bytes\":124000000000,\"files-per-level\":[2,4,1\
-              \2,40,310],\"estimated-keys\":1500000000,\"text\":\"Column family tx: its files hold 124.0 GB, 12\
-              \0.0 GB of them live data.\"}],\"total\":{\"memtable-bytes\":71303168,\"table-reader-bytes\":1048\
-              \5760,\"immutable-memtables\":0,\"pending-compaction-bytes\":0,\"live-data-bytes\":120052428800,\
-              \\"sst-file-bytes\":124054525952,\"table-files\":380,\"estimated-keys\":1500410000,\"memory-bytes\
-              \\":8081788928,\"text\":\"Every column family together: 380 table files holding 124.1 GB, 120.1 GB \
-              \of them live data; memtables, table readers and the block cache use 8.1 GB.\"},\"block-cache\":{\"capac\
-              \ity-bytes\":8589934592,\"usage-bytes\":8000000000,\"pinned-bytes\":10485760,\"text\"\
-              \:\"The block cache ho\
-              \lds 8.0 GB of its 8.6 GB.\"},\"running-compactions\":1,\"running-flushes\":0,\"write-stopped\":f\
-              \alse,\"delayed-write-rate-bytes-per-second\":0,\"background-errors\":0,\"open-files-limit\":\"un\
-              \limited\",\"text\":\"RocksDB writes at full speed. 1 compaction running.\"}"
+              "{\"text\":\"The files hold the blocks up to height 688784, in 27.1 GiB. The memory holds the newest 10 \
+              \blocks, up to height 688794, in 50.0 MiB.\",\"best\":{\"height\":688794,\"hash\":\"000000000000000000003f2a9d4c1b6e7a85d3c20f9e1b4a7d6c5f8e2a1b0c9d\"},\"settled\":{\"height\":688784,\"hash\":\"000000000000000000007b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0a9b8c7d6e\"},\
+              \\"generation\":412,\"layer-steps\":10,\"layer-bytes\":\
+              \52428800,\"kept-steps\":10,\"file-bytes\":29103050000,\"directory-bytes\":13050000,\"files\":[{\"table\":\"blocks\",\
+              \\"kind\":\"array\",\"recent\":false,\"file\":\"blocks.0007\",\"bytes\":80000000,\"records\":2000000,\
+              \\"directory-bytes\":null},{\"table\":\"txs\",\"kind\":\"index\",\"recent\":false,\"file\":\"txs.0007\",\
+              \\"bytes\":9000000000,\"records\":900000000,\"directory-bytes\":4000000},{\"table\":\"txs\",\"kind\":\
+              \\"index\",\"recent\":true,\"file\":\"txs.0008\",\"bytes\":10000000,\"records\":1000000,\"directory-bytes\":50000},\
+              \{\"table\":\"outputs\",\"kind\":\"run\",\"recent\":false,\"file\":\"outputs.0007\",\"bytes\":20000000000,\
+              \\"records\":null,\"directory-bytes\":9000000}]}"
           )
         ]
     }

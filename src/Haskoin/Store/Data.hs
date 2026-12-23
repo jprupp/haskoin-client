@@ -124,9 +124,6 @@ module Haskoin.Store.Data
     BlocksHealth (..),
     blocksLag,
     blocksCheck,
-    DatabaseWrites (..),
-    DatabaseHealth (..),
-    databaseCheck,
     MempoolHealth (..),
     mempoolCheck,
     FleetHealth (..),
@@ -138,15 +135,13 @@ module Haskoin.Store.Data
 
     -- * Database statistics
     DbStats (..),
-    DbFamilyStats (..),
-    DbBlockCache (..),
-    OpenFilesLimit (..),
-    DbTotals (..),
-    dbTotals,
+    DbBlock (..),
+    DbFile (..),
+    DbFileKind (..),
+    dbFileKindName,
+    dbFileBytes,
+    dbDirectoryBytes,
     dbStatsText,
-    familyText,
-    blockCacheText,
-    totalsText,
     Event (..),
     EventCommand (..),
     Except (..),
@@ -1580,8 +1575,6 @@ data Detail
     NodeDetail !NodeHealth
   | -- | @blocks@: whether the store has the blocks of its node
     BlocksDetail !BlocksHealth
-  | -- | @database@: whether the database takes writes
-    DatabaseDetail !DatabaseHealth
   | -- | @mempool@: how the store stands with the mempool of its node
     MempoolDetail !MempoolHealth
   | -- | @fleet@: how the store stands with the stores of its fleet
@@ -1601,7 +1594,6 @@ checkType = \case
   PreparationDetail _ -> "preparation"
   NodeDetail _ -> "node"
   BlocksDetail _ -> "blocks"
-  DatabaseDetail _ -> "database"
   MempoolDetail _ -> "mempool"
   FleetDetail _ -> "fleet"
   PricesDetail _ -> "prices"
@@ -1614,7 +1606,6 @@ detailEncoding = \case
   PreparationDetail p -> toEncoding p
   NodeDetail n -> toEncoding n
   BlocksDetail b -> toEncoding b
-  DatabaseDetail d -> toEncoding d
   MempoolDetail m -> toEncoding m
   FleetDetail f -> toEncoding f
   PricesDetail p -> toEncoding p
@@ -1628,7 +1619,6 @@ readDetail kind value = case kind of
   "preparation" -> known PreparationDetail
   "node" -> known NodeDetail
   "blocks" -> known BlocksDetail
-  "database" -> known DatabaseDetail
   "mempool" -> known MempoolDetail
   "fleet" -> known FleetDetail
   "prices" -> known PricesDetail
@@ -2203,178 +2193,6 @@ blocksCheck b =
                 "the node may be stuck or behind, or the network has found no block for that long."
               ]
 
--- | Whether RocksDB lets the writes of the store through.
-data DatabaseWrites
-  = -- | at full speed
-    WritesFlowing
-  | -- | slowed down, to let compactions catch up
-    WritesDelayed
-  | -- | stopped, until compactions or flushes catch up
-    WritesStopped
-  deriving (Show, Eq, Ord, Enum, Bounded, Generic, NFData)
-
-instance ToJSON DatabaseWrites where
-  toJSON = encodingToValue . toEncoding
-  toEncoding = A.text . writesName
-
-instance FromJSON DatabaseWrites where
-  parseJSON = A.withText "DatabaseWrites" $ \t ->
-    maybe (fail ("Not a state of writes: " <> T.unpack t)) return $
-      find ((== t) . writesName) [minBound .. maxBound]
-
--- | The name of a state of writes in JSON.
-writesName :: DatabaseWrites -> Text
-writesName = \case
-  WritesFlowing -> "flowing"
-  WritesDelayed -> "delayed"
-  WritesStopped -> "stopped"
-
--- | The state of the database of the store, as RocksDB reports it: the
--- @data@ of the check of type @database@.
---
--- RocksDB writes to memory first, flushes what it wrote to files, and
--- merges the files in the background (compaction). When compaction falls
--- behind, it slows writes down and then stops them, and a store whose
--- writes are stopped imports nothing: that fails the check, and so does a
--- store that cannot read whether its writes are stopped ('writes' is
--- 'Nothing'). Delayed writes, and errors in the background, make the check
--- degraded: the store imports, and someone should look. Delayed writes are
--- normal while a store syncs, when the check of the blocks fails anyway.
--- The other numbers say why writes are slow, and are not judged: a store
--- that syncs runs compactions all the time.
---
--- Each number is read from a property of RocksDB, and one that RocksDB
--- does not give is 'Nothing', @null@ in the JSON: not known, never 0. A
--- number that cannot be read decides nothing, and the text says that it is
--- not known.
-data DatabaseHealth = DatabaseHealth
-  { -- | whether writes go through; 'Nothing' when RocksDB does not say
-    -- whether it stops writes, or how much it slows them down
-    writes :: !(Maybe DatabaseWrites),
-    -- | bytes that RocksDB estimates it has to compact, over every column
-    -- family
-    pendingCompaction :: !(Maybe Word64),
-    -- | bytes a second that writes are slowed to, 0 when they are not
-    delayedWriteRate :: !(Maybe Word64),
-    -- | compactions running
-    compactions :: !(Maybe Word32),
-    -- | flushes of memory to files running
-    flushes :: !(Maybe Word32),
-    -- | tables in memory that are full and wait to be flushed, over every
-    -- column family
-    memtables :: !(Maybe Word32),
-    -- | bytes of the table files that the database reads now, over every
-    -- column family (@rocksdb.live-sst-files-size@: the files that only an
-    -- old version, held by a read or a compaction, still needs are not
-    -- counted)
-    size :: !(Maybe Word64),
-    -- | bytes of those files that hold live data, as RocksDB estimates
-    liveData :: !(Maybe Word64),
-    -- | errors of the work in the background since the database opened;
-    -- after one, RocksDB may refuse writes
-    errors :: !(Maybe Word64)
-  }
-  deriving (Show, Eq, Generic, NFData)
-
-instance ToJSON DatabaseHealth where
-  toJSON = encodingToValue . toEncoding
-  toEncoding = A.pairs . mconcat . databaseHealthPairs
-
--- | The fields of a t'DatabaseHealth' in the JSON, in the order in which they are written.
-databaseHealthPairs :: (A.KeyValue e kv) => DatabaseHealth -> [kv]
-databaseHealthPairs d =
-  [ "writes" .= d.writes,
-    "pending-compaction-bytes" .= d.pendingCompaction,
-    "delayed-write-rate" .= d.delayedWriteRate,
-    "running-compactions" .= d.compactions,
-    "running-flushes" .= d.flushes,
-    "immutable-memtables" .= d.memtables,
-    "size-bytes" .= d.size,
-    "live-data-bytes" .= d.liveData,
-    "background-errors" .= d.errors
-  ]
-
-instance FromJSON DatabaseHealth where
-  parseJSON =
-    A.withObject "DatabaseHealth" $ \o -> do
-      writes <- o .: "writes"
-      pendingCompaction <- o .: "pending-compaction-bytes"
-      delayedWriteRate <- o .: "delayed-write-rate"
-      compactions <- o .: "running-compactions"
-      flushes <- o .: "running-flushes"
-      memtables <- o .: "immutable-memtables"
-      size <- o .: "size-bytes"
-      liveData <- o .: "live-data-bytes"
-      errors <- o .: "background-errors"
-      return DatabaseHealth {..}
-
--- | The check of type @database@: it fails when writes are stopped or
--- RocksDB does not say, and is degraded when they are delayed or there
--- were errors in the background. Its text says the state of the writes,
--- the errors, the size of the files, and the work that RocksDB has in
--- hand, of which only what there is.
-databaseCheck :: DatabaseHealth -> Check
-databaseCheck d =
-  Check
-    { status = case d.writes of
-        Nothing -> Failing
-        Just WritesStopped -> Failing
-        Just WritesDelayed -> Degraded
-        Just WritesFlowing
-          | erred -> Degraded
-          | otherwise -> Passing,
-      text =
-        T.unwords $
-          [ case d.writes of
-              Just WritesFlowing -> "RocksDB writes at full speed."
-              Just WritesDelayed ->
-                T.unwords
-                  [ "RocksDB delays writes to " <> maybe "a rate not known" bytes d.delayedWriteRate <> " a second,",
-                    "to let compactions catch up."
-                  ]
-              Just WritesStopped ->
-                "RocksDB stopped writes until compactions or flushes catch up: the store imports nothing."
-              Nothing ->
-                "RocksDB does not say whether it stops or slows down writes: \
-                \the store cannot tell whether it imports blocks."
-          ]
-            <> [ plural n "error" <> " in the background since the database opened: see the log of the store."
-               | Just n <- [d.errors],
-                 n > 0
-               ]
-            <> [ case (d.size, d.liveData) of
-                   (Just 0, _) -> "The database has written no files yet: what it holds is in memory."
-                   (Just n, live) ->
-                     "Its files hold " <> bytes n <> ", " <> maybe "live data not known" liveText live <> "."
-                   (Nothing, _) -> "The size of its files is not known.",
-                 if null work
-                   then "Nothing waits to be compacted or flushed."
-                   else T.intercalate ", " work <> "."
-               ]
-            <> ["Not known: " <> T.intercalate ", " unknown <> "." | not (null unknown)],
-      detail = DatabaseDetail d
-    }
-  where
-    erred = any (> 0) d.errors
-    liveText l = bytes l <> " of them live data"
-    -- what RocksDB has to do, without the parts that are nothing or not
-    -- known
-    work =
-      capitalised $
-        [bytes n <> " to compact" | Just n <- [d.pendingCompaction], n > 0]
-          <> [plural n "compaction" <> " running" | Just n <- [d.compactions], n > 0]
-          <> [plural n "flush" <> " running" | Just n <- [d.flushes], n > 0]
-          <> [plural n "full table" <> " in memory to flush" | Just n <- [d.memtables], n > 0]
-    -- what RocksDB did not say, of the work and the errors
-    unknown =
-      ["the bytes to compact" | isNothing d.pendingCompaction]
-        <> ["the compactions running" | isNothing d.compactions]
-        <> ["the flushes running" | isNothing d.flushes]
-        <> ["the full tables in memory" | isNothing d.memtables]
-        <> ["the errors in the background" | isNothing d.errors]
-    capitalised (w : ws) = (T.toUpper (T.take 1 w) <> T.drop 1 w) : ws
-    capitalised [] = []
-
 -- | How the store stands with the mempool of its node: the @data@ of the
 -- check of type @mempool@, which never fails.
 --
@@ -2780,485 +2598,194 @@ duration s
   | s < 86400 = plural (s `div` 3600) "hour"
   | otherwise = plural (s `div` 86400) "day"
 
--- | Bytes in the largest unit of powers of 1,000 that keeps them above one,
--- with one decimal: @70000000000@ is @70.0 GB@.
-bytes :: Word64 -> Text
-bytes n = case dropWhile ((> toInteger n) . fst) units of
-  (size, unit) : _ | size > 1 -> tenths (toInteger n * 10 `div` size) <> " " <> unit
-  _ -> plural n "byte"
-  where
-    units = [(10 ^ (12 :: Int), "TB"), (10 ^ (9 :: Int), "GB"), (10 ^ (6 :: Int), "MB"), (1000, "kB")]
-    tenths t = shown (t `div` 10) <> "." <> shown (t `mod` 10)
 
--- | The state of the RocksDB database of a store, as @\/dbstats@ answers
--- it: where its memory goes, how big it is on disk, whether it keeps up
--- with the writes, and the limit of open files it runs under.
+-- | The state of the folder of a store, as @\/dbstats@ answers it: the
+-- block that its files end at, the newer blocks that the memory holds
+-- above them, and the size of each file. A store keeps its database in
+-- flat files, a few for each table.
 --
--- An operator reads it to answer, in this order:
---
--- 1. __Where does the memory go?__ RocksDB's memory is outside the GHC
---    heap, so the heap's statistics do not show it. It is the memtables
---    and the table readers of each column family ('families'), and the
---    block cache that they share ('blockCache'). @memory-bytes@ of
---    @total@ adds the three up.
--- 2. __How big is the database on disk?__ The bytes of the table files and
---    of the live data in them, and the files at each level, per column
---    family.
--- 3. __Is it keeping up?__ The bytes that compaction has still to rewrite,
---    the full memtables waiting to be flushed, the compactions and flushes
---    running, and whether writes are stopped or slowed down.
--- 4. __Under which limit?__ The open files allowed ('openFilesLimit'),
---    against the table files there are (@table-files@ of @total@).
---
--- Every number is read from one of RocksDB's properties, named in the
--- comment of its field, and is an integer of bytes or a count, with its
--- unit in its name in the JSON. A property that RocksDB does not give is
--- 'Nothing', @null@ in the JSON, never 0: 0 is a value that RocksDB gave.
---
--- As in the health check, each part of the JSON (the whole, each column
--- family, the block cache and the totals) has a @text@: what its numbers
--- say, in a sentence or two for an operator, written from them by
--- 'dbStatsText', 'familyText', 'blockCacheText' and 'totalsText'. The
--- parser ignores it: the numbers are the data, and the text may change
--- between versions.
---
--- The totals are not fields: 'dbTotals' adds them up from the column
--- families, and the JSON writes them as @total@, so that a reader that
--- does not add finds them. The parser reads @total@ and refuses it when it
--- is not what the column families add up to, as it refuses a missing key,
--- a negative or fractional number, and a column family named twice: it
--- guesses nothing.
---
--- RocksDB's own report, the text of the property @rocksdb.stats@, is not
--- here: it is text for eyes, with tables and histograms whose format
--- changes between versions of RocksDB, and a program cannot read it. What
--- an operator needs of it is in the fields above.
+-- The figures are of one view of the folder, so they agree with each
+-- other. Each is an integer of bytes or a count; the JSON also has
+-- @file-bytes@ and @directory-bytes@, the sums over the files, which the
+-- parser refuses when they are not what the files add up to, as it
+-- refuses a missing key and a negative or fractional number: it guesses
+-- nothing. Its @text@ says the main figures for people ('dbStatsText');
+-- the parser ignores it, as the wording may change between versions.
 data DbStats = DbStats
-  { -- | each column family, in the order in which the store opens them
-    families :: ![DbFamilyStats],
-    -- | the block cache, which every column family shares
-    blockCache :: !DbBlockCache,
-    -- | compactions running now (@rocksdb.num-running-compactions@)
-    runningCompactions :: !(Maybe Word64),
-    -- | flushes of memtables to table files running now
-    -- (@rocksdb.num-running-flushes@)
-    runningFlushes :: !(Maybe Word64),
-    -- | whether RocksDB has stopped every write, until compactions or
-    -- flushes catch up (@rocksdb.is-write-stopped@). A store whose writes
-    -- are stopped imports nothing
-    writeStopped :: !(Maybe Bool),
-    -- | bytes a second that writes are slowed down to, to let compactions
-    -- catch up; 0 when they are not slowed
-    -- (@rocksdb.actual-delayed-write-rate@)
-    delayedWriteRate :: !(Maybe Word64),
-    -- | errors of the work in the background since the database opened
-    -- (@rocksdb.background-errors@); after one, RocksDB may refuse writes
-    backgroundErrors :: !(Maybe Word64),
-    -- | how many files RocksDB keeps open at most, as the store set it
-    -- (@max_open_files@, an option and not a property)
-    openFilesLimit :: !OpenFilesLimit
+  { -- | the newest block of the store, 'Nothing' before the first
+    best :: !(Maybe DbBlock),
+    -- | the block that the files end at, 'Nothing' before the first fold
+    settled :: !(Maybe DbBlock),
+    -- | how many times the files were replaced: each fold and each join
+    -- of files counts one
+    generation :: !Word64,
+    -- | the blocks in memory, above the files
+    layerSteps :: !Word64,
+    -- | the bytes that those blocks take in memory
+    layerBytes :: !Word64,
+    -- | the blocks that stay in memory at each fold: the deepest
+    -- reorganisation that the store takes without a rebuild
+    keptSteps :: !Word64,
+    -- | the files, a table after another
+    files :: ![DbFile]
   }
   deriving (Show, Eq, Generic, NFData)
 
--- | One column family of the database of a store, in t'DbStats'.
-data DbFamilyStats = DbFamilyStats
-  { -- | its name, as the store opens it: @default@, @tx@, @addr-tx@...
-    name :: !Text,
-    -- | bytes of its memtables: the one being written, the full ones not
-    -- flushed yet, and the flushed ones that an iterator still holds
-    -- (@rocksdb.size-all-mem-tables@). Each grows up to the write buffer
-    -- of the store before it is flushed
-    memtableBytes :: !(Maybe Word64),
-    -- | bytes that its open table files hold outside the block cache: their
-    -- indexes and Bloom filters, about 0.9% of their data in a store, kept
-    -- as long as a file is open (@rocksdb.estimate-table-readers-mem@)
-    tableReaderBytes :: !(Maybe Word64),
-    -- | full memtables that wait to be flushed to table files
-    -- (@rocksdb.num-immutable-mem-table@): more than one or two, and the
-    -- flushes fall behind the writes
-    immutableMemtables :: !(Maybe Word64),
-    -- | bytes that compaction has to rewrite to bring every level under its
-    -- target size, as RocksDB estimates them
-    -- (@rocksdb.estimate-pending-compaction-bytes@). RocksDB slows writes
-    -- down, then stops them, when it grows too large
-    pendingCompactionBytes :: !(Maybe Word64),
-    -- | bytes of live data in its table files, as RocksDB estimates them
-    -- (@rocksdb.estimate-live-data-size@); what is above it in
-    -- @sstFileBytes@ is data deleted or written over that compaction has
-    -- not dropped yet
-    liveDataBytes :: !(Maybe Word64),
-    -- | bytes of its table files on disk, those that the database reads now
-    -- (@rocksdb.live-sst-files-size@)
-    sstFileBytes :: !(Maybe Word64),
-    -- | table files at each level, level 0 first
-    -- (@rocksdb.num-files-at-level\<N\>@)
-    filesPerLevel :: !(Maybe [Word64]),
-    -- | keys in it, as RocksDB estimates them, counting those in memtables
-    -- (@rocksdb.estimate-num-keys@); a key deleted or written over may be
-    -- counted more than once until compaction drops its old versions
-    estimatedKeys :: !(Maybe Word64)
+-- | A block of t'DbStats'.
+data DbBlock = DbBlock
+  { height :: !Word32,
+    hash :: !BlockHash
   }
   deriving (Show, Eq, Generic, NFData)
 
--- | The block cache of the database of a store, in t'DbStats': where
--- RocksDB keeps the blocks of table files that it read, shared by every
--- column family.
-data DbBlockCache = DbBlockCache
-  { -- | bytes that it may hold (@rocksdb.block-cache-capacity@), as the
-    -- store set it
-    capacityBytes :: !(Maybe Word64),
-    -- | bytes that it holds (@rocksdb.block-cache-usage@); once the store
-    -- has run a while, close to 'capacityBytes'
-    usageBytes :: !(Maybe Word64),
-    -- | bytes of those that a read in progress uses and that the cache
-    -- cannot drop (@rocksdb.block-cache-pinned-usage@)
-    pinnedBytes :: !(Maybe Word64)
+-- | One file of a table, in t'DbStats'.
+data DbFile = DbFile
+  { -- | the name of the table
+    table :: !Text,
+    kind :: !DbFileKind,
+    -- | whether it is the small file of the newest changes, which a join
+    -- puts into the large one: only for an index or a run
+    recent :: !Bool,
+    -- | the name of the file in the folder
+    file :: !Text,
+    bytes :: !Word64,
+    -- | the records in the file; 'Nothing' for a run, which does not
+    -- count them
+    records :: !(Maybe Word64),
+    -- | the bytes of the directory beside an index or a run, which the
+    -- store holds in memory; 'Nothing' for the other kinds
+    directory :: !(Maybe Word64)
   }
   deriving (Show, Eq, Generic, NFData)
 
--- | How many files RocksDB keeps open at most. It opens each table file
--- that it reads and keeps it open, with its indexes and filters
--- (@tableReaderBytes@), while the limit allows: with fewer allowed than
--- there are table files, it closes some and opens them again, reading
--- their indexes and filters each time.
-data OpenFilesLimit
-  = -- | no limit: every table file stays open
-    OpenFilesUnlimited
-  | -- | at most this many
-    OpenFilesAtMost !Word64
-  deriving (Show, Eq, Generic, NFData)
+-- | How a table is kept.
+data DbFileKind
+  = -- | records of one size, by their number
+    ArrayFile
+  | -- | records of one size that are filled in later
+    SlotsFile
+  | -- | a hash index
+    IndexFile
+  | -- | records in the order of their keys
+    RunFile
+  deriving (Show, Eq, Ord, Enum, Bounded, Generic, NFData)
 
-instance ToJSON OpenFilesLimit where
+-- | The name of a kind of file in JSON.
+dbFileKindName :: DbFileKind -> Text
+dbFileKindName = \case
+  ArrayFile -> "array"
+  SlotsFile -> "slots"
+  IndexFile -> "index"
+  RunFile -> "run"
+
+instance ToJSON DbFileKind where
   toJSON = encodingToValue . toEncoding
-  toEncoding OpenFilesUnlimited = A.text "unlimited"
-  toEncoding (OpenFilesAtMost n) = toEncoding n
+  toEncoding = A.text . dbFileKindName
 
-instance FromJSON OpenFilesLimit where
-  parseJSON = \case
-    A.String "unlimited" -> return OpenFilesUnlimited
-    v@(A.Number _) -> OpenFilesAtMost <$> parseJSON v
-    v -> fail ("Not a limit of open files: " <> show v)
+instance FromJSON DbFileKind where
+  parseJSON = A.withText "DbFileKind" $ \t ->
+    maybe (fail ("Not a kind of file: " <> T.unpack t)) return $
+      find ((== t) . dbFileKindName) [minBound .. maxBound]
 
-instance ToJSON DbBlockCache where
+instance ToJSON DbBlock where
   toJSON = encodingToValue . toEncoding
-  toEncoding c =
-    A.pairs $
-      mconcat
-        [ "capacity-bytes" `A.pair` toEncoding c.capacityBytes,
-          "usage-bytes" `A.pair` toEncoding c.usageBytes,
-          "pinned-bytes" `A.pair` toEncoding c.pinnedBytes,
-          "text" `A.pair` toEncoding (blockCacheText c)
-        ]
+  toEncoding b = A.pairs ("height" `A.pair` toEncoding b.height <> "hash" `A.pair` toEncoding b.hash)
 
-instance FromJSON DbBlockCache where
-  parseJSON =
-    A.withObject "DbBlockCache" $ \o -> do
-      capacityBytes <- o .: "capacity-bytes"
-      usageBytes <- o .: "usage-bytes"
-      pinnedBytes <- o .: "pinned-bytes"
-      return DbBlockCache {..}
+instance FromJSON DbBlock where
+  parseJSON = A.withObject "DbBlock" $ \o -> DbBlock <$> o .: "height" <*> o .: "hash"
 
-instance ToJSON DbFamilyStats where
+instance ToJSON DbFile where
   toJSON = encodingToValue . toEncoding
   toEncoding f =
     A.pairs $
       mconcat
-        [ "name" `A.pair` toEncoding f.name,
-          "memtable-bytes" `A.pair` toEncoding f.memtableBytes,
-          "table-reader-bytes" `A.pair` toEncoding f.tableReaderBytes,
-          "immutable-memtables" `A.pair` toEncoding f.immutableMemtables,
-          "pending-compaction-bytes" `A.pair` toEncoding f.pendingCompactionBytes,
-          "live-data-bytes" `A.pair` toEncoding f.liveDataBytes,
-          "sst-file-bytes" `A.pair` toEncoding f.sstFileBytes,
-          "files-per-level" `A.pair` toEncoding f.filesPerLevel,
-          "estimated-keys" `A.pair` toEncoding f.estimatedKeys,
-          "text" `A.pair` toEncoding (familyText f)
+        [ "table" `A.pair` toEncoding f.table,
+          "kind" `A.pair` toEncoding f.kind,
+          "recent" `A.pair` toEncoding f.recent,
+          "file" `A.pair` toEncoding f.file,
+          "bytes" `A.pair` toEncoding f.bytes,
+          "records" `A.pair` toEncoding f.records,
+          "directory-bytes" `A.pair` toEncoding f.directory
         ]
 
-instance FromJSON DbFamilyStats where
-  parseJSON =
-    A.withObject "DbFamilyStats" $ \o -> do
-      name <- o .: "name"
-      memtableBytes <- o .: "memtable-bytes"
-      tableReaderBytes <- o .: "table-reader-bytes"
-      immutableMemtables <- o .: "immutable-memtables"
-      pendingCompactionBytes <- o .: "pending-compaction-bytes"
-      liveDataBytes <- o .: "live-data-bytes"
-      sstFileBytes <- o .: "sst-file-bytes"
-      filesPerLevel <- o .: "files-per-level"
-      estimatedKeys <- o .: "estimated-keys"
-      return DbFamilyStats {..}
+instance FromJSON DbFile where
+  parseJSON = A.withObject "DbFile" $ \o ->
+    DbFile
+      <$> o .: "table"
+      <*> o .: "kind"
+      <*> o .: "recent"
+      <*> o .: "file"
+      <*> o .: "bytes"
+      <*> o .: "records"
+      <*> o .: "directory-bytes"
 
--- | The totals of a t'DbStats', over every column family: the @total@ of
--- its JSON.
---
--- A total is 'Nothing' when one of the column families lacks what it adds
--- up, since a sum without a part is not the total. The sums are
--- 'Integer's, which no number of column families can overflow.
-data DbTotals = DbTotals
-  { -- | bytes of every memtable
-    memtableBytes :: !(Maybe Integer),
-    -- | bytes of the indexes and filters of every open table file
-    tableReaderBytes :: !(Maybe Integer),
-    -- | full memtables waiting to be flushed
-    immutableMemtables :: !(Maybe Integer),
-    -- | bytes that compaction has to rewrite
-    pendingCompactionBytes :: !(Maybe Integer),
-    -- | bytes of live data
-    liveDataBytes :: !(Maybe Integer),
-    -- | bytes of the table files
-    sstFileBytes :: !(Maybe Integer),
-    -- | table files, at every level: what 'openFilesLimit' is for
-    tableFiles :: !(Maybe Integer),
-    -- | keys, as RocksDB estimates them
-    estimatedKeys :: !(Maybe Integer),
-    -- | bytes of memory that RocksDB uses outside the GHC heap: the
-    -- memtables, the table readers and what the block cache holds
-    memoryBytes :: !(Maybe Integer)
-  }
-  deriving (Show, Eq, Generic, NFData)
+-- | The bytes of every file on the disk, the directories included.
+dbFileBytes :: DbStats -> Integer
+dbFileBytes s = sum (map (toInteger . (.bytes)) s.files) + dbDirectoryBytes s
 
--- | Add up the column families of a t'DbStats', and its memory.
-dbTotals :: DbStats -> DbTotals
-dbTotals s =
-  DbTotals
-    { memtableBytes = memtables,
-      tableReaderBytes = readers,
-      immutableMemtables = summed (.immutableMemtables),
-      pendingCompactionBytes = summed (.pendingCompactionBytes),
-      liveDataBytes = summed (.liveDataBytes),
-      sstFileBytes = summed (.sstFileBytes),
-      tableFiles = sum <$> traverse (fmap (sum . map toInteger) . (.filesPerLevel)) s.families,
-      estimatedKeys = summed (.estimatedKeys),
-      memoryBytes = sum <$> sequenceA [memtables, readers, toInteger <$> s.blockCache.usageBytes]
-    }
-  where
-    memtables = summed (.memtableBytes)
-    readers = summed (.tableReaderBytes)
-    summed :: (DbFamilyStats -> Maybe Word64) -> Maybe Integer
-    summed f = sum <$> traverse (fmap toInteger . f) s.families
-
-instance ToJSON DbTotals where
-  toJSON = encodingToValue . toEncoding
-  toEncoding = A.pairs . dbTotalsPairs
-
--- | The fields of the totals of a database, which t'DbStats' writes again
--- with a text of its own.
-dbTotalsPairs :: DbTotals -> A.Series
-dbTotalsPairs t =
-  mconcat
-    [ "memtable-bytes" `A.pair` toEncoding t.memtableBytes,
-      "table-reader-bytes" `A.pair` toEncoding t.tableReaderBytes,
-      "immutable-memtables" `A.pair` toEncoding t.immutableMemtables,
-      "pending-compaction-bytes" `A.pair` toEncoding t.pendingCompactionBytes,
-      "live-data-bytes" `A.pair` toEncoding t.liveDataBytes,
-      "sst-file-bytes" `A.pair` toEncoding t.sstFileBytes,
-      "table-files" `A.pair` toEncoding t.tableFiles,
-      "estimated-keys" `A.pair` toEncoding t.estimatedKeys,
-      "memory-bytes" `A.pair` toEncoding t.memoryBytes
-    ]
-
-instance FromJSON DbTotals where
-  parseJSON =
-    A.withObject "DbTotals" $ \o -> do
-      memtableBytes <- o .: "memtable-bytes"
-      tableReaderBytes <- o .: "table-reader-bytes"
-      immutableMemtables <- o .: "immutable-memtables"
-      pendingCompactionBytes <- o .: "pending-compaction-bytes"
-      liveDataBytes <- o .: "live-data-bytes"
-      sstFileBytes <- o .: "sst-file-bytes"
-      tableFiles <- o .: "table-files"
-      estimatedKeys <- o .: "estimated-keys"
-      memoryBytes <- o .: "memory-bytes"
-      return DbTotals {..}
+-- | The bytes of the directories, which are also in memory.
+dbDirectoryBytes :: DbStats -> Integer
+dbDirectoryBytes s = sum (map toInteger (mapMaybe (.directory) s.files))
 
 instance ToJSON DbStats where
   toJSON = encodingToValue . toEncoding
   toEncoding s =
     A.pairs $
       mconcat
-        [ "families" `A.pair` toEncoding s.families,
-          -- the totals, and what they mean in words, which needs the whole
-          -- t'DbStats': a t'DbTotals' alone does not have its text
-          "total" `A.pair` A.pairs (dbTotalsPairs (dbTotals s) <> "text" `A.pair` toEncoding (totalsText s)),
-          "block-cache" `A.pair` toEncoding s.blockCache,
-          "running-compactions" `A.pair` toEncoding s.runningCompactions,
-          "running-flushes" `A.pair` toEncoding s.runningFlushes,
-          "write-stopped" `A.pair` toEncoding s.writeStopped,
-          "delayed-write-rate-bytes-per-second" `A.pair` toEncoding s.delayedWriteRate,
-          "background-errors" `A.pair` toEncoding s.backgroundErrors,
-          "open-files-limit" `A.pair` toEncoding s.openFilesLimit,
-          "text" `A.pair` toEncoding (dbStatsText s)
+        [ "text" `A.pair` toEncoding (dbStatsText s),
+          "best" `A.pair` toEncoding s.best,
+          "settled" `A.pair` toEncoding s.settled,
+          "generation" `A.pair` toEncoding s.generation,
+          "layer-steps" `A.pair` toEncoding s.layerSteps,
+          "layer-bytes" `A.pair` toEncoding s.layerBytes,
+          "kept-steps" `A.pair` toEncoding s.keptSteps,
+          "file-bytes" `A.pair` toEncoding (dbFileBytes s),
+          "directory-bytes" `A.pair` toEncoding (dbDirectoryBytes s),
+          "files" `A.pair` toEncoding s.files
         ]
 
 instance FromJSON DbStats where
   parseJSON =
     A.withObject "DbStats" $ \o -> do
-      families <- o .: "families"
-      let names = map (.name) families
-      unless (HashSet.size (HashSet.fromList names) == length names) $
-        fail "a column family is named twice"
-      blockCache <- o .: "block-cache"
-      runningCompactions <- o .: "running-compactions"
-      runningFlushes <- o .: "running-flushes"
-      writeStopped <- o .: "write-stopped"
-      delayedWriteRate <- o .: "delayed-write-rate-bytes-per-second"
-      backgroundErrors <- o .: "background-errors"
-      openFilesLimit <- o .: "open-files-limit"
-      let stats = DbStats {..}
-      total <- o .: "total"
-      unless (total == dbTotals stats) $
-        fail "the total is not what the column families add up to"
+      stats <-
+        DbStats
+          <$> o .: "best"
+          <*> o .: "settled"
+          <*> o .: "generation"
+          <*> o .: "layer-steps"
+          <*> o .: "layer-bytes"
+          <*> o .: "kept-steps"
+          <*> o .: "files"
+      fileBytes <- o .: "file-bytes"
+      directoryBytes <- o .: "directory-bytes"
+      unless (fileBytes == dbFileBytes stats && directoryBytes == dbDirectoryBytes stats) $
+        fail "the sums are not what the files add up to"
       return stats
 
--- | What the state of the database says, for people: whether RocksDB keeps
--- up with the writes of the store, and if not, what needs attention. In the
--- JSON of a t'DbStats' as @text@, beside the @text@ of each of its parts.
---
--- It needs attention when writes are stopped or slowed down, when
--- compaction has 64 GiB or more to rewrite (RocksDB's default
--- @soft_pending_compaction_bytes_limit@, where it starts to slow writes
--- down: the store keeps it), when the full memtables of a column family
--- wait in twos or more (two memtables a column family is RocksDB's
--- default, so a second full one means that flushes are behind), when
--- there are more table files than open files allowed, or after an error
--- in the background. A number that RocksDB did not give is said to be not
--- known, and is not taken for a problem. A program should read the
--- numbers, not the text, which may change between versions.
+-- | The state of the folder in words, for people: where the files end and
+-- what they hold, then what the memory holds above them. In the JSON of a
+-- t'DbStats' as @text@. A program should read the numbers, not the text,
+-- which may change between versions.
 dbStatsText :: DbStats -> Text
 dbStatsText s =
-  T.unwords . filter (not . T.null) $
-    (if attention then "The database needs attention." else "The database keeps up with the writes of the store.")
-      : [writesText, compactionText, flushesText, filesText, errorsText, runningText]
-  where
-    totals = dbTotals s
-    stopped = s.writeStopped == Just True
-    delayed = maybe False (> 0) s.delayedWriteRate
-    farBehind = maybe False (>= compactionFarBehind) totals.pendingCompactionBytes
-    flushesBehind = any (maybe False (>= 2) . (.immutableMemtables)) s.families
-    errors = maybe False (> 0) s.backgroundErrors
-    attention = or [stopped, delayed, farBehind, flushesBehind, tooManyFiles s, errors]
-    writesText = case (s.writeStopped, s.delayedWriteRate) of
-      (Just True, _) ->
-        "RocksDB has stopped every write until compactions or flushes catch up: the store imports nothing."
-      (_, Just r)
-        | r > 0 -> "RocksDB slows writes down to " <> binaryBytes r <> " a second, to let compactions catch up."
-      (Just False, Just _) -> "Writes go through at full speed."
-      _ -> "Whether writes are stopped or slowed down is not known."
-    compactionText = case totals.pendingCompactionBytes of
-      Nothing -> "What compaction has to rewrite is not known."
-      Just 0 -> "Compaction has nothing to rewrite."
-      Just n
-        | farBehind -> "Compaction is far behind, with " <> binaryBytes n <> " to rewrite."
-        | otherwise -> "Compaction has " <> binaryBytes n <> " to rewrite."
-    flushesText
-      | flushesBehind = "Flushes are behind: full memtables wait in a column family."
-      | otherwise = ""
-    filesText
-      | tooManyFiles s =
-          "There are more table files than open files allowed: RocksDB closes and opens them again, \
-          \and reads their indexes and filters each time."
-      | otherwise = ""
-    errorsText = case s.backgroundErrors of
-      Nothing -> "The errors in the background are not known."
-      Just 0 -> ""
-      Just n -> plural n "error" <> " in the background since the database opened: RocksDB may refuse writes."
-    runningText = case (s.runningCompactions, s.runningFlushes) of
-      (Just c, Just f) -> "Running now: " <> plural c "compaction" <> " and " <> plural f "flush" <> "."
-      _ -> "What runs now is not known."
-
--- | RocksDB's default @soft_pending_compaction_bytes_limit@, 64 GiB: from
--- there, compaction is far behind and RocksDB slows writes down.
-compactionFarBehind :: Integer
-compactionFarBehind = 64 * 1024 ^ (3 :: Int)
-
--- | There are more table files than RocksDB may keep open. Not when the
--- number of table files is not known.
-tooManyFiles :: DbStats -> Bool
-tooManyFiles s = case (s.openFilesLimit, (dbTotals s).tableFiles) of
-  (OpenFilesAtMost n, Just files) -> files > toInteger n
-  _ -> False
-
--- | What one column family holds, for people: its memory, its size on
--- disk, its keys and the work that it waits for. In the JSON of a
--- t'DbFamilyStats' as @text@.
-familyText :: DbFamilyStats -> Text
-familyText f =
   T.unwords
-    [ "Column family " <> f.name <> ":",
-      "memtables " <> knownBytes f.memtableBytes <> ",",
-      "table readers (indexes and filters) " <> knownBytes f.tableReaderBytes <> ".",
-      "On disk, " <> knownBytes f.sstFileBytes <> " of table files" <> files <> ",",
-      "live data " <> knownBytes f.liveDataBytes <> ".",
-      maybe "Its keys are not known." (\k -> "About " <> plural k "key" <> ".") f.estimatedKeys,
-      case f.pendingCompactionBytes of
-        Nothing -> "What compaction has to rewrite is not known."
-        Just 0 -> "Nothing to compact."
-        Just n -> binaryBytes n <> " to compact.",
-      case f.immutableMemtables of
-        Nothing -> "The full memtables are not known."
-        Just 0 -> "No full memtable waits to be flushed."
-        Just n
-          | n >= 2 -> plural n "full memtable" <> " wait to be flushed: flushes are behind."
-          | otherwise -> plural n "full memtable" <> " waits to be flushed."
+    [ case s.settled of
+        Nothing -> "The files hold no block yet."
+        Just b -> "The files hold the blocks up to height " <> shown b.height <> ", in " <> binaryBytes (dbFileBytes s) <> ".",
+      case s.best of
+        Nothing -> "The store has no block."
+        Just b ->
+          "The memory holds the "
+            <> (if s.layerSteps == 1 then "newest block" else "newest " <> shown s.layerSteps <> " blocks")
+            <> ", up to height "
+            <> shown b.height
+            <> ", in "
+            <> binaryBytes s.layerBytes
+            <> "."
     ]
-  where
-    files = case f.filesPerLevel of
-      Nothing -> ", in a number of files not known"
-      Just levels ->
-        " in "
-          <> plural (sum (map toInteger levels)) "file"
-          <> " ("
-          <> T.intercalate ", " (map shown levels)
-          <> " by level)"
 
--- | What the block cache holds, for people: how much, against what it may
--- hold, and how much of it reads in progress pin. In the JSON of a
--- t'DbBlockCache' as @text@.
-blockCacheText :: DbBlockCache -> Text
-blockCacheText c =
-  T.unwords
-    [ "Block cache: used " <> knownBytes c.usageBytes <> " of " <> knownBytes c.capacityBytes <> share <> ",",
-      "pinned by reads in progress " <> knownBytes c.pinnedBytes <> "."
-    ]
-  where
-    share = case (c.usageBytes, c.capacityBytes) of
-      (Just u, Just cap) | cap > 0 -> " (" <> percent (toInteger u) (toInteger cap) <> ")"
-      _ -> ""
-
--- | What the totals of the database say, for people: the memory of RocksDB
--- outside the GHC heap and where it goes, the size of the database, and
--- its table files against the open files allowed. In the JSON of a
--- t'DbStats' as the @text@ of @total@.
-totalsText :: DbStats -> Text
-totalsText s =
-  T.unwords
-    [ "Memory of RocksDB outside the GHC heap: " <> knownInteger t.memoryBytes <> ",",
-      "of which memtables " <> knownInteger t.memtableBytes <> ",",
-      "table readers "
-        <> knownInteger t.tableReaderBytes
-        <> " and block cache "
-        <> knownBytes s.blockCache.usageBytes
-        <> ".",
-      "Table files: " <> knownInteger t.sstFileBytes <> ", live data " <> knownInteger t.liveDataBytes <> ".",
-      files
-    ]
-  where
-    t = dbTotals s
-    files = case (t.tableFiles, s.openFilesLimit) of
-      (Nothing, _) -> "The number of table files is not known."
-      (Just n, OpenFilesUnlimited) -> plural n "table file" <> ", with no limit of open files: all stay open."
-      (Just n, OpenFilesAtMost l)
-        | tooManyFiles s ->
-            plural n "table file"
-              <> ", more than the "
-              <> open l
-              <> ": RocksDB closes some and opens them again."
-        | otherwise -> plural n "table file" <> ", within the " <> open l <> ": all stay open."
-    open l = shown l <> " open files allowed"
-
--- | Bytes in the largest unit that keeps the number above one, with one
--- decimal: @1610612736@ is @1.5 GiB@. The units are powers of 1,024, not of
+-- | Bytes in the largest unit that keeps the number at one or more, with
+-- one decimal: @1610612736@ is @1.5 GiB@. The units are powers of 1,024, not of
 -- 1,000 as disks are sold.
 binaryBytes :: (Integral a) => a -> Text
 binaryBytes n = case dropWhile ((> toInteger n) . fst) units of
@@ -3267,21 +2794,6 @@ binaryBytes n = case dropWhile ((> toInteger n) . fst) units of
   where
     units = [(1024 ^ (i :: Int), u) | (i, u) <- [(4, "TiB"), (3, "GiB"), (2, "MiB"), (1, "KiB")]]
     tenths x = shown (x `div` 10) <> "." <> shown (x `mod` 10)
-
--- | 'binaryBytes' of a number that may not be known.
-knownBytes :: Maybe Word64 -> Text
-knownBytes = maybe "not known" binaryBytes
-
--- | 'binaryBytes' of a total that may not be known.
-knownInteger :: Maybe Integer -> Text
-knownInteger = maybe "not known" binaryBytes
-
--- | A share of a whole as a percentage with one decimal, rounded down:
--- @percent 1 3@ is @33.3%@. The total is above 0.
-percent :: Integer -> Integer -> Text
-percent part total =
-  let tenths = part * 1000 `div` total
-   in shown (tenths `div` 10) <> "." <> shown (tenths `mod` 10) <> "%"
 
 -- | Event streamed by @\/events@.
 data Event

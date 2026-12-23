@@ -58,16 +58,13 @@ spec = do
     codecLaws preparationHealthJson A.toEncoding arbitrary
     codecLaws nodeHealthJson A.toEncoding arbitrary
     codecLaws blocksHealthJson A.toEncoding arbitrary
-    codecLaws databaseWritesJson A.toEncoding arbitrary
-    codecLaws databaseHealthJson A.toEncoding arbitrary
     codecLaws mempoolHealthJson A.toEncoding arbitrary
     codecLaws fleetHealthJson A.toEncoding arbitrary
     codecLaws priceServiceJson A.toEncoding arbitrary
     codecLaws priceHealthJson A.toEncoding arbitrary
-    codecLaws openFilesLimitJson A.toEncoding arbitrary
-    codecLaws dbBlockCacheJson A.toEncoding arbitrary
-    codecLaws dbFamilyStatsJson A.toEncoding arbitrary
-    codecLaws dbTotalsJson A.toEncoding (dbTotals <$> arbitrary)
+    codecLaws dbFileKindJson A.toEncoding arbitrary
+    codecLaws dbBlockJson A.toEncoding arbitrary
+    codecLaws dbFileJson A.toEncoding arbitrary
     codecLaws dbStatsJson A.toEncoding arbitrary
     codecLaws eventJson A.toEncoding arbitrary
     codecLaws exceptJson A.toEncoding arbitrary

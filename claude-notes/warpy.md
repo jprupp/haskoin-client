@@ -28,9 +28,7 @@ The OpenAPI documents are in `api-endpoints.md`.
 
 ## JSON
 
-- The `total` of `/dbstats` adds a `text` that its type's own JSON lacks:
-  `withText` (warpy's `withFields`) in `Json.hs`. The data of a check of
-  `/health` is warpy's `openObject`: a newer store adds fields.
+- The data of a check of `/health` is warpy's `openObject`: a newer store adds fields.
 - `matching` stops the program on a schema with a charset (`decimalString`,
   `hexString`): give a pattern to `string` and say the digits in it.
 - Integer schemas take exact type bounds (`boundedSchema Word64`, with
