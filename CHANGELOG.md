@@ -38,9 +38,8 @@ and this project adheres to the
   `toJSON = encodingToValue . toEncoding`, and `MarshalJSON` has only
   `marshalEncoding` (and `unmarshalValue`) as in haskoin-core 5. The fields
   of these types now come in the order of their `toEncoding`, where
-  `toJSON` used to sort them by name: `DbBlockCache`, `DbFamilyStats`, `DbTotals`,
-  `DbStats` and `EventCommand`. JSON readers do not
-  care for the order.
+  `toJSON` used to sort them by name: `DbStats` and `EventCommand`. JSON
+  readers do not care for the order.
 - The tests take `sha256` from haskoin-core instead of `crypton`.
 
 ### Removed
@@ -91,7 +90,7 @@ in the type, so a `Network n` or a `Proxy n` both do.
   (`blockDataJson`, `transactionJson`, ...) take no argument; so do
   `addressCodec`, `addressesCodec` and `binfoAddrsCodec`.
 - The methods of `Param` take a `proxy n`: `encodeParam` and `parseParam`.
-- `scriptTokens` and `tokenSeries` take a `proxy n`.
+- `scriptTokens` takes a `proxy n`.
 
 **Amounts and the fields of the transactions have types.** The amounts of the
 store types (`Balance`, `Unspent`, `StoreInput`, `StoreOutput`, `Prev`,
