@@ -20,7 +20,7 @@ import Data.Aeson qualified as A
 import Data.Aeson.Encoding qualified as E
 import Data.ByteString (ByteString)
 import Data.ByteString qualified as B
-import Data.ByteString.Builder (Builder)
+import Data.ByteString.Builder (Builder, toLazyByteString)
 import Data.ByteString.Builder.Extra (BufferWriter, Next (..), runBuilder)
 import Data.ByteString.Lazy qualified as LB
 import Data.Maybe (catMaybes, isJust)
@@ -29,6 +29,7 @@ import Data.String (fromString)
 import Foreign (allocaBytes, castPtr, fillBytes, plusPtr)
 import Haskoin
 import Haskoin.Store.Data
+import Haskoin.Store.Gen
 import Haskoin.Util.Arbitrary
 import Test.Hspec
 import Test.Hspec.QuickCheck (prop)
@@ -41,6 +42,8 @@ spec = describe "Bytes of the JSON" $ do
     prop "TxRef" $ forAll (TxRef <$> place <*> arbitraryTxHash) $ \r -> encoded r === built (txRef r)
     prop "Balance" $ eachChain $ \net -> forAll (anyBalance net) $ \b -> encoded b === built (balance b)
     prop "Unspent" $ eachChain $ \net -> forAll (anyUnspent net) $ \u -> encoded u === built (unspent u)
+    prop "a list of Unspent" $ eachChain $ \net -> forAll (unspentRows net) $ \us ->
+      map (LB.toStrict . toLazyByteString) (unspentJsonList us) === map (built . unspent) us
 
   describe "stay within the buffer, whatever its length" $ do
     it "BlockRef" $ mapM_ (staysWithin writer (built . blockRef)) places
@@ -49,6 +52,8 @@ spec = describe "Bytes of the JSON" $ do
       mapM_ (staysWithin writer (built . balance)) (endBalances net)
     it "Unspent" $ sequence_ $ chains $ \net ->
       mapM_ (staysWithin writer (built . unspent)) (endUnspents net)
+    it "a list of Unspent" $ sequence_ $ chains $ \net ->
+      mapM_ (staysWithin (mconcat . unspentJsonList) (foldMap (built . unspent))) [[u, u] | u <- endUnspents net]
 
 -- | What a value is written as.
 encoded :: (ToJSON a) => a -> ByteString
@@ -165,6 +170,22 @@ anyUnspent _ = do
   script <- oneof [pure B.empty, arbitraryBS1, (<>) . encodeSerial <$> arbitraryTokenData <*> arbitraryBS1]
   address <- arbitraryMaybe arbitraryAddress
   return Unspent {..}
+
+-- | Outputs in rows of one address and script, of one of the two, and of
+-- neither.
+unspentRows :: forall n. (KnownNetwork n) => Network n -> Gen [Unspent n]
+unspentRows net = concat <$> small (anyUnspent net >>= small1 . like)
+  where
+    like :: Unspent n -> Gen (Unspent n)
+    like first = do
+      other <- anyUnspent net
+      (script, address) <-
+        frequency
+          [ (4, pure (first.script, first.address)),
+            (1, pure (first.script, other.address)),
+            (1, pure (other.script, first.address))
+          ]
+      return Unspent {block = other.block, outpoint = other.outpoint, value = other.value, script, address}
 
 --------------------------------
 -- The first and last values --

@@ -86,6 +86,7 @@ module Haskoin.Store.Data
     -- * Unspent Outputs
     Unspent (..),
     unspentJsonWith,
+    unspentJsonList,
 
     -- * Extended Public Keys
     XPubSpec (..),
@@ -219,6 +220,7 @@ import Data.Bool (bool)
 import Data.ByteString (ByteString)
 import Data.ByteString qualified as B
 import Data.ByteString.Builder qualified as BB
+import Data.ByteString.Builder.Extra qualified as BB
 import Data.ByteString.Builder.Prim qualified as BP
 import Data.ByteString.Builder.Prim.Internal qualified as BPI
 import Data.ByteString.Internal qualified as BI
@@ -4648,8 +4650,8 @@ unspentBuilder u = unspentJsonWith (maybe (BB.byteString "null") addrJson u.addr
 {-# INLINEABLE unspentBuilder #-}
 
 -- | The JSON of an unspent output ('toEncoding'), with the JSON of its
--- address given: the bytes of 'addrJson' of its address, or @null@. A
--- long list of the outputs of one address writes them once.
+-- address given: the bytes of 'addrJson' of its address, or @null@. For a
+-- list of them, 'unspentJsonList' does less.
 unspentJsonWith :: forall n. (KnownNetwork n) => BB.Builder -> Unspent n -> BB.Builder
 unspentJsonWith address u =
   BB.byteString "{\"address\":"
@@ -4662,6 +4664,64 @@ unspentJsonWith address u =
     <> tokenBuilder (Proxy @n) u.script
     <> BB.char7 '}'
 {-# INLINEABLE unspentJsonWith #-}
+
+-- | The JSON of each unspent output of a list ('toEncoding'), in its order.
+--
+-- The text of the address and the hex of the script are most of the work of
+-- an output. Outputs in a row that have both the same share them, made once:
+-- a long list is mostly of one address, and then each output is one copy of
+-- them around its few numbers. An output unlike the next one is written as
+-- 'toEncoding' writes it, for the price of a comparison.
+unspentJsonList :: (KnownNetwork n) => [Unspent n] -> [BB.Builder]
+unspentJsonList = \case
+  [] -> []
+  u : rest
+    | v : _ <- rest, sameOwner u v -> row u (ownerText u) (u : rest)
+    | otherwise -> unspentBuilder u : unspentJsonList rest
+  where
+    row first text = \case
+      u : rest | sameOwner first u -> ownedBuilder text u : row first text rest
+      others -> unspentJsonList others
+    sameOwner u v = u.script == v.script && u.address == v.address
+{-# INLINEABLE unspentJsonList #-}
+
+-- | What the address and the script of an unspent output make of its JSON.
+data OwnerText = OwnerText
+  { -- | from the start to the value of @block@
+    front :: !ByteString,
+    -- | from the name @pkscript@ to the value of @value@
+    middle :: !ByteString,
+    -- | from there to the end, with the tokens on Bitcoin Cash
+    end :: !ByteString
+  }
+
+ownerText :: forall n. (KnownNetwork n) => Unspent n -> OwnerText
+ownerText u =
+  OwnerText
+    { front =
+        bytes $
+          BB.byteString "{\"address\":"
+            <> maybe (BB.byteString "null") addrJson u.address
+            <> BB.byteString ",\"block\":",
+      middle = bytes (BB.byteString ",\"pkscript\":\"" <> BB.byteStringHex u.script <> BB.byteString "\",\"value\":"),
+      end = bytes (tokenBuilder (Proxy @n) u.script <> BB.char7 '}')
+    }
+  where
+    -- a first buffer that holds each of them for the scripts that have an
+    -- address
+    bytes = LB.toStrict . BB.toLazyByteStringWith (BB.untrimmedStrategy 128 BB.smallChunkSize) LB.empty
+{-# INLINEABLE ownerText #-}
+
+-- | An unspent output, with the text of its address and script given.
+ownedBuilder :: OwnerText -> Unspent n -> BB.Builder
+ownedBuilder text u =
+  -- the three texts, 136 of the place, 20 of the value
+  pokes (B.length text.front + B.length text.middle + B.length text.end + 156) $
+    pokeLit text.front
+      >=> pokePlace u
+      >=> pokeLit text.middle
+      >=> pokeW64 u.value.get
+      >=> pokeLit text.end
 
 -- | The CashTokens of an output script, on the networks of Bitcoin Cash
 -- only, as aeson writes them: rare, and left to aeson.
