@@ -168,7 +168,6 @@ import Haskoin.Store.Data
     Health,
     MempoolHealth,
     NodeHealth,
-    OpenFilesLimit,
     PreparationHealth,
     PreparePhase,
     PriceHealth,
