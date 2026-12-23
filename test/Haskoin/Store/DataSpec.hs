@@ -672,10 +672,10 @@ spec = do
         fileOf table kind recent name bytes records directory =
           DbFile {table, kind, recent, file = name, bytes, records, directory}
         files =
-          [ fileOf "heights" ArrayFile False "heights.0001" 4000 (Just 1000) Nothing,
-            fileOf "txs" IndexFile False "txs.0001" 50000 (Just 700) (Just 2048),
-            fileOf "txs" IndexFile True "txs.0002" 100 (Just 3) (Just 24),
-            fileOf "spenders" RunFile False "spenders.0001" 9000 Nothing (Just 512)
+          [ fileOf "blocks" ArrayFile False "blocks.arr" 4000 (Just 1000) Nothing,
+            fileOf "txids" IndexFile False "txids.1.idx" 50000 (Just 700) (Just 2048),
+            fileOf "txids" IndexFile True "txids.2.idx" 100 (Just 3) (Just 24),
+            fileOf "coins" RunFile False "coins.1.run" 9000 Nothing (Just 512)
           ]
         stats =
           DbStats
@@ -706,9 +706,9 @@ spec = do
               <> "\"},\"settled\":null,\
                  \\"generation\":3,\"layer-steps\":2,\"layer-bytes\":4096,\"kept-steps\":10,\
                  \\"file-bytes\":1124,\"directory-bytes\":24,\
-                 \\"files\":[{\"table\":\"txs\",\"kind\":\"index\",\"recent\":true,\"file\":\"txs.0002\",\
+                 \\"files\":[{\"table\":\"txids\",\"kind\":\"index\",\"recent\":true,\"file\":\"txids.2.idx\",\
                  \\"bytes\":1000,\"records\":3,\"directory-bytes\":24},\
-                 \{\"table\":\"heights\",\"kind\":\"array\",\"recent\":false,\"file\":\"heights.0001\",\
+                 \{\"table\":\"blocks\",\"kind\":\"array\",\"recent\":false,\"file\":\"blocks.arr\",\
                  \\"bytes\":100,\"records\":null,\"directory-bytes\":null}]}"
           expected =
             DbStats
@@ -719,8 +719,8 @@ spec = do
                 layerBytes = 4096,
                 keptSteps = 10,
                 files =
-                  [ fileOf "txs" IndexFile True "txs.0002" 1000 (Just 3) (Just 24),
-                    fileOf "heights" ArrayFile False "heights.0001" 100 Nothing Nothing
+                  [ fileOf "txids" IndexFile True "txids.2.idx" 1000 (Just 3) (Just 24),
+                    fileOf "blocks" ArrayFile False "blocks.arr" 100 Nothing Nothing
                   ]
               }
           hex h = BL.fromStrict (encodeUtf8 (blockHashToHex (block h).hash))
@@ -745,6 +745,9 @@ spec = do
                    \The memory holds the newest 5 blocks, up to height 105, in 1.5 MiB."
       dbStatsText stats {layerSteps = 1, layerBytes = 10}
         `shouldSatisfy` T.isSuffixOf "The memory holds the newest block, up to height 105, in 10 bytes."
+      -- the memory is empty after a restart, until the next block
+      dbStatsText stats {best = stats.settled, layerSteps = 0, layerBytes = 0}
+        `shouldBe` "The files hold the blocks up to height 100, in 64.1 KiB. The memory holds no block above them."
       dbStatsText empty `shouldBe` "The files hold no block yet. The store has no block."
       -- the JSON carries it, beside the numbers
       case A.toJSON stats of

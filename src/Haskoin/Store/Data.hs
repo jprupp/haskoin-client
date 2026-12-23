@@ -2764,6 +2764,7 @@ dbStatsText s =
         Just b -> "The files hold the blocks up to height " <> shown b.height <> ", in " <> binaryBytes (dbFileBytes s) <> ".",
       case s.best of
         Nothing -> "The store has no block."
+        Just _ | s.layerSteps == 0 -> "The memory holds no block above them."
         Just b ->
           "The memory holds the "
             <> (if s.layerSteps == 1 then "newest block" else "newest " <> shown s.layerSteps <> " blocks")
