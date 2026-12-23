@@ -4,12 +4,13 @@ The OpenAPI documents of the store's API (`Haskoin.Store.Api.Docs`, `Docs/Native
 their examples and the specs that check them (`ApiSpec`, `ExamplesSpec`, `DescriptionsSpec`). The codecs
 and the clients are in `warpy.md`.
 
-- `Docs/Native.hs` and `Docs/Binfo.hs` are generated from the store's
-  `swagger.yaml` (one `OpDoc` per operation, one `ParamText` per parameter);
-  a change of its words is made there by hand, and `ApiSpec` checks that every
-  example answer of it decodes (`answerOf`) on some network.
-- `openApi` writes a second operation `<id>_post` for `alsoPost`; the store's
-  `swagger.yaml` lists none, so `onlyHere` of `ApiSpec` names them. Never
+- `Docs/Native.hs` and `Docs/Binfo.hs` are the source of the words and the
+  examples (one `OpDoc` per operation, one `ParamText` per parameter): edit
+  them by hand. The store has no `swagger.yaml` file; it serves the one that
+  `storeOpenApi` makes. `ApiSpec` checks that every example answer decodes
+  (`answerOf`) on some network.
+- `openApi` writes a second operation `<id>_post` for `alsoPost`; the old file
+  in `test/data/store-swagger.yaml` lists none, so `onlyHere` of `ApiSpec` names them. Never
   `alsoPost` on `GET /transactions`: `POST /transactions` is the publication.
 - Two schemas of one name (an answer's schema reused under `described`) fail
   `openApi` with "two schemas are named X": reuse the `Json`'s schema as is.
@@ -33,7 +34,7 @@ and the clients are in `warpy.md`.
   is written with `prose [lines]`, never `T.unlines` (a viewer must wrap, so no
   newline inside a paragraph or at the end): it keeps blank lines, list items,
   table rows, headings, fences. `DescriptionsSpec` fails on any other text.
-- Examples of `swagger.yaml` that the store's encoder does not write (a
+- Examples that the store's encoder does not write (a
   coinbase's `prev_out: null`) are not read by `answerOf`: fix them in `Docs/*.hs`.
 - The OpenAPI validation is warpy's `scripts/validate-openapi.py` and its
   `test/data/oas-3.1-*.json`, copied. The flake's package `openapi-validator`

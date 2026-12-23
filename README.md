@@ -68,8 +68,8 @@ leaves the mempool. A client may be set to recover from a busy store (`recovery`
 
 `GetHealth` reads `/health`, a `Health`: `h.ok`, whether the store is fit to serve, `h.degraded`, whether it is
 fit but a check is degraded, `h.text` for people, and `h.checks`. The header of `Haskoin.Store.Data` has the
-rules for clients. The JSON of every type, for a client in another language, is in
-[`swagger.yaml`](https://github.com/jprupp/haskoin-store/blob/master/swagger.yaml) in the haskoin-store repository.
+rules for clients. The JSON of every type, for a client in another language, is in the OpenAPI file
+that every store serves, at `/openapi.json` and `/swagger.yaml`; `storeOpenApi` of `Haskoin.Store.Api` makes it.
 
 On Bitcoin Cash an output can hold tokens: `scriptTokens btc script` reads them from the script of a
 `StoreOutput`, a `StoreInput` or an `Unspent`, and the token requests are `GetAddrTokens`, `GetTokenHolders`,
