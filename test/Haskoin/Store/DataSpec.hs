@@ -698,7 +698,7 @@ spec = do
         modify f = \case
           A.Object o -> A.Object (f o)
           v -> v
-        inFiles f = modify (KeyMap.adjust (\case A.Array a -> A.Array (fmap f a); v -> v) "files")
+        inFiles f = modify (KeyMap.mapWithKey (\k v -> case v of A.Array a | k == "files" -> A.Array (fmap f a); _ -> v))
     it "reads a literal sample, sums included" $ do
       let literal =
             "{\"best\":{\"height\":2,\"hash\":\""
