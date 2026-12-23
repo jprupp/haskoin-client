@@ -496,9 +496,9 @@ spec = do
       let old =
             json
               "{\"type\":\"database\",\"ok\":false,\"degraded\":false,\"text\":\"RocksDB stopped writes.\",\
-              \"data\":{\"writes\":\"stopped\",\"pending-compaction-bytes\":null,\"delayed-write-rate\":0,\
-              \"running-compactions\":1,\"running-flushes\":0,\"immutable-memtables\":2,\
-              \"size-bytes\":70000000000,\"live-data-bytes\":69000000000,\"background-errors\":0}}"
+              \\"data\":{\"writes\":\"stopped\",\"pending-compaction-bytes\":null,\"delayed-write-rate\":0,\
+              \\"running-compactions\":1,\"running-flushes\":0,\"immutable-memtables\":2,\
+              \\"size-bytes\":70000000000,\"live-data-bytes\":69000000000,\"background-errors\":0}}"
       case A.fromJSON old of
         A.Success c -> do
           c.status `shouldBe` Failing
@@ -701,13 +701,15 @@ spec = do
         inFiles f = modify (KeyMap.adjust (\case A.Array a -> A.Array (fmap f a); v -> v) "files")
     it "reads a literal sample, sums included" $ do
       let literal =
-            "{\"best\":{\"height\":2,\"hash\":\"" <> hex 2 <> "\"},\"settled\":null,\
-            \\"generation\":3,\"layer-steps\":2,\"layer-bytes\":4096,\"kept-steps\":10,\
-            \\"file-bytes\":1124,\"directory-bytes\":24,\
-            \\"files\":[{\"table\":\"txs\",\"kind\":\"index\",\"recent\":true,\"file\":\"txs.0002\",\
-            \\"bytes\":1000,\"records\":3,\"directory-bytes\":24},\
-            \{\"table\":\"heights\",\"kind\":\"array\",\"recent\":false,\"file\":\"heights.0001\",\
-            \\"bytes\":100,\"records\":null,\"directory-bytes\":null}]}"
+            "{\"best\":{\"height\":2,\"hash\":\""
+              <> hex 2
+              <> "\"},\"settled\":null,\
+                 \\"generation\":3,\"layer-steps\":2,\"layer-bytes\":4096,\"kept-steps\":10,\
+                 \\"file-bytes\":1124,\"directory-bytes\":24,\
+                 \\"files\":[{\"table\":\"txs\",\"kind\":\"index\",\"recent\":true,\"file\":\"txs.0002\",\
+                 \\"bytes\":1000,\"records\":3,\"directory-bytes\":24},\
+                 \{\"table\":\"heights\",\"kind\":\"array\",\"recent\":false,\"file\":\"heights.0001\",\
+                 \\"bytes\":100,\"records\":null,\"directory-bytes\":null}]}"
           expected =
             DbStats
               { best = Just (block 2),
