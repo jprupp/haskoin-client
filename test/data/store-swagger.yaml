@@ -1,5 +1,6 @@
-# A copy of swagger.yaml of haskoin-store (branch haskoin-lite, commit d945658e),
-# which test/Haskoin/Store/ApiSpec.hs compares the endpoints of Haskoin.Store.Api with.
+# A copy of the old swagger.yaml of haskoin-store (branch haskoin-lite, commit
+# d945658e), written by hand: the store now makes the file from the endpoints.
+# test/Haskoin/Store/ApiSpec.hs compares the endpoints of Haskoin.Store.Api with it.
 # Four rows of Markdown tables in its prose are longer than 120 columns: a row
 # of a table cannot be broken.
 # Long values, such as the hexadecimal of transactions and blocks and the

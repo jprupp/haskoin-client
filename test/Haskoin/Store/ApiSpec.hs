@@ -9,8 +9,9 @@
 -- | The endpoints of "Haskoin.Store.Api" against the store's client and
 -- documentation: a server that parses back what the client renders,
 -- an OpenAPI file that validates and whose examples conform, and the same
--- paths, methods and parameters as the store's @swagger.yaml@, but for
--- the differences listed here with their reasons.
+-- paths, methods and parameters as the store's old hand-written file
+-- (@test/data/store-swagger.yaml@), but for the differences listed here
+-- with their reasons.
 module Haskoin.Store.ApiSpec (spec) where
 
 import Chains
@@ -325,7 +326,7 @@ spec = do
       sequence_ $
         chains $ \net ->
           examplesConform storeErrors (storeApi net unknownLimits True) `shouldBe` []
-    it "shows each example of an answer of swagger.yaml on a network at least" $
+    it "shows each example answer of the Docs modules on a network at least" $
       -- the operations under POST of Blockchain.info show the examples of
       -- those under GET, which are the same
       -- the samples of every operation on every network, counted once: the
@@ -369,7 +370,7 @@ spec = do
             (result, _, problems) <- runTool backend openApiValidator [file] dir
             (result, problems) `shouldBe` (ExitSuccess, "")
 
-  describe "Against the store's swagger.yaml" $ do
+  describe "Against the store's old hand-written file, test/data/store-swagger.yaml" $ do
     it "has the same operations, but those listed" $ do
       file <- swaggerOperations
       let mine = generatedOperations bch
@@ -415,10 +416,9 @@ answered p = case out.body of
     r = (postTx @'Btc).response
     out = r.send p
 
--- | The operations of the generated file that @swagger.yaml@ does not
+-- | The operations of the generated file that the hand-written one does not
 -- have: the native endpoints that the store also answers under @POST@,
--- with their lists in a form ('Warpy.Endpoint.alsoPost'), which the
--- store's file does not list.
+-- with their lists in a form ('Warpy.Endpoint.alsoPost').
 onlyHere :: [(Text, Text)]
 onlyHere =
   [ ("post", "/address/balances"),
@@ -431,7 +431,7 @@ onlyHere =
   ]
 
 -- | The parameters that differ, by operation: those the generated file has
--- and @swagger.yaml@ does not, then the reverse. @no_compact@ of @multiaddr@,
+-- and the hand-written one does not, then the reverse. @no_compact@ of @multiaddr@,
 -- the older name of @noCompact@, which the store still reads; @protect@ and
 -- @exempt@ of @POST /transactions@, newer than the file.
 paramDifferences :: [((Text, Text), [(Text, Bool)], [(Text, Bool)])]
@@ -512,8 +512,8 @@ operationList doc =
 noExample :: [((Text, Text), Text)]
 noExample = []
 
--- | The operations of the store's @swagger.yaml@, a copy of which is in
--- the test data, with their parameters and whether each is required.
+-- | The operations of the store's old hand-written file, with their
+-- parameters and whether each is required.
 swaggerOperations :: IO (Map.Map (Text, Text) [(Text, Bool)])
 swaggerOperations = do
   doc <- either (error . show) id <$> Yaml.decodeFileEither "test/data/store-swagger.yaml"
@@ -543,7 +543,7 @@ operationsOf doc =
       Object o
         | Just (String n) <- KeyMap.lookup "name" o ->
             Just (n, KeyMap.lookup "required" o == Just (Bool True))
-        -- the store's file writes the name of @n@ of @multiaddr@ bare, which
+        -- the hand-written file writes the name of @n@ of @multiaddr@ bare, which
         -- YAML 1.1, as the package yaml reads it, takes for false
         | Just (Bool False) <- KeyMap.lookup "name" o ->
             Just ("n", KeyMap.lookup "required" o == Just (Bool True))
