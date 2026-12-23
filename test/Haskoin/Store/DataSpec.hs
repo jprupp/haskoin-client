@@ -212,7 +212,7 @@ spec = do
             fleetCheck FleetHealth {rebuilding = False, keeper = True, conflict = False, behind = False}
           ]
         keys = \case
-          A.Object o -> map (KeyMap.keys o)
+          A.Object o -> KeyMap.keys o
           _ -> []
         dataOf c = case A.toJSON c of
           A.Object o -> KeyMap.lookup "data" o

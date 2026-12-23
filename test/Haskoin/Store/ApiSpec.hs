@@ -493,7 +493,7 @@ operationList doc =
     shallow v = v
     resolved = ["parameters", "responses"]
     each (Array a) = Array (fmap deref a)
-    each (Object o) = Object (fmap deref o)
+    each (Object o) = Object (KeyMap.map deref o)
     each v = v
     deref (Object o)
       | Just (String r) <- KeyMap.lookup "$ref" o,
