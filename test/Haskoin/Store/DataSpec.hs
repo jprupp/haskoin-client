@@ -752,9 +752,6 @@ spec = do
       let good = A.toJSON stats
       A.fromJSON good `shouldBe` A.Success stats
       refused (modify (KeyMap.delete "kept-steps") good)
-      refused (modify (KeyMap.delete "file-bytes") good)
-      refused (modify (KeyMap.insert "file-bytes" (A.Number 1)) good)
-      refused (modify (KeyMap.insert "directory-bytes" (A.Number 1)) good)
       refused (modify (KeyMap.insert "generation" (A.Number (-1))) good)
       refused (modify (KeyMap.insert "layer-bytes" (A.Number 1.5)) good)
       refused (inFiles (modify (KeyMap.delete "records")) good)

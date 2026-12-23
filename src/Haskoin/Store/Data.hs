@@ -200,7 +200,7 @@ where
 import Control.Applicative ((<|>))
 import Control.DeepSeq (NFData)
 import Control.Exception (Exception)
-import Control.Monad (join, mzero, unless, when, (>=>))
+import Control.Monad (join, mzero, when, (>=>))
 import Data.Aeson
   ( FromJSON (..),
     ToJSON (..),
@@ -240,6 +240,7 @@ import Data.Maybe
     fromMaybe,
     isJust,
     isNothing,
+    mapMaybe,
     maybeToList,
   )
 import Data.Ord qualified as Ord
@@ -2598,7 +2599,6 @@ duration s
   | s < 86400 = plural (s `div` 3600) "hour"
   | otherwise = plural (s `div` 86400) "day"
 
-
 -- | The state of the folder of a store, as @\/dbstats@ answers it: the
 -- block that its files end at, the newer blocks that the memory holds
 -- above them, and the size of each file. A store keeps its database in
@@ -2606,11 +2606,10 @@ duration s
 --
 -- The figures are of one view of the folder, so they agree with each
 -- other. Each is an integer of bytes or a count; the JSON also has
--- @file-bytes@ and @directory-bytes@, the sums over the files, which the
--- parser refuses when they are not what the files add up to, as it
--- refuses a missing key and a negative or fractional number: it guesses
--- nothing. Its @text@ says the main figures for people ('dbStatsText');
--- the parser ignores it, as the wording may change between versions.
+-- @file-bytes@ and @directory-bytes@, the sums over the files, and
+-- @text@, which says the main figures for people ('dbStatsText') in words
+-- that may change between versions. The parser ignores those three. It
+-- refuses a missing key and a negative or fractional number.
 data DbStats = DbStats
   { -- | the newest block of the store, 'Nothing' before the first
     best :: !(Maybe DbBlock),
@@ -2747,20 +2746,14 @@ instance ToJSON DbStats where
 instance FromJSON DbStats where
   parseJSON =
     A.withObject "DbStats" $ \o -> do
-      stats <-
-        DbStats
-          <$> o .: "best"
-          <*> o .: "settled"
-          <*> o .: "generation"
-          <*> o .: "layer-steps"
-          <*> o .: "layer-bytes"
-          <*> o .: "kept-steps"
-          <*> o .: "files"
-      fileBytes <- o .: "file-bytes"
-      directoryBytes <- o .: "directory-bytes"
-      unless (fileBytes == dbFileBytes stats && directoryBytes == dbDirectoryBytes stats) $
-        fail "the sums are not what the files add up to"
-      return stats
+      DbStats
+        <$> o .: "best"
+        <*> o .: "settled"
+        <*> o .: "generation"
+        <*> o .: "layer-steps"
+        <*> o .: "layer-bytes"
+        <*> o .: "kept-steps"
+        <*> o .: "files"
 
 -- | The state of the folder in words, for people: where the files end and
 -- what they hold, then what the memory holds above them. In the JSON of a
