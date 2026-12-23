@@ -10,19 +10,19 @@ extra-deps:
   # branch own-serial (jprupp/haskoin-core#529, on bytewise). Replace the
   # entry with `haskoin-core-5.0.0` when it is on Hackage, and drop the git
   # input of flake.nix likewise.
-  - git: https://github.com/jprupp/haskoin-core
-    commit: 89051633c7f6103a739a8d25a3dcea67d41722cd
+  - git: file:///home/jprupp/.cache/haskoin-work/core-json
+    commit: 12d397779d31c3469f0079d8ad8cb7da82a268f5 # haskoin-core
   # TEMPORARY: bytewise, from its branch first-release until it is on Hackage.
-  - git: https://github.com/jprupp/bytewise
-    commit: 24d32c4d9c6ea5b01bea4259b2478687bc2e41a7
+  - git: file:///home/jprupp/.cache/haskoin-work/bytewise-json
+    commit: b2393f54cc2d92a7cf853f73cbd759fa99cab858 # bytewise
   - git: https://github.com/jprupp/secp256k1-haskell
     commit: d6d745585d3fd6656b06782eefde4122a318f812
   - git: https://github.com/jprupp/testbed
     commit: 365615f756d9a3f7bfa3cc22fd786b8ec8286429
-  - git: https://github.com/jprupp/warpy
-    commit: 90616846695bda9c532151e90fa6045dba3d91ca
-  - git: https://github.com/jprupp/warpy-server
-    commit: d3b8aa3ed58461750cfc57679c4601a8900829ef
+  - git: file:///home/jprupp/.cache/haskoin-work/warpy-json
+    commit: 1275aca7deab76010a8c836c942841052775df29 # warpy
+  - git: file:///home/jprupp/.cache/haskoin-work/warpy-server-json
+    commit: 15a6ca8ebe5e4fcf886fd524502f2d9dd88da09c # warpy-server
 nix:
   packages:
     - secp256k1

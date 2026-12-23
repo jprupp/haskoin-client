@@ -18,12 +18,12 @@
     # that stack.yaml names. When it is released, take it from its tag
     # (github:jprupp/haskoin-core/v5.0.0) and update stack.yaml likewise.
     haskoin-core = {
-      url = "github:jprupp/haskoin-core/89051633c7f6103a739a8d25a3dcea67d41722cd";
+      url = "git+file:///home/jprupp/.cache/haskoin-work/core-json?rev=12d397779d31c3469f0079d8ad8cb7da82a268f5";
       flake = false;
     };
     # TEMPORARY: bytewise, from its branch first-release until it is on Hackage.
     bytewise = {
-      url = "github:jprupp/bytewise/24d32c4d9c6ea5b01bea4259b2478687bc2e41a7";
+      url = "git+file:///home/jprupp/.cache/haskoin-work/bytewise-json?rev=b2393f54cc2d92a7cf853f73cbd759fa99cab858";
       flake = false;
     };
     # TEMPORARY: the owner's libraries at their master commits (see stack.yaml).
@@ -36,7 +36,7 @@
       flake = false;
     };
     warpy = {
-      url = "github:jprupp/warpy/90616846695bda9c532151e90fa6045dba3d91ca";
+      url = "git+file:///home/jprupp/.cache/haskoin-work/warpy-json?rev=1275aca7deab76010a8c836c942841052775df29";
       flake = false;
     };
     # the test suite only
@@ -46,7 +46,7 @@
     };
     # for the test suite only
     warpy-server = {
-      url = "github:jprupp/warpy-server/d3b8aa3ed58461750cfc57679c4601a8900829ef";
+      url = "git+file:///home/jprupp/.cache/haskoin-work/warpy-server-json?rev=15a6ca8ebe5e4fcf886fd524502f2d9dd88da09c";
       flake = false;
     };
   };
