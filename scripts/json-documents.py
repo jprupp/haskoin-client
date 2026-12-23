@@ -2,8 +2,8 @@
 """Make the documents of test/data/json-read.txt from test/data/json-written.txt.
 
 Each document is a written value with a piece of it replaced: a field that is
-absent, null, of another type or too large, a field twice, white space, cut or
-trailing text. The results are left as "?", for Haskoin.Store.JsonRecordSpec to
+absent, null, of another type or too large, a field twice, an unknown field
+with any text, white space, cut or trailing text. The results are left as "?", for Haskoin.Store.JsonRecordSpec to
 fill in: its header describes the files.
 
 Usage: scripts/json-documents.py (in the folder of the package)
@@ -32,13 +32,13 @@ BASES = {
     "NodeHealth": ["following", "stopped", "checking"],
     "PriceService": ["up", "not-asked", "down-never"],
     "DbStats": ["one", "none"],
-    "StoreInput": ["spend", "coinbase"],
+    "StoreInput": ["spend", "coinbase", "coinbase-witness", "script-mutable"],
     "Unspent": ["one", "script-mutable"],
     "BinfoTxId": ["hash", "index"],
     "BinfoBalance": ["address", "xpub"],
     "BinfoRawAddr": ["small", "xpub"],
     "BinfoUnspent": ["one", "xpub"],
-    "BinfoTx": ["small", "balance"],
+    "BinfoTx": ["small", "balance", "mempool"],
     "BinfoTxOutput": ["one", "xpub"],
     "EventCommand": ["watch", "filterload", "filteradd", "filterclear", "watch-xpub-DeriveNormal"],
 }
@@ -125,6 +125,23 @@ MATRIX = {
     + ["1.50", "1e3", "1E30", '{"b":1,"a":[null,"%e2%82%ac"]}'],
     ("BinfoTx", "relayed_by"): STRINGS,
     ("Balance", "address"): STRINGS,
+}
+# Texts that are not JSON, or that a reader could trip over, where nobody reads the value.
+UNREAD = [
+    r'"\ud83d"', r'"\ude00\ud83d"', r'"\x41"', r'"\u12"', '"%01"', '"%ff"', '"%c0%80"', '"%ed%a0%80"', "01", "1.", "-",
+    "1e1000000000", "-1e-1000000000", "9" * 400, "1 2", "tru", "truex", "NaN", "", "[1,]", "[1 2]", "[01]", '{"a":1,}',
+    '{"a"}', '{"a":}', '{"a" 1}', "{,}", "{1:2}", '{"a":{"b":["%01"]}}', r'{"\ud83d":1}', '{"a":1,"a":2}', "[}",
+    "[" * 200 + "]" * 200, '{"a":' * 200 + "1" + "}" * 200, "[" * 200,
+]
+# Fields that their readers leave out.
+IGNORED = {
+    ("BlockData", "hash"), ("BlocksHealth", "lag"), ("Check", "ok"), ("Health", "ok"), ("StoreOutput", "spent"),
+    ("StoreOutput", "token"), ("StoreInput", "token"), ("Unspent", "token"),
+}
+# A field that is there twice, for one that may be absent.
+TWICE = {
+    ("BinfoTx", "rbf"): ['"rbf":true,"rbf":false', '"rbf":false,"rbf":true', '"rbf":null,"rbf":true',
+                         '"rbf":true,"rbf":null'],
 }
 # Texts that a field takes in place of its own.
 TEXTS = {
@@ -251,7 +268,8 @@ def values_for(doc, start, end):
     if isinstance(value, bool):
         return ["null", "1", '"true"', "false" if value else "true"]
     if isinstance(value, (int, float)):
-        return ["null", '"1"', "1.0", "-1", "0.5", "4294967296", "18446744073709551616"]
+        return ["null", '"1"', "1.0", "-1", "0.5", "2147483648", "-2147483649", "4294967296", "9223372036854775808",
+                "-9223372036854775809", "18446744073709551616"]
     if value is None:
         return ["0", '"00"', "{}"]
     if isinstance(value, list):
@@ -277,6 +295,19 @@ def inside(out, start, end):
             out.replace(start + letter.start(), start + letter.end(), letter[0].upper())
 
 
+def element(out, start, end):
+    """The first element of a list of numbers or texts changed as a field is, and a comma after the last one."""
+    doc = out.doc
+    if doc[start] != "[" or doc[start + 1] in "]{[":
+        return
+    _, stop = DECODER.raw_decode(doc, start + 1)
+    for t in values_for(doc, start + 1, stop):
+        out.replace(start + 1, stop, t)
+    if doc[start + 1] == '"':
+        inside(out, start + 1, stop)
+    out.replace(end - 1, end - 1, ",")
+
+
 def field(out, kind, name, at, start, end, twice):
     """One field changed in every way that its type has, and if asked for, there twice and beside a new one."""
     doc = out.doc
@@ -292,8 +323,14 @@ def field(out, kind, name, at, start, end, twice):
     texts += ['"%s"' % t for t in TEXTS.get((kind, name), [])] + MATRIX.get((kind, name), [])
     for t in texts:
         put(key + t)
+    if (kind, name) in IGNORED:
+        for t in UNREAD:
+            put(key + t)
+    for t in TWICE.get((kind, name), []):
+        put(t)
     if doc[start] == '"':
         inside(out, start, end)
+    element(out, start, end)
     if twice:
         old = escaped(doc[start:end])
         put(key + "null," + key + old)
@@ -303,6 +340,11 @@ def field(out, kind, name, at, start, end, twice):
         put(key + old + ',"new":[{"a":1}]')
         put(key + old + ',"new":[1,]')
         put(key + old + ",")
+        if kind in THOROUGH:
+            for t in UNREAD + (STRINGS + NUMBERS if kind == "BlockRef" else []):
+                put(key + old + ',"new":' + t)
+            for t in STRINGS:
+                put(key + old + "," + t + ":1")
 
 
 def documents(name, doc, done):
@@ -354,7 +396,7 @@ def main():
     written = {}
     with open(WRITTEN, encoding="utf-8", newline="\n") as f:
         for line in f.read().split("\n")[:-1]:
-            name, value, _ = line.split("\t")
+            name, value, *_ = line.split("\t")
             kind, case = name.split("/")
             written.setdefault(kind, {})[case] = unescaped(value)
     with open(READ, "w", encoding="utf-8", newline="\n") as f:

@@ -8,7 +8,8 @@
 --
 -- @test\/data\/json-written.txt@ has a line for each value of
 -- "Haskoin.Store.JsonCases": the name of its kind and its own name, the
--- bytes written for it, and the result of reading them.
+-- bytes written for it, the result of reading them and, for an answer of the
+-- API, its status and headers.
 --
 -- @test\/data\/json-read.txt@ has other documents. A line that does not
 -- begin with a tab names a written value, to be read as its kind. Below it,
@@ -24,31 +25,40 @@
 -- * @=@ and a text: it is written with that text in the place of the piece;
 -- * @:@ and a text: that is all that is written for it.
 --
+-- Each document is read whole and in pieces of one byte, with one result.
+--
 -- To make them again, after a change of the JSON that is meant:
 --
--- 1. remove @test\/data\/json-written.txt@, empty @test\/data\/json-read.txt@
---    and run this module in this folder: it writes the first file;
+-- 1. run this module in this folder with @RECORD_JSON=1@ in the environment:
+--    it writes the first file;
 -- 2. run @scripts\/json-documents.py@, which writes the documents of the
 --    second file with @?@ for each result;
--- 3. run this module again: it puts the results in the place of each @?@.
---    Read what changed in both files before you commit it.
+-- 3. run this module again with @RECORD_JSON=1@: it puts the results in the
+--    place of each @?@. Read what changed in both files before you commit it.
 --
--- A file that is written here fails the run that writes it. @haskell-dev@
--- lists the tests before it runs them, and that writes the file already.
+-- A run that records fails, for it compares nothing; without the variable no
+-- file is written.
 module Haskoin.Store.JsonRecordSpec (spec) where
 
-import Control.Monad (forM_, unless, when)
+import Control.Monad (forM_, when)
 import Data.ByteString (ByteString)
 import Data.ByteString qualified as B
 import Data.ByteString.Char8 qualified as C
 import Data.ByteString.Lazy qualified as L
-import Data.List (mapAccumL)
+import Data.HashMap.Strict qualified as HashMap
+import Data.List (mapAccumL, sort)
 import Data.Map.Strict (Map)
 import Data.Map.Strict qualified as Map
+import Data.Maybe (isJust)
+import Data.Text qualified as T
 import Data.Text.Encoding (decodeLatin1, encodeUtf8)
+import Haskoin (Net (..), Satoshi (..))
+import Haskoin.Network.Bloom (maxBloomSize, maxFilterAddSize)
+import Haskoin.Store.Api.Binfo (getBinfoBalance)
+import Haskoin.Store.Data (BinfoShortBal (..), EventCommand)
 import Haskoin.Store.JsonCases
 import Haskoin.Util (decodeHex, encodeHex)
-import System.Directory (doesFileExist)
+import System.Environment (lookupEnv)
 import Test.Hspec
 
 writtenFile, documentsFile :: FilePath
@@ -66,35 +76,70 @@ data Document = Document
 
 spec :: Spec
 spec = describe "Recorded JSON" $ do
-  there <- runIO (doesFileExist writtenFile)
-  unless there . runIO $ C.writeFile writtenFile $! C.unlines (map (fields . snd) nowWritten)
+  recording <- runIO (isJust <$> lookupEnv "RECORD_JSON")
+  when recording . runIO $ C.writeFile writtenFile $! C.unlines (map (fields . snd) nowWritten)
   written <- runIO (map (C.split '\t') . C.lines <$> C.readFile writtenFile)
   documents <- runIO (readDocuments <$> C.readFile documentsFile)
   let bytes = Map.fromList [(name, unescaped value) | name : value : _ <- written]
-      open = filter ((== "?") . (.result)) documents
+      lineOf = Map.fromList [(name, fields l) | l@(name : _) <- written]
       filled = [if d.result == "?" then d {result = reading bytes d} else d | d <- documents]
-  unless (null open) . runIO $ C.writeFile documentsFile $! showDocuments filled
+  when recording . runIO $ C.writeFile documentsFile $! showDocuments filled
 
   it "is all there" $ do
-    unless there $ expectationFailure (writtenFile <> " was not there, and is now recorded")
-    unless (null open) $
-      expectationFailure (documentsFile <> " had " <> show (length open) <> " results to fill in")
-    concatMap (take 1) written `shouldBe` concatMap (take 1 . snd) nowWritten
+    when recording $ expectationFailure "this run recorded the JSON, and compared nothing"
+    sameTexts [("the names", names written, names (map snd nowWritten))]
 
   describe "is written as recorded, and read back" $
     forM_ kinds $ \(Kind kind _ _) ->
       it kind $
-        [l | l@(name : _) <- written, kindOf name == C.pack kind]
-          `shouldBe` [l | (k, l) <- nowWritten, k == kind]
+        sameTexts [(name, at name lineOf, fields l) | (k, l@(name : _)) <- nowWritten, k == kind]
 
   describe "is read as recorded" $
     forM_ kinds $ \(Kind kind _ _) ->
       it kind $ do
         let mine = [d | d <- documents, kindOf d.base == C.pack kind]
         when (null mine) $ expectationFailure "no document is recorded"
-        forM_ mine $ \d -> d {result = reading bytes d} `shouldBe` d
+        sameTexts [(fields [d.base, d.piece, d.text], d.result, reading bytes d) | d <- mine]
+
+  it "has the balances of Blockchain.info in the order of their map" $ do
+    let balance n = BinfoShortBal (Satoshi n) n (Satoshi n)
+        balances = HashMap.fromList [(T.pack ("address" <> show n), balance n) | n <- [1 .. 50]]
+        members = [("\"" <> encodeUtf8 a <> "\":") <> L.toStrict (plain.encoded b) | (a, b) <- HashMap.toList balances]
+    -- else a writer that sorts them would pass
+    HashMap.keys balances `shouldNotBe` sort (HashMap.keys balances)
+    sameTexts
+      [ ( "the balances",
+          "{" <> C.intercalate "," members <> "}",
+          L.toStrict ((answer (getBinfoBalance @Btc)).encoded balances)
+        )
+      ]
+
+  it "has a Bloom filter and an element for one up to their greatest sizes" $ do
+    let taken text = isJust ((plain @(EventCommand Btc)).decoded (L.fromStrict text))
+        zeros size = "\"" <> C.replicate (2 * size) '0' <> "\""
+        load size = "{\"type\":\"filterload\",\"filter\":" <> zeros size <> ",\"functions\":1,\"tweak\":0,\"flags\":0}"
+        add size = "{\"type\":\"filteradd\",\"data\":" <> zeros size <> "}"
+    map (taken . load) [maxBloomSize, maxBloomSize + 1] `shouldBe` [True, False]
+    map (taken . add) [maxFilterAddSize, maxFilterAddSize + 1] `shouldBe` [True, False]
   where
     fields = C.intercalate "\t"
+    names = C.unwords . concatMap (take 1)
+
+-- | Fails with the number of texts that are not as recorded, the name of the
+-- first one and the place where it differs. hspec would compare whole texts,
+-- which takes gigabytes for long ones.
+sameTexts :: [(ByteString, ByteString, ByteString)] -> Expectation
+sameTexts texts = case [t | t@(_, recorded, now) <- texts, recorded /= now] of
+  [] -> return ()
+  differing@((name, recorded, now) : _) ->
+    let place = length (takeWhile id (B.zipWith (==) recorded now))
+        excerpt = show . B.take 100 . B.drop (place - 30)
+     in expectationFailure . unlines $
+          [ show (length differing) <> " of " <> show (length texts) <> " differ, first " <> show (B.take 300 name),
+            "from byte " <> show place <> " on",
+            "recorded: " <> excerpt recorded,
+            "now:      " <> excerpt now
+          ]
 
 kindOf :: ByteString -> ByteString
 kindOf = C.takeWhile (/= '/')
@@ -103,7 +148,7 @@ kindOf = C.takeWhile (/= '/')
 -- the fields of its line.
 nowWritten :: [(String, [ByteString])]
 nowWritten =
-  [ (kind, [C.pack (kind <> "/" <> name), escaped value, outcome form value value])
+  [ (kind, [C.pack (kind <> "/" <> name), escaped value, outcome form value value] <> maybe [] pure (form.beside x))
   | Kind kind form values <- kinds,
     (name, x) <- values,
     let value = L.toStrict (form.encoded x)
@@ -111,12 +156,18 @@ nowWritten =
 
 -- | What reading a document gives, beside the value that it was made from.
 outcome :: Form a -> ByteString -> ByteString -> ByteString
-outcome form value whole = case L.toStrict . form.encoded <$> form.decoded (L.fromStrict whole) of
-  Nothing -> "refused"
-  Just out
-    | out == whole -> "kept"
-    | out == value -> "same"
-    | otherwise -> ": " <> escaped out
+outcome form value whole
+  | inPieces == atOnce = atOnce
+  | otherwise = "in pieces " <> inPieces <> ", at once " <> atOnce
+  where
+    atOnce = result (L.fromStrict whole)
+    inPieces = result (L.fromChunks (map B.singleton (B.unpack whole)))
+    result document = case L.toStrict . form.encoded <$> form.decoded document of
+      Nothing -> "refused"
+      Just out
+        | out == whole -> "kept"
+        | out == value -> "same"
+        | otherwise -> ": " <> escaped out
 
 -- | How each kind reads a document.
 readers :: Map ByteString (ByteString -> ByteString -> ByteString)
@@ -168,8 +219,8 @@ escaped = B.concatMap $ \w ->
 
 unescaped :: ByteString -> ByteString
 unescaped t = case C.break (== '%') t of
-  (plain, rest)
-    | B.null rest -> plain
+  (front, rest)
+    | B.null rest -> front
     | Just byte <- decodeHex (decodeLatin1 (B.take 2 (B.drop 1 rest))) ->
-        plain <> byte <> unescaped (B.drop 3 rest)
+        front <> byte <> unescaped (B.drop 3 rest)
     | otherwise -> error ("not a byte: " <> show rest)

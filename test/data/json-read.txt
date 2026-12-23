@@ -6,7 +6,11 @@ BlockRef/block
 		"height":1.0,	= "height":1,
 		"height":-1,	refused
 		"height":0.5,	refused
+		"height":2147483648,	kept
+		"height":-2147483649,	refused
 		"height":4294967296,	refused
+		"height":9223372036854775808,	refused
+		"height":-9223372036854775809,	refused
 		"height":18446744073709551616,	refused
 		"height":0,	kept
 		"height":-0,	= "height":0,
@@ -46,9 +50,7 @@ BlockRef/block
 		"height":65536,	kept
 		"height":4294967295,	kept
 		"height":9223372036854775807,	refused
-		"height":9223372036854775808,	refused
 		"height":-9223372036854775808,	refused
-		"height":-9223372036854775809,	refused
 		"height":18446744073709551615,	refused
 		"height":9007199254740993,	refused
 		"height":0.1,	refused
@@ -76,7 +78,11 @@ BlockRef/block
 		,"position":1.0	= ,"position":1
 		,"position":-1	refused
 		,"position":0.5	refused
+		,"position":2147483648	kept
+		,"position":-2147483649	refused
 		,"position":4294967296	refused
+		,"position":9223372036854775808	refused
+		,"position":-9223372036854775809	refused
 		,"position":18446744073709551616	refused
 		,"position":null,"position":12	refused
 		,"position":12,"position":null	same
@@ -85,6 +91,165 @@ BlockRef/block
 		,"position":12,"new":[{"a":1}]	same
 		,"position":12,"new":[1,]	refused
 		,"position":12,	refused
+		,"position":12,"new":"\ud83d"	refused
+		,"position":12,"new":"\ude00\ud83d"	refused
+		,"position":12,"new":"\x41"	refused
+		,"position":12,"new":"\u12"	refused
+		,"position":12,"new":"%01"	refused
+		,"position":12,"new":"%ff"	refused
+		,"position":12,"new":"%c0%80"	refused
+		,"position":12,"new":"%ed%a0%80"	refused
+		,"position":12,"new":01	refused
+		,"position":12,"new":1.	refused
+		,"position":12,"new":-	refused
+		,"position":12,"new":1e1000000000	same
+		,"position":12,"new":-1e-1000000000	same
+		,"position":12,"new":9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999	same
+		,"position":12,"new":1 2	refused
+		,"position":12,"new":tru	refused
+		,"position":12,"new":truex	refused
+		,"position":12,"new":NaN	refused
+		,"position":12,"new":	refused
+		,"position":12,"new":[1 2]	refused
+		,"position":12,"new":[01]	refused
+		,"position":12,"new":{"a":1,}	refused
+		,"position":12,"new":{"a"}	refused
+		,"position":12,"new":{"a":}	refused
+		,"position":12,"new":{"a" 1}	refused
+		,"position":12,"new":{,}	refused
+		,"position":12,"new":{1:2}	refused
+		,"position":12,"new":{"a":{"b":["%01"]}}	refused
+		,"position":12,"new":{"\ud83d":1}	refused
+		,"position":12,"new":{"a":1,"a":2}	same
+		,"position":12,"new":[}	refused
+		,"position":12,"new":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]	same
+		,"position":12,"new":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":1}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}	same
+		,"position":12,"new":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[	refused
+		,"position":12,"new":""	same
+		,"position":12,"new":"\u0041"	same
+		,"position":12,"new":"\"\\\/\b\f\n\r\t"	same
+		,"position":12,"new":"\u00e9\u00E9"	same
+		,"position":12,"new":"\ud83d\ude00"	same
+		,"position":12,"new":"\ude00"	refused
+		,"position":12,"new":"\ud83dx"	refused
+		,"position":12,"new":"\ud83d\u0041"	refused
+		,"position":12,"new":"\u0000"	same
+		,"position":12,"new":"\u12g4"	refused
+		,"position":12,"new":"\U0041"	refused
+		,"position":12,"new":"\'"	refused
+		,"position":12,"new":"\"	refused
+		,"position":12,"new":"%09"	refused
+		,"position":12,"new":"%0a"	refused
+		,"position":12,"new":"%00"	refused
+		,"position":12,"new":"%7f"	same
+		,"position":12,"new":"é 😀"	same
+		,"position":12,"new":"%c3"	refused
+		,"position":12,"new":"%f4%90%80%80"	refused
+		,"position":12,"new":"%f0%9f%98"	refused
+		,"position":12,"new":'a'	refused
+		,"position":12,"new":a	refused
+		,"position":12,"new":1	same
+		,"position":12,"new":true	same
+		,"position":12,"new":null	same
+		,"position":12,"new":[]	same
+		,"position":12,"new":["a"]	same
+		,"position":12,"new":0	same
+		,"position":12,"new":-0	same
+		,"position":12,"new":-0.0	same
+		,"position":12,"new":00	refused
+		,"position":12,"new":+1	refused
+		,"position":12,"new":.5	refused
+		,"position":12,"new":1.0	same
+		,"position":12,"new":1.50	same
+		,"position":12,"new":0.5	same
+		,"position":12,"new":1e3	same
+		,"position":12,"new":1E3	same
+		,"position":12,"new":1E+3	same
+		,"position":12,"new":1e-3	same
+		,"position":12,"new":1e0	same
+		,"position":12,"new":10e-1	same
+		,"position":12,"new":1000e-3	same
+		,"position":12,"new":1e19	same
+		,"position":12,"new":1e20	same
+		,"position":12,"new":1E400	same
+		,"position":12,"new":-1E400	same
+		,"position":12,"new":1E-400	same
+		,"position":12,"new":1e1025	same
+		,"position":12,"new":1e-1000000000	same
+		,"position":12,"new":1e99999999999999999999	same
+		,"position":12,"new":0e1000000000	same
+		,"position":12,"new":1e	refused
+		,"position":12,"new":1e+	refused
+		,"position":12,"new":0x1	refused
+		,"position":12,"new":1_000	refused
+		,"position":12,"new":-1	same
+		,"position":12,"new":127	same
+		,"position":12,"new":255	same
+		,"position":12,"new":256	same
+		,"position":12,"new":65535	same
+		,"position":12,"new":65536	same
+		,"position":12,"new":4294967295	same
+		,"position":12,"new":4294967296	same
+		,"position":12,"new":9223372036854775807	same
+		,"position":12,"new":9223372036854775808	same
+		,"position":12,"new":-9223372036854775808	same
+		,"position":12,"new":-9223372036854775809	same
+		,"position":12,"new":18446744073709551615	same
+		,"position":12,"new":18446744073709551616	same
+		,"position":12,"new":9007199254740993	same
+		,"position":12,"new":0.1	same
+		,"position":12,"new":0.30000000000000004	same
+		,"position":12,"new":123456789.123456789123456789	same
+		,"position":12,"new":5e-324	same
+		,"position":12,"new":2e-324	same
+		,"position":12,"new":1.7976931348623157e308	same
+		,"position":12,"new":1.7976931348623159e308	same
+		,"position":12,"new":Infinity	refused
+		,"position":12,"new":-Infinity	refused
+		,"position":12,"new":"NaN"	same
+		,"position":12,"new":"Infinity"	same
+		,"position":12,"new":"-Infinity"	same
+		,"position":12,"new":"+inf"	same
+		,"position":12,"new":"-inf"	same
+		,"position":12,"new":"1"	same
+		,"position":12,"new":[1]	same
+		,"position":12,"new":{}	same
+		,"position":12,"":1	same
+		,"position":12,"\u0041":1	same
+		,"position":12,"\"\\\/\b\f\n\r\t":1	same
+		,"position":12,"\u00e9\u00E9":1	same
+		,"position":12,"\ud83d\ude00":1	same
+		,"position":12,"\ud83d":1	refused
+		,"position":12,"\ude00":1	refused
+		,"position":12,"\ud83dx":1	refused
+		,"position":12,"\ud83d\u0041":1	refused
+		,"position":12,"\ude00\ud83d":1	refused
+		,"position":12,"\u0000":1	same
+		,"position":12,"\u12":1	refused
+		,"position":12,"\u12g4":1	refused
+		,"position":12,"\x41":1	refused
+		,"position":12,"\U0041":1	refused
+		,"position":12,"\'":1	refused
+		,"position":12,"\":1	refused
+		,"position":12,"%01":1	refused
+		,"position":12,"%09":1	refused
+		,"position":12,"%0a":1	refused
+		,"position":12,"%00":1	refused
+		,"position":12,"%7f":1	same
+		,"position":12,"é 😀":1	same
+		,"position":12,"%ff":1	refused
+		,"position":12,"%c3":1	refused
+		,"position":12,"%c0%80":1	refused
+		,"position":12,"%ed%a0%80":1	refused
+		,"position":12,"%f4%90%80%80":1	refused
+		,"position":12,"%f0%9f%98":1	refused
+		,"position":12,'a':1	refused
+		,"position":12,a:1	refused
+		,"position":12,1:1	refused
+		,"position":12,true:1	refused
+		,"position":12,null:1	refused
+		,"position":12,[]:1	refused
+		,"position":12,["a"]:1	refused
 	}
 		} x	refused
 			refused
@@ -115,7 +280,11 @@ BlockRef/mempool
 		"mempool":1.0	= "mempool":1
 		"mempool":-1	refused
 		"mempool":0.5	refused
+		"mempool":2147483648	kept
+		"mempool":-2147483649	refused
 		"mempool":4294967296	kept
+		"mempool":9223372036854775808	kept
+		"mempool":-9223372036854775809	refused
 		"mempool":18446744073709551616	refused
 		"mempool":0	kept
 		"mempool":-0	= "mempool":0
@@ -155,9 +324,7 @@ BlockRef/mempool
 		"mempool":65536	kept
 		"mempool":4294967295	kept
 		"mempool":9223372036854775807	kept
-		"mempool":9223372036854775808	kept
 		"mempool":-9223372036854775808	refused
-		"mempool":-9223372036854775809	refused
 		"mempool":18446744073709551615	kept
 		"mempool":9007199254740993	kept
 		"mempool":0.1	refused
@@ -185,6 +352,165 @@ BlockRef/mempool
 		"mempool":1713571767,"new":[{"a":1}]	same
 		"mempool":1713571767,"new":[1,]	refused
 		"mempool":1713571767,	refused
+		"mempool":1713571767,"new":"\ud83d"	refused
+		"mempool":1713571767,"new":"\ude00\ud83d"	refused
+		"mempool":1713571767,"new":"\x41"	refused
+		"mempool":1713571767,"new":"\u12"	refused
+		"mempool":1713571767,"new":"%01"	refused
+		"mempool":1713571767,"new":"%ff"	refused
+		"mempool":1713571767,"new":"%c0%80"	refused
+		"mempool":1713571767,"new":"%ed%a0%80"	refused
+		"mempool":1713571767,"new":01	refused
+		"mempool":1713571767,"new":1.	refused
+		"mempool":1713571767,"new":-	refused
+		"mempool":1713571767,"new":1e1000000000	same
+		"mempool":1713571767,"new":-1e-1000000000	same
+		"mempool":1713571767,"new":9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999	same
+		"mempool":1713571767,"new":1 2	refused
+		"mempool":1713571767,"new":tru	refused
+		"mempool":1713571767,"new":truex	refused
+		"mempool":1713571767,"new":NaN	refused
+		"mempool":1713571767,"new":	refused
+		"mempool":1713571767,"new":[1 2]	refused
+		"mempool":1713571767,"new":[01]	refused
+		"mempool":1713571767,"new":{"a":1,}	refused
+		"mempool":1713571767,"new":{"a"}	refused
+		"mempool":1713571767,"new":{"a":}	refused
+		"mempool":1713571767,"new":{"a" 1}	refused
+		"mempool":1713571767,"new":{,}	refused
+		"mempool":1713571767,"new":{1:2}	refused
+		"mempool":1713571767,"new":{"a":{"b":["%01"]}}	refused
+		"mempool":1713571767,"new":{"\ud83d":1}	refused
+		"mempool":1713571767,"new":{"a":1,"a":2}	same
+		"mempool":1713571767,"new":[}	refused
+		"mempool":1713571767,"new":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]	same
+		"mempool":1713571767,"new":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":1}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}	same
+		"mempool":1713571767,"new":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[	refused
+		"mempool":1713571767,"new":""	same
+		"mempool":1713571767,"new":"\u0041"	same
+		"mempool":1713571767,"new":"\"\\\/\b\f\n\r\t"	same
+		"mempool":1713571767,"new":"\u00e9\u00E9"	same
+		"mempool":1713571767,"new":"\ud83d\ude00"	same
+		"mempool":1713571767,"new":"\ude00"	refused
+		"mempool":1713571767,"new":"\ud83dx"	refused
+		"mempool":1713571767,"new":"\ud83d\u0041"	refused
+		"mempool":1713571767,"new":"\u0000"	same
+		"mempool":1713571767,"new":"\u12g4"	refused
+		"mempool":1713571767,"new":"\U0041"	refused
+		"mempool":1713571767,"new":"\'"	refused
+		"mempool":1713571767,"new":"\"	refused
+		"mempool":1713571767,"new":"%09"	refused
+		"mempool":1713571767,"new":"%0a"	refused
+		"mempool":1713571767,"new":"%00"	refused
+		"mempool":1713571767,"new":"%7f"	same
+		"mempool":1713571767,"new":"é 😀"	same
+		"mempool":1713571767,"new":"%c3"	refused
+		"mempool":1713571767,"new":"%f4%90%80%80"	refused
+		"mempool":1713571767,"new":"%f0%9f%98"	refused
+		"mempool":1713571767,"new":'a'	refused
+		"mempool":1713571767,"new":a	refused
+		"mempool":1713571767,"new":1	same
+		"mempool":1713571767,"new":true	same
+		"mempool":1713571767,"new":null	same
+		"mempool":1713571767,"new":[]	same
+		"mempool":1713571767,"new":["a"]	same
+		"mempool":1713571767,"new":0	same
+		"mempool":1713571767,"new":-0	same
+		"mempool":1713571767,"new":-0.0	same
+		"mempool":1713571767,"new":00	refused
+		"mempool":1713571767,"new":+1	refused
+		"mempool":1713571767,"new":.5	refused
+		"mempool":1713571767,"new":1.0	same
+		"mempool":1713571767,"new":1.50	same
+		"mempool":1713571767,"new":0.5	same
+		"mempool":1713571767,"new":1e3	same
+		"mempool":1713571767,"new":1E3	same
+		"mempool":1713571767,"new":1E+3	same
+		"mempool":1713571767,"new":1e-3	same
+		"mempool":1713571767,"new":1e0	same
+		"mempool":1713571767,"new":10e-1	same
+		"mempool":1713571767,"new":1000e-3	same
+		"mempool":1713571767,"new":1e19	same
+		"mempool":1713571767,"new":1e20	same
+		"mempool":1713571767,"new":1E400	same
+		"mempool":1713571767,"new":-1E400	same
+		"mempool":1713571767,"new":1E-400	same
+		"mempool":1713571767,"new":1e1025	same
+		"mempool":1713571767,"new":1e-1000000000	same
+		"mempool":1713571767,"new":1e99999999999999999999	same
+		"mempool":1713571767,"new":0e1000000000	same
+		"mempool":1713571767,"new":1e	refused
+		"mempool":1713571767,"new":1e+	refused
+		"mempool":1713571767,"new":0x1	refused
+		"mempool":1713571767,"new":1_000	refused
+		"mempool":1713571767,"new":-1	same
+		"mempool":1713571767,"new":127	same
+		"mempool":1713571767,"new":255	same
+		"mempool":1713571767,"new":256	same
+		"mempool":1713571767,"new":65535	same
+		"mempool":1713571767,"new":65536	same
+		"mempool":1713571767,"new":4294967295	same
+		"mempool":1713571767,"new":4294967296	same
+		"mempool":1713571767,"new":9223372036854775807	same
+		"mempool":1713571767,"new":9223372036854775808	same
+		"mempool":1713571767,"new":-9223372036854775808	same
+		"mempool":1713571767,"new":-9223372036854775809	same
+		"mempool":1713571767,"new":18446744073709551615	same
+		"mempool":1713571767,"new":18446744073709551616	same
+		"mempool":1713571767,"new":9007199254740993	same
+		"mempool":1713571767,"new":0.1	same
+		"mempool":1713571767,"new":0.30000000000000004	same
+		"mempool":1713571767,"new":123456789.123456789123456789	same
+		"mempool":1713571767,"new":5e-324	same
+		"mempool":1713571767,"new":2e-324	same
+		"mempool":1713571767,"new":1.7976931348623157e308	same
+		"mempool":1713571767,"new":1.7976931348623159e308	same
+		"mempool":1713571767,"new":Infinity	refused
+		"mempool":1713571767,"new":-Infinity	refused
+		"mempool":1713571767,"new":"NaN"	same
+		"mempool":1713571767,"new":"Infinity"	same
+		"mempool":1713571767,"new":"-Infinity"	same
+		"mempool":1713571767,"new":"+inf"	same
+		"mempool":1713571767,"new":"-inf"	same
+		"mempool":1713571767,"new":"1"	same
+		"mempool":1713571767,"new":[1]	same
+		"mempool":1713571767,"new":{}	same
+		"mempool":1713571767,"":1	same
+		"mempool":1713571767,"\u0041":1	same
+		"mempool":1713571767,"\"\\\/\b\f\n\r\t":1	same
+		"mempool":1713571767,"\u00e9\u00E9":1	same
+		"mempool":1713571767,"\ud83d\ude00":1	same
+		"mempool":1713571767,"\ud83d":1	refused
+		"mempool":1713571767,"\ude00":1	refused
+		"mempool":1713571767,"\ud83dx":1	refused
+		"mempool":1713571767,"\ud83d\u0041":1	refused
+		"mempool":1713571767,"\ude00\ud83d":1	refused
+		"mempool":1713571767,"\u0000":1	same
+		"mempool":1713571767,"\u12":1	refused
+		"mempool":1713571767,"\u12g4":1	refused
+		"mempool":1713571767,"\x41":1	refused
+		"mempool":1713571767,"\U0041":1	refused
+		"mempool":1713571767,"\'":1	refused
+		"mempool":1713571767,"\":1	refused
+		"mempool":1713571767,"%01":1	refused
+		"mempool":1713571767,"%09":1	refused
+		"mempool":1713571767,"%0a":1	refused
+		"mempool":1713571767,"%00":1	refused
+		"mempool":1713571767,"%7f":1	same
+		"mempool":1713571767,"é 😀":1	same
+		"mempool":1713571767,"%ff":1	refused
+		"mempool":1713571767,"%c3":1	refused
+		"mempool":1713571767,"%c0%80":1	refused
+		"mempool":1713571767,"%ed%a0%80":1	refused
+		"mempool":1713571767,"%f4%90%80%80":1	refused
+		"mempool":1713571767,"%f0%9f%98":1	refused
+		"mempool":1713571767,'a':1	refused
+		"mempool":1713571767,a:1	refused
+		"mempool":1713571767,1:1	refused
+		"mempool":1713571767,true:1	refused
+		"mempool":1713571767,null:1	refused
+		"mempool":1713571767,[]:1	refused
+		"mempool":1713571767,["a"]:1	refused
 	}
 		} x	refused
 			refused
@@ -260,7 +586,11 @@ Spender/one
 		,"input":1.0	same
 		,"input":-1	refused
 		,"input":0.5	refused
+		,"input":2147483648	kept
+		,"input":-2147483649	refused
 		,"input":4294967296	refused
+		,"input":9223372036854775808	refused
+		,"input":-9223372036854775809	refused
 		,"input":18446744073709551616	refused
 		,"input":null,"input":1	refused
 		,"input":1,"input":null	same
@@ -319,7 +649,11 @@ XPubSummary/one
 		"confirmed":1.0,	same
 		"confirmed":-1,	refused
 		"confirmed":0.5,	refused
+		"confirmed":2147483648,	kept
+		"confirmed":-2147483649,	refused
 		"confirmed":4294967296,	kept
+		"confirmed":9223372036854775808,	kept
+		"confirmed":-9223372036854775809,	refused
 		"confirmed":18446744073709551616,	refused
 	"unconfirmed":2,
 			refused
@@ -328,7 +662,11 @@ XPubSummary/one
 		"unconfirmed":1.0,	= "unconfirmed":1,
 		"unconfirmed":-1,	refused
 		"unconfirmed":0.5,	refused
+		"unconfirmed":2147483648,	kept
+		"unconfirmed":-2147483649,	refused
 		"unconfirmed":4294967296,	kept
+		"unconfirmed":9223372036854775808,	kept
+		"unconfirmed":-9223372036854775809,	refused
 		"unconfirmed":18446744073709551616,	refused
 	"received":3,
 			refused
@@ -337,7 +675,11 @@ XPubSummary/one
 		"received":1.0,	= "received":1,
 		"received":-1,	refused
 		"received":0.5,	refused
+		"received":2147483648,	kept
+		"received":-2147483649,	refused
 		"received":4294967296,	kept
+		"received":9223372036854775808,	kept
+		"received":-9223372036854775809,	refused
 		"received":18446744073709551616,	refused
 	,"utxo":4
 			refused
@@ -346,7 +688,11 @@ XPubSummary/one
 		,"utxo":1.0	= ,"utxo":1
 		,"utxo":-1	refused
 		,"utxo":0.5	refused
+		,"utxo":2147483648	kept
+		,"utxo":-2147483649	refused
 		,"utxo":4294967296	kept
+		,"utxo":9223372036854775808	kept
+		,"utxo":-9223372036854775809	refused
 		,"utxo":18446744073709551616	refused
 	,"indices":{"change":6,"external":5}
 			refused
@@ -367,7 +713,11 @@ XPubSummary/one
 		"change":1.0,	= "change":1,
 		"change":-1,	refused
 		"change":0.5,	refused
+		"change":2147483648,	kept
+		"change":-2147483649,	refused
 		"change":4294967296,	refused
+		"change":9223372036854775808,	refused
+		"change":-9223372036854775809,	refused
 		"change":18446744073709551616,	refused
 	,"external":5
 			refused
@@ -376,7 +726,11 @@ XPubSummary/one
 		,"external":1.0	= ,"external":1
 		,"external":-1	refused
 		,"external":0.5	refused
+		,"external":2147483648	kept
+		,"external":-2147483649	refused
 		,"external":4294967296	refused
+		,"external":9223372036854775808	refused
+		,"external":-9223372036854775809	refused
 		,"external":18446744073709551616	refused
 	}}
 		}} x	refused
@@ -458,6 +812,76 @@ GenericResult-Text/text
 		"result":"a","new":[{"a":1}]	same
 		"result":"a","new":[1,]	refused
 		"result":"a",	refused
+		"result":"a","new":"\ud83d"	refused
+		"result":"a","new":"\ude00\ud83d"	refused
+		"result":"a","new":"\x41"	refused
+		"result":"a","new":"\u12"	refused
+		"result":"a","new":"%01"	refused
+		"result":"a","new":"%ff"	refused
+		"result":"a","new":"%c0%80"	refused
+		"result":"a","new":"%ed%a0%80"	refused
+		"result":"a","new":01	refused
+		"result":"a","new":1.	refused
+		"result":"a","new":-	refused
+		"result":"a","new":1e1000000000	same
+		"result":"a","new":-1e-1000000000	same
+		"result":"a","new":9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999	same
+		"result":"a","new":1 2	refused
+		"result":"a","new":tru	refused
+		"result":"a","new":truex	refused
+		"result":"a","new":NaN	refused
+		"result":"a","new":	refused
+		"result":"a","new":[1 2]	refused
+		"result":"a","new":[01]	refused
+		"result":"a","new":{"a":1,}	refused
+		"result":"a","new":{"a"}	refused
+		"result":"a","new":{"a":}	refused
+		"result":"a","new":{"a" 1}	refused
+		"result":"a","new":{,}	refused
+		"result":"a","new":{1:2}	refused
+		"result":"a","new":{"a":{"b":["%01"]}}	refused
+		"result":"a","new":{"\ud83d":1}	refused
+		"result":"a","new":{"a":1,"a":2}	same
+		"result":"a","new":[}	refused
+		"result":"a","new":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]	same
+		"result":"a","new":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":1}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}	same
+		"result":"a","new":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[	refused
+		"result":"a","":1	same
+		"result":"a","\u0041":1	same
+		"result":"a","\"\\\/\b\f\n\r\t":1	same
+		"result":"a","\u00e9\u00E9":1	same
+		"result":"a","\ud83d\ude00":1	same
+		"result":"a","\ud83d":1	refused
+		"result":"a","\ude00":1	refused
+		"result":"a","\ud83dx":1	refused
+		"result":"a","\ud83d\u0041":1	refused
+		"result":"a","\ude00\ud83d":1	refused
+		"result":"a","\u0000":1	same
+		"result":"a","\u12":1	refused
+		"result":"a","\u12g4":1	refused
+		"result":"a","\x41":1	refused
+		"result":"a","\U0041":1	refused
+		"result":"a","\'":1	refused
+		"result":"a","\":1	refused
+		"result":"a","%01":1	refused
+		"result":"a","%09":1	refused
+		"result":"a","%0a":1	refused
+		"result":"a","%00":1	refused
+		"result":"a","%7f":1	same
+		"result":"a","é 😀":1	same
+		"result":"a","%ff":1	refused
+		"result":"a","%c3":1	refused
+		"result":"a","%c0%80":1	refused
+		"result":"a","%ed%a0%80":1	refused
+		"result":"a","%f4%90%80%80":1	refused
+		"result":"a","%f0%9f%98":1	refused
+		"result":"a",'a':1	refused
+		"result":"a",a:1	refused
+		"result":"a",1:1	refused
+		"result":"a",true:1	refused
+		"result":"a",null:1	refused
+		"result":"a",[]:1	refused
+		"result":"a",["a"]:1	refused
 	a
 		\u0061	same
 	}
@@ -970,6 +1394,20 @@ Except/conflict
 		,"txids":{}	refused
 		,"txids":[null]	refused
 		,"txids":[]	kept
+	"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210"
+		null	refused
+		1	refused
+		""	refused
+	"0
+		"\u0030	same
+	10
+		1	refused
+		1g	refused
+		1000	refused
+	99a
+		99A	same
+	b"
+		b",	refused
 	}
 		} x	refused
 			refused
@@ -1085,6 +1523,14 @@ ApiError-405/two
 		,"allow":["GET","HEAD"],"new":[{"a":1}]	same
 		,"allow":["GET","HEAD"],"new":[1,]	refused
 		,"allow":["GET","HEAD"],	refused
+	"GET"
+		null	refused
+		1	refused
+		""	: {"error":"method-not-allowed","message":"Method not allowed: the path has , HEAD","allow":["","HEAD"]}
+	"G
+		"\u0047	same
+	EAD"]
+		EAD",]	refused
 	}
 		} x	refused
 			refused
@@ -1125,6 +1571,20 @@ ApiError-409/conflict
 		,"txids":{}	refused
 		,"txids":[null]	refused
 		,"txids":[]	kept
+	"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210"
+		null	refused
+		1	refused
+		""	refused
+	"0
+		"\u0030	same
+	10
+		1	refused
+		1g	refused
+		1000	refused
+	99a
+		99A	same
+	b"
+		b",	refused
 	}
 		} x	refused
 			refused
@@ -1134,6 +1594,36 @@ ApiError-409/conflict
 		[]	refused
 		{"txids":["00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b"],"message":"Multiple txs match that index","error":"multiple-tx-index"}	same
 		{"error":"method-not-allowed","message":"m"}	: {"error":"string-error","message":"method-not-allowed: m"}
+ApiError-413/too-large
+	"error":"request-too-large",
+			refused
+		"error":null,	refused
+		"error":1,	refused
+		"error":"",	: {"error":"string-error","message":": Request body too large"}
+		"error":null,"error":"request-too-large",	refused
+		"error":"request-too-large","error":null,	same
+		"\u0065rror":"request-too-large",	same
+		 %09"error" %0d%0a: "request-too-large" ,	same
+		"error":"request-too-large","new":[{"a":1}],	same
+		"error":"request-too-large","new":[1,],	refused
+		"error":"request-too-large",,	refused
+	"r
+		"\u0072	same
+	,"message":"Request body too large"
+			same
+		,"message":null	same
+		,"message":1	same
+		,"message":""	same
+	R
+		\u0052	same
+	}
+		} x	refused
+			refused
+	
+			refused
+		null	refused
+		[]	refused
+		{"message":"Request body too large","error":"request-too-large"}	same
 ApiError-429/busy
 	"error":"server-busy"
 			refused
@@ -1237,6 +1727,76 @@ Published/plain
 		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":[{"a":1}]	same
 		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":[1,]	refused
 		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210",	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":"\ud83d"	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":"\ude00\ud83d"	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":"\x41"	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":"\u12"	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":"%01"	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":"%ff"	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":"%c0%80"	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":"%ed%a0%80"	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":01	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":1.	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":-	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":1e1000000000	same
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":-1e-1000000000	same
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999	same
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":1 2	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":tru	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":truex	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":NaN	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":[1 2]	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":[01]	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":{"a":1,}	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":{"a"}	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":{"a":}	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":{"a" 1}	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":{,}	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":{1:2}	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":{"a":{"b":["%01"]}}	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":{"\ud83d":1}	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":{"a":1,"a":2}	same
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":[}	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]	same
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":1}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}	same
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","new":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","":1	same
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","\u0041":1	same
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","\"\\\/\b\f\n\r\t":1	same
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","\u00e9\u00E9":1	same
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","\ud83d\ude00":1	same
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","\ud83d":1	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","\ude00":1	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","\ud83dx":1	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","\ud83d\u0041":1	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","\ude00\ud83d":1	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","\u0000":1	same
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","\u12":1	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","\u12g4":1	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","\x41":1	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","\U0041":1	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","\'":1	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","\":1	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","%01":1	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","%09":1	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","%0a":1	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","%00":1	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","%7f":1	same
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","é 😀":1	same
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","%ff":1	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","%c3":1	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","%c0%80":1	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","%ed%a0%80":1	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","%f4%90%80%80":1	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","%f0%9f%98":1	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210",'a':1	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210",a:1	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210",1:1	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210",true:1	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210",null:1	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210",[]:1	refused
+		"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210",["a"]:1	refused
 	"0
 		"\u0030	same
 	10
@@ -1303,6 +1863,76 @@ Published/checked
 		"message":"","new":[{"a":1}],	same
 		"message":"","new":[1,],	refused
 		"message":"",,	refused
+		"message":"","new":"\ud83d",	refused
+		"message":"","new":"\ude00\ud83d",	refused
+		"message":"","new":"\x41",	refused
+		"message":"","new":"\u12",	refused
+		"message":"","new":"%01",	refused
+		"message":"","new":"%ff",	refused
+		"message":"","new":"%c0%80",	refused
+		"message":"","new":"%ed%a0%80",	refused
+		"message":"","new":01,	refused
+		"message":"","new":1.,	refused
+		"message":"","new":-,	refused
+		"message":"","new":1e1000000000,	same
+		"message":"","new":-1e-1000000000,	same
+		"message":"","new":9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999,	same
+		"message":"","new":1 2,	refused
+		"message":"","new":tru,	refused
+		"message":"","new":truex,	refused
+		"message":"","new":NaN,	refused
+		"message":"","new":,	refused
+		"message":"","new":[1 2],	refused
+		"message":"","new":[01],	refused
+		"message":"","new":{"a":1,},	refused
+		"message":"","new":{"a"},	refused
+		"message":"","new":{"a":},	refused
+		"message":"","new":{"a" 1},	refused
+		"message":"","new":{,},	refused
+		"message":"","new":{1:2},	refused
+		"message":"","new":{"a":{"b":["%01"]}},	refused
+		"message":"","new":{"\ud83d":1},	refused
+		"message":"","new":{"a":1,"a":2},	same
+		"message":"","new":[},	refused
+		"message":"","new":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],	same
+		"message":"","new":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":1}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}},	same
+		"message":"","new":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[,	refused
+		"message":"","":1,	same
+		"message":"","\u0041":1,	same
+		"message":"","\"\\\/\b\f\n\r\t":1,	same
+		"message":"","\u00e9\u00E9":1,	same
+		"message":"","\ud83d\ude00":1,	same
+		"message":"","\ud83d":1,	refused
+		"message":"","\ude00":1,	refused
+		"message":"","\ud83dx":1,	refused
+		"message":"","\ud83d\u0041":1,	refused
+		"message":"","\ude00\ud83d":1,	refused
+		"message":"","\u0000":1,	same
+		"message":"","\u12":1,	refused
+		"message":"","\u12g4":1,	refused
+		"message":"","\x41":1,	refused
+		"message":"","\U0041":1,	refused
+		"message":"","\'":1,	refused
+		"message":"","\":1,	refused
+		"message":"","%01":1,	refused
+		"message":"","%09":1,	refused
+		"message":"","%0a":1,	refused
+		"message":"","%00":1,	refused
+		"message":"","%7f":1,	same
+		"message":"","é 😀":1,	same
+		"message":"","%ff":1,	refused
+		"message":"","%c3":1,	refused
+		"message":"","%c0%80":1,	refused
+		"message":"","%ed%a0%80":1,	refused
+		"message":"","%f4%90%80%80":1,	refused
+		"message":"","%f0%9f%98":1,	refused
+		"message":"",'a':1,	refused
+		"message":"",a:1,	refused
+		"message":"",1:1,	refused
+		"message":"",true:1,	refused
+		"message":"",null:1,	refused
+		"message":"",[]:1,	refused
+		"message":"",["a"]:1,	refused
 	,"checked":true
 			kept
 		,"checked":null	= 
@@ -1457,6 +2087,41 @@ Health/small
 		{"ok":1,	same
 		{"ok":"true",	same
 		{"ok":false,	same
+		{"ok":"\ud83d",	refused
+		{"ok":"\ude00\ud83d",	refused
+		{"ok":"\x41",	refused
+		{"ok":"\u12",	refused
+		{"ok":"%01",	refused
+		{"ok":"%ff",	refused
+		{"ok":"%c0%80",	refused
+		{"ok":"%ed%a0%80",	refused
+		{"ok":01,	refused
+		{"ok":1.,	refused
+		{"ok":-,	refused
+		{"ok":1e1000000000,	same
+		{"ok":-1e-1000000000,	same
+		{"ok":9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999,	same
+		{"ok":1 2,	refused
+		{"ok":tru,	refused
+		{"ok":truex,	refused
+		{"ok":NaN,	refused
+		{"ok":,	refused
+		{"ok":[1,],	refused
+		{"ok":[1 2],	refused
+		{"ok":[01],	refused
+		{"ok":{"a":1,},	refused
+		{"ok":{"a"},	refused
+		{"ok":{"a":},	refused
+		{"ok":{"a" 1},	refused
+		{"ok":{,},	refused
+		{"ok":{1:2},	refused
+		{"ok":{"a":{"b":["%01"]}},	refused
+		{"ok":{"\ud83d":1},	refused
+		{"ok":{"a":1,"a":2},	same
+		{"ok":[},	refused
+		{"ok":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],	same
+		{"ok":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":1}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}},	same
+		{"ok":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[,	refused
 		{"ok":null,"ok":true,	same
 		{"ok":true,"ok":null,	same
 		{"\u006fk":true,	same
@@ -1511,6 +2176,41 @@ Check/service
 		"ok":1,	refused
 		"ok":"true",	refused
 		"ok":false,	kept
+		"ok":"\ud83d",	refused
+		"ok":"\ude00\ud83d",	refused
+		"ok":"\x41",	refused
+		"ok":"\u12",	refused
+		"ok":"%01",	refused
+		"ok":"%ff",	refused
+		"ok":"%c0%80",	refused
+		"ok":"%ed%a0%80",	refused
+		"ok":01,	refused
+		"ok":1.,	refused
+		"ok":-,	refused
+		"ok":1e1000000000,	refused
+		"ok":-1e-1000000000,	refused
+		"ok":9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999,	refused
+		"ok":1 2,	refused
+		"ok":tru,	refused
+		"ok":truex,	refused
+		"ok":NaN,	refused
+		"ok":,	refused
+		"ok":[1,],	refused
+		"ok":[1 2],	refused
+		"ok":[01],	refused
+		"ok":{"a":1,},	refused
+		"ok":{"a"},	refused
+		"ok":{"a":},	refused
+		"ok":{"a" 1},	refused
+		"ok":{,},	refused
+		"ok":{1:2},	refused
+		"ok":{"a":{"b":["%01"]}},	refused
+		"ok":{"\ud83d":1},	refused
+		"ok":{"a":1,"a":2},	refused
+		"ok":[},	refused
+		"ok":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],	refused
+		"ok":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":1}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}},	refused
+		"ok":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[,	refused
 	"degraded":false,
 			refused
 		"degraded":null,	refused
@@ -1647,7 +2347,11 @@ PreparationHealth/full
 		"headers":1.0,	same
 		"headers":-1,	refused
 		"headers":0.5,	refused
+		"headers":2147483648,	kept
+		"headers":-2147483649,	refused
 		"headers":4294967296,	refused
+		"headers":9223372036854775808,	refused
+		"headers":-9223372036854775809,	refused
 		"headers":18446744073709551616,	refused
 		"headers":null,"headers":1,	= "headers":null,
 		"headers":1,"headers":null,	same
@@ -1663,7 +2367,11 @@ PreparationHealth/full
 		"blocks":1.0,	= "blocks":1,
 		"blocks":-1,	refused
 		"blocks":0.5,	refused
+		"blocks":2147483648,	kept
+		"blocks":-2147483649,	refused
 		"blocks":4294967296,	refused
+		"blocks":9223372036854775808,	refused
+		"blocks":-9223372036854775809,	refused
 		"blocks":18446744073709551616,	refused
 	"index":4294967295,
 			refused
@@ -1672,7 +2380,11 @@ PreparationHealth/full
 		"index":1.0,	= "index":1,
 		"index":-1,	refused
 		"index":0.5,	refused
+		"index":2147483648,	kept
+		"index":-2147483649,	refused
 		"index":4294967296,	refused
+		"index":9223372036854775808,	refused
+		"index":-9223372036854775809,	refused
 		"index":18446744073709551616,	refused
 	"step":"s",
 			refused
@@ -1812,7 +2524,11 @@ NodeHealth/checking
 		"done":1.0,	= "done":1,
 		"done":-1,	kept
 		"done":0.5,	refused
+		"done":2147483648,	kept
+		"done":-2147483649,	kept
 		"done":4294967296,	kept
+		"done":9223372036854775808,	refused
+		"done":-9223372036854775809,	refused
 		"done":18446744073709551616,	refused
 	,"total":288
 			refused
@@ -1821,7 +2537,11 @@ NodeHealth/checking
 		,"total":1.0	= ,"total":1
 		,"total":-1	kept
 		,"total":0.5	refused
+		,"total":2147483648	kept
+		,"total":-2147483649	kept
 		,"total":4294967296	kept
+		,"total":9223372036854775808	refused
+		,"total":-9223372036854775809	refused
 		,"total":18446744073709551616	refused
 	,"reorganising":true
 			refused
@@ -1845,7 +2565,11 @@ BlocksHealth/one
 		"headers":1.0,	: {"headers":1,"blocks":840000,"lag":-839999,"max-lag":2,"age":600,"max-age":7200}
 		"headers":-1,	refused
 		"headers":0.5,	refused
+		"headers":2147483648,	: {"headers":2147483648,"blocks":840000,"lag":2146643648,"max-lag":2,"age":600,"max-age":7200}
+		"headers":-2147483649,	refused
 		"headers":4294967296,	refused
+		"headers":9223372036854775808,	refused
+		"headers":-9223372036854775809,	refused
 		"headers":18446744073709551616,	refused
 	"blocks":840000,
 			refused
@@ -1854,7 +2578,11 @@ BlocksHealth/one
 		"blocks":1.0,	: {"headers":840001,"blocks":1,"lag":840000,"max-lag":2,"age":600,"max-age":7200}
 		"blocks":-1,	refused
 		"blocks":0.5,	refused
+		"blocks":2147483648,	: {"headers":840001,"blocks":2147483648,"lag":-2146643647,"max-lag":2,"age":600,"max-age":7200}
+		"blocks":-2147483649,	refused
 		"blocks":4294967296,	refused
+		"blocks":9223372036854775808,	refused
+		"blocks":-9223372036854775809,	refused
 		"blocks":18446744073709551616,	refused
 	"lag":1,
 			same
@@ -1863,8 +2591,47 @@ BlocksHealth/one
 		"lag":1.0,	same
 		"lag":-1,	same
 		"lag":0.5,	same
+		"lag":2147483648,	same
+		"lag":-2147483649,	same
 		"lag":4294967296,	same
+		"lag":9223372036854775808,	same
+		"lag":-9223372036854775809,	same
 		"lag":18446744073709551616,	same
+		"lag":"\ud83d",	refused
+		"lag":"\ude00\ud83d",	refused
+		"lag":"\x41",	refused
+		"lag":"\u12",	refused
+		"lag":"%01",	refused
+		"lag":"%ff",	refused
+		"lag":"%c0%80",	refused
+		"lag":"%ed%a0%80",	refused
+		"lag":01,	refused
+		"lag":1.,	refused
+		"lag":-,	refused
+		"lag":1e1000000000,	same
+		"lag":-1e-1000000000,	same
+		"lag":9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999,	same
+		"lag":1 2,	refused
+		"lag":tru,	refused
+		"lag":truex,	refused
+		"lag":NaN,	refused
+		"lag":,	refused
+		"lag":[1,],	refused
+		"lag":[1 2],	refused
+		"lag":[01],	refused
+		"lag":{"a":1,},	refused
+		"lag":{"a"},	refused
+		"lag":{"a":},	refused
+		"lag":{"a" 1},	refused
+		"lag":{,},	refused
+		"lag":{1:2},	refused
+		"lag":{"a":{"b":["%01"]}},	refused
+		"lag":{"\ud83d":1},	refused
+		"lag":{"a":1,"a":2},	same
+		"lag":[},	refused
+		"lag":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],	same
+		"lag":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":1}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}},	same
+		"lag":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[,	refused
 		"lag":null,"lag":1,	same
 		"lag":1,"lag":null,	same
 		"\u006cag":1,	same
@@ -1879,7 +2646,11 @@ BlocksHealth/one
 		"max-lag":1.0,	= "max-lag":1,
 		"max-lag":-1,	refused
 		"max-lag":0.5,	refused
+		"max-lag":2147483648,	kept
+		"max-lag":-2147483649,	refused
 		"max-lag":4294967296,	refused
+		"max-lag":9223372036854775808,	refused
+		"max-lag":-9223372036854775809,	refused
 		"max-lag":18446744073709551616,	refused
 	"age":600,
 			refused
@@ -1888,7 +2659,11 @@ BlocksHealth/one
 		"age":1.0,	= "age":1,
 		"age":-1,	kept
 		"age":0.5,	refused
+		"age":2147483648,	kept
+		"age":-2147483649,	kept
 		"age":4294967296,	kept
+		"age":9223372036854775808,	refused
+		"age":-9223372036854775809,	refused
 		"age":18446744073709551616,	refused
 		"age":0,	kept
 		"age":-0,	= "age":0,
@@ -1928,9 +2703,7 @@ BlocksHealth/one
 		"age":65536,	kept
 		"age":4294967295,	kept
 		"age":9223372036854775807,	kept
-		"age":9223372036854775808,	refused
 		"age":-9223372036854775808,	kept
-		"age":-9223372036854775809,	refused
 		"age":18446744073709551615,	refused
 		"age":9007199254740993,	kept
 		"age":0.1,	refused
@@ -1958,7 +2731,11 @@ BlocksHealth/one
 		,"max-age":1.0	= ,"max-age":1
 		,"max-age":-1	kept
 		,"max-age":0.5	refused
+		,"max-age":2147483648	kept
+		,"max-age":-2147483649	refused
 		,"max-age":4294967296	kept
+		,"max-age":9223372036854775808	kept
+		,"max-age":-9223372036854775809	refused
 		,"max-age":18446744073709551616	refused
 		,"max-age":0	kept
 		,"max-age":-0	= ,"max-age":0
@@ -1998,9 +2775,7 @@ BlocksHealth/one
 		,"max-age":65536	kept
 		,"max-age":4294967295	kept
 		,"max-age":9223372036854775807	kept
-		,"max-age":9223372036854775808	kept
 		,"max-age":-9223372036854775808	refused
-		,"max-age":-9223372036854775809	refused
 		,"max-age":18446744073709551615	kept
 		,"max-age":9007199254740993	kept
 		,"max-age":0.1	refused
@@ -2061,7 +2836,11 @@ MempoolHealth/one
 		"known":1.0,	same
 		"known":-1,	refused
 		"known":0.5,	refused
+		"known":2147483648,	kept
+		"known":-2147483649,	refused
 		"known":4294967296,	refused
+		"known":9223372036854775808,	refused
+		"known":-9223372036854775809,	refused
 		"known":18446744073709551616,	refused
 		"known":null,"known":1,	refused
 		"known":1,"known":null,	same
@@ -2077,7 +2856,11 @@ MempoolHealth/one
 		"held":1.0,	= "held":1,
 		"held":-1,	refused
 		"held":0.5,	refused
+		"held":2147483648,	kept
+		"held":-2147483649,	refused
 		"held":4294967296,	refused
+		"held":9223372036854775808,	refused
+		"held":-9223372036854775809,	refused
 		"held":18446744073709551616,	refused
 	"pending":3,
 			refused
@@ -2086,7 +2869,11 @@ MempoolHealth/one
 		"pending":1.0,	= "pending":1,
 		"pending":-1,	refused
 		"pending":0.5,	refused
+		"pending":2147483648,	kept
+		"pending":-2147483649,	refused
 		"pending":4294967296,	refused
+		"pending":9223372036854775808,	refused
+		"pending":-9223372036854775809,	refused
 		"pending":18446744073709551616,	refused
 	"max-pending":4,
 			refused
@@ -2095,7 +2882,11 @@ MempoolHealth/one
 		"max-pending":1.0,	= "max-pending":1,
 		"max-pending":-1,	refused
 		"max-pending":0.5,	refused
+		"max-pending":2147483648,	kept
+		"max-pending":-2147483649,	refused
 		"max-pending":4294967296,	refused
+		"max-pending":9223372036854775808,	refused
+		"max-pending":-9223372036854775809,	refused
 		"max-pending":18446744073709551616,	refused
 	"age":5,
 			refused
@@ -2104,7 +2895,11 @@ MempoolHealth/one
 		"age":1.0,	= "age":1,
 		"age":-1,	kept
 		"age":0.5,	refused
+		"age":2147483648,	kept
+		"age":-2147483649,	kept
 		"age":4294967296,	kept
+		"age":9223372036854775808,	refused
+		"age":-9223372036854775809,	refused
 		"age":18446744073709551616,	refused
 	,"max-age":6
 			refused
@@ -2113,7 +2908,11 @@ MempoolHealth/one
 		,"max-age":1.0	= ,"max-age":1
 		,"max-age":-1	kept
 		,"max-age":0.5	refused
+		,"max-age":2147483648	kept
+		,"max-age":-2147483649	kept
 		,"max-age":4294967296	kept
+		,"max-age":9223372036854775808	refused
+		,"max-age":-9223372036854775809	refused
 		,"max-age":18446744073709551616	refused
 	}
 		} x	refused
@@ -2177,7 +2976,11 @@ PriceService/up
 		"success-age":1.0,	= "success-age":1,
 		"success-age":-1,	kept
 		"success-age":0.5,	refused
+		"success-age":2147483648,	kept
+		"success-age":-2147483649,	kept
 		"success-age":4294967296,	kept
+		"success-age":9223372036854775808,	refused
+		"success-age":-9223372036854775809,	refused
 		"success-age":18446744073709551616,	refused
 		"success-age":null,"success-age":5,	refused
 		"success-age":5,"success-age":null,	same
@@ -2300,7 +3103,11 @@ DbBlock/one
 		"height":1.0,	= "height":1,
 		"height":-1,	refused
 		"height":0.5,	refused
+		"height":2147483648,	kept
+		"height":-2147483649,	refused
 		"height":4294967296,	refused
+		"height":9223372036854775808,	refused
+		"height":-9223372036854775809,	refused
 		"height":18446744073709551616,	refused
 		"height":null,"height":7,	refused
 		"height":7,"height":null,	same
@@ -2367,7 +3174,11 @@ DbFile/full
 		"bytes":1.0,	= "bytes":1,
 		"bytes":-1,	refused
 		"bytes":0.5,	refused
+		"bytes":2147483648,	kept
+		"bytes":-2147483649,	refused
 		"bytes":4294967296,	kept
+		"bytes":9223372036854775808,	kept
+		"bytes":-9223372036854775809,	refused
 		"bytes":18446744073709551616,	refused
 	"records":10,
 			refused
@@ -2376,7 +3187,11 @@ DbFile/full
 		"records":1.0,	= "records":1,
 		"records":-1,	refused
 		"records":0.5,	refused
+		"records":2147483648,	kept
+		"records":-2147483649,	refused
 		"records":4294967296,	kept
+		"records":9223372036854775808,	kept
+		"records":-9223372036854775809,	refused
 		"records":18446744073709551616,	refused
 	,"directory-bytes":8
 			refused
@@ -2385,7 +3200,11 @@ DbFile/full
 		,"directory-bytes":1.0	= ,"directory-bytes":1
 		,"directory-bytes":-1	refused
 		,"directory-bytes":0.5	refused
+		,"directory-bytes":2147483648	kept
+		,"directory-bytes":-2147483649	refused
 		,"directory-bytes":4294967296	kept
+		,"directory-bytes":9223372036854775808	kept
+		,"directory-bytes":-9223372036854775809	refused
 		,"directory-bytes":18446744073709551616	refused
 		,"directory-bytes":null,"directory-bytes":8	= ,"directory-bytes":null
 		,"directory-bytes":8,"directory-bytes":null	same
@@ -2427,7 +3246,11 @@ DbStats/one
 		"generation":1.0,	same
 		"generation":-1,	refused
 		"generation":0.5,	refused
+		"generation":2147483648,	kept
+		"generation":-2147483649,	refused
 		"generation":4294967296,	kept
+		"generation":9223372036854775808,	kept
+		"generation":-9223372036854775809,	refused
 		"generation":18446744073709551616,	refused
 		"generation":null,"generation":1,	refused
 		"generation":1,"generation":null,	same
@@ -2443,7 +3266,11 @@ DbStats/one
 		"layer-steps":1.0,	: {"text":"The files hold the blocks up to height 6, in 1,008 bytes. The memory holds the newest block, up to height 7, in 3 bytes.","best":{"height":7,"hash":"000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f"},"settled":{"height":6,"hash":"00000000839a8e6886ab5951d76f411475428afc90947ee320161bbf18eb6048"},"generation":1,"layer-steps":1,"layer-bytes":3,"kept-steps":4,"file-bytes":1008,"directory-bytes":8,"files":[{"table":"txs","kind":"array","recent":true,"file":"txs.array","bytes":1000,"records":10,"directory-bytes":8}]}
 		"layer-steps":-1,	refused
 		"layer-steps":0.5,	refused
+		"layer-steps":2147483648,	: {"text":"The files hold the blocks up to height 6, in 1,008 bytes. The memory holds the newest 2,147,483,648 blocks, up to height 7, in 3 bytes.","best":{"height":7,"hash":"000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f"},"settled":{"height":6,"hash":"00000000839a8e6886ab5951d76f411475428afc90947ee320161bbf18eb6048"},"generation":1,"layer-steps":2147483648,"layer-bytes":3,"kept-steps":4,"file-bytes":1008,"directory-bytes":8,"files":[{"table":"txs","kind":"array","recent":true,"file":"txs.array","bytes":1000,"records":10,"directory-bytes":8}]}
+		"layer-steps":-2147483649,	refused
 		"layer-steps":4294967296,	: {"text":"The files hold the blocks up to height 6, in 1,008 bytes. The memory holds the newest 4,294,967,296 blocks, up to height 7, in 3 bytes.","best":{"height":7,"hash":"000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f"},"settled":{"height":6,"hash":"00000000839a8e6886ab5951d76f411475428afc90947ee320161bbf18eb6048"},"generation":1,"layer-steps":4294967296,"layer-bytes":3,"kept-steps":4,"file-bytes":1008,"directory-bytes":8,"files":[{"table":"txs","kind":"array","recent":true,"file":"txs.array","bytes":1000,"records":10,"directory-bytes":8}]}
+		"layer-steps":9223372036854775808,	: {"text":"The files hold the blocks up to height 6, in 1,008 bytes. The memory holds the newest 9,223,372,036,854,775,808 blocks, up to height 7, in 3 bytes.","best":{"height":7,"hash":"000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f"},"settled":{"height":6,"hash":"00000000839a8e6886ab5951d76f411475428afc90947ee320161bbf18eb6048"},"generation":1,"layer-steps":9223372036854775808,"layer-bytes":3,"kept-steps":4,"file-bytes":1008,"directory-bytes":8,"files":[{"table":"txs","kind":"array","recent":true,"file":"txs.array","bytes":1000,"records":10,"directory-bytes":8}]}
+		"layer-steps":-9223372036854775809,	refused
 		"layer-steps":18446744073709551616,	refused
 	"layer-bytes":3,
 			refused
@@ -2452,7 +3279,11 @@ DbStats/one
 		"layer-bytes":1.0,	: {"text":"The files hold the blocks up to height 6, in 1,008 bytes. The memory holds the newest 2 blocks, up to height 7, in 1 byte.","best":{"height":7,"hash":"000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f"},"settled":{"height":6,"hash":"00000000839a8e6886ab5951d76f411475428afc90947ee320161bbf18eb6048"},"generation":1,"layer-steps":2,"layer-bytes":1,"kept-steps":4,"file-bytes":1008,"directory-bytes":8,"files":[{"table":"txs","kind":"array","recent":true,"file":"txs.array","bytes":1000,"records":10,"directory-bytes":8}]}
 		"layer-bytes":-1,	refused
 		"layer-bytes":0.5,	refused
+		"layer-bytes":2147483648,	: {"text":"The files hold the blocks up to height 6, in 1,008 bytes. The memory holds the newest 2 blocks, up to height 7, in 2.0 GiB.","best":{"height":7,"hash":"000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f"},"settled":{"height":6,"hash":"00000000839a8e6886ab5951d76f411475428afc90947ee320161bbf18eb6048"},"generation":1,"layer-steps":2,"layer-bytes":2147483648,"kept-steps":4,"file-bytes":1008,"directory-bytes":8,"files":[{"table":"txs","kind":"array","recent":true,"file":"txs.array","bytes":1000,"records":10,"directory-bytes":8}]}
+		"layer-bytes":-2147483649,	refused
 		"layer-bytes":4294967296,	: {"text":"The files hold the blocks up to height 6, in 1,008 bytes. The memory holds the newest 2 blocks, up to height 7, in 4.0 GiB.","best":{"height":7,"hash":"000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f"},"settled":{"height":6,"hash":"00000000839a8e6886ab5951d76f411475428afc90947ee320161bbf18eb6048"},"generation":1,"layer-steps":2,"layer-bytes":4294967296,"kept-steps":4,"file-bytes":1008,"directory-bytes":8,"files":[{"table":"txs","kind":"array","recent":true,"file":"txs.array","bytes":1000,"records":10,"directory-bytes":8}]}
+		"layer-bytes":9223372036854775808,	: {"text":"The files hold the blocks up to height 6, in 1,008 bytes. The memory holds the newest 2 blocks, up to height 7, in 8,388,608.0 TiB.","best":{"height":7,"hash":"000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f"},"settled":{"height":6,"hash":"00000000839a8e6886ab5951d76f411475428afc90947ee320161bbf18eb6048"},"generation":1,"layer-steps":2,"layer-bytes":9223372036854775808,"kept-steps":4,"file-bytes":1008,"directory-bytes":8,"files":[{"table":"txs","kind":"array","recent":true,"file":"txs.array","bytes":1000,"records":10,"directory-bytes":8}]}
+		"layer-bytes":-9223372036854775809,	refused
 		"layer-bytes":18446744073709551616,	refused
 	"kept-steps":4,
 			refused
@@ -2461,7 +3292,11 @@ DbStats/one
 		"kept-steps":1.0,	= "kept-steps":1,
 		"kept-steps":-1,	refused
 		"kept-steps":0.5,	refused
+		"kept-steps":2147483648,	kept
+		"kept-steps":-2147483649,	refused
 		"kept-steps":4294967296,	kept
+		"kept-steps":9223372036854775808,	kept
+		"kept-steps":-9223372036854775809,	refused
 		"kept-steps":18446744073709551616,	refused
 	"file-bytes":1008,
 			same
@@ -2470,7 +3305,11 @@ DbStats/one
 		"file-bytes":1.0,	same
 		"file-bytes":-1,	same
 		"file-bytes":0.5,	same
+		"file-bytes":2147483648,	same
+		"file-bytes":-2147483649,	same
 		"file-bytes":4294967296,	same
+		"file-bytes":9223372036854775808,	same
+		"file-bytes":-9223372036854775809,	same
 		"file-bytes":18446744073709551616,	same
 	"directory-bytes":8,
 			same
@@ -2479,7 +3318,11 @@ DbStats/one
 		"directory-bytes":1.0,	same
 		"directory-bytes":-1,	same
 		"directory-bytes":0.5,	same
+		"directory-bytes":2147483648,	same
+		"directory-bytes":-2147483649,	same
 		"directory-bytes":4294967296,	same
+		"directory-bytes":9223372036854775808,	same
+		"directory-bytes":-9223372036854775809,	same
 		"directory-bytes":18446744073709551616,	same
 	,"files":[{"table":"txs","kind":"array","recent":true,"file":"txs.array","bytes":1000,"records":10,"directory-bytes":8}]
 			refused
@@ -2520,7 +3363,11 @@ DbStats/none
 		"generation":1.0,	= "generation":1,
 		"generation":-1,	refused
 		"generation":0.5,	refused
+		"generation":2147483648,	kept
+		"generation":-2147483649,	refused
 		"generation":4294967296,	kept
+		"generation":9223372036854775808,	kept
+		"generation":-9223372036854775809,	refused
 		"generation":18446744073709551616,	refused
 		"generation":null,"generation":0,	refused
 		"generation":0,"generation":null,	same
@@ -2536,7 +3383,11 @@ DbStats/none
 		"layer-steps":1.0,	= "layer-steps":1,
 		"layer-steps":-1,	refused
 		"layer-steps":0.5,	refused
+		"layer-steps":2147483648,	kept
+		"layer-steps":-2147483649,	refused
 		"layer-steps":4294967296,	kept
+		"layer-steps":9223372036854775808,	kept
+		"layer-steps":-9223372036854775809,	refused
 		"layer-steps":18446744073709551616,	refused
 	"layer-bytes":0,
 			refused
@@ -2545,7 +3396,11 @@ DbStats/none
 		"layer-bytes":1.0,	= "layer-bytes":1,
 		"layer-bytes":-1,	refused
 		"layer-bytes":0.5,	refused
+		"layer-bytes":2147483648,	kept
+		"layer-bytes":-2147483649,	refused
 		"layer-bytes":4294967296,	kept
+		"layer-bytes":9223372036854775808,	kept
+		"layer-bytes":-9223372036854775809,	refused
 		"layer-bytes":18446744073709551616,	refused
 	"kept-steps":0,
 			refused
@@ -2554,7 +3409,11 @@ DbStats/none
 		"kept-steps":1.0,	= "kept-steps":1,
 		"kept-steps":-1,	refused
 		"kept-steps":0.5,	refused
+		"kept-steps":2147483648,	kept
+		"kept-steps":-2147483649,	refused
 		"kept-steps":4294967296,	kept
+		"kept-steps":9223372036854775808,	kept
+		"kept-steps":-9223372036854775809,	refused
 		"kept-steps":18446744073709551616,	refused
 	"file-bytes":0,
 			same
@@ -2563,7 +3422,11 @@ DbStats/none
 		"file-bytes":1.0,	same
 		"file-bytes":-1,	same
 		"file-bytes":0.5,	same
+		"file-bytes":2147483648,	same
+		"file-bytes":-2147483649,	same
 		"file-bytes":4294967296,	same
+		"file-bytes":9223372036854775808,	same
+		"file-bytes":-9223372036854775809,	same
 		"file-bytes":18446744073709551616,	same
 	"directory-bytes":0,
 			same
@@ -2572,7 +3435,11 @@ DbStats/none
 		"directory-bytes":1.0,	same
 		"directory-bytes":-1,	same
 		"directory-bytes":0.5,	same
+		"directory-bytes":2147483648,	same
+		"directory-bytes":-2147483649,	same
 		"directory-bytes":4294967296,	same
+		"directory-bytes":9223372036854775808,	same
+		"directory-bytes":-9223372036854775809,	same
 		"directory-bytes":18446744073709551616,	same
 	,"files":[]
 			refused
@@ -2634,7 +3501,11 @@ BinfoShortBal/one
 		"final_balance":1.0,	same
 		"final_balance":-1,	refused
 		"final_balance":0.5,	refused
+		"final_balance":2147483648,	kept
+		"final_balance":-2147483649,	refused
 		"final_balance":4294967296,	kept
+		"final_balance":9223372036854775808,	kept
+		"final_balance":-9223372036854775809,	refused
 		"final_balance":18446744073709551616,	refused
 		"final_balance":null,"final_balance":1,	refused
 		"final_balance":1,"final_balance":null,	same
@@ -2650,7 +3521,11 @@ BinfoShortBal/one
 		"n_tx":1.0,	= "n_tx":1,
 		"n_tx":-1,	refused
 		"n_tx":0.5,	refused
+		"n_tx":2147483648,	kept
+		"n_tx":-2147483649,	refused
 		"n_tx":4294967296,	kept
+		"n_tx":9223372036854775808,	kept
+		"n_tx":-9223372036854775809,	refused
 		"n_tx":18446744073709551616,	refused
 	,"total_received":3
 			refused
@@ -2659,7 +3534,11 @@ BinfoShortBal/one
 		,"total_received":1.0	= ,"total_received":1
 		,"total_received":-1	refused
 		,"total_received":0.5	refused
+		,"total_received":2147483648	kept
+		,"total_received":-2147483649	refused
 		,"total_received":4294967296	kept
+		,"total_received":9223372036854775808	kept
+		,"total_received":-9223372036854775809	refused
 		,"total_received":18446744073709551616	refused
 	}
 		} x	refused
@@ -2698,7 +3577,11 @@ BinfoWallet/one
 		"final_balance":1.0,	same
 		"final_balance":-1,	refused
 		"final_balance":0.5,	refused
+		"final_balance":2147483648,	kept
+		"final_balance":-2147483649,	refused
 		"final_balance":4294967296,	kept
+		"final_balance":9223372036854775808,	kept
+		"final_balance":-9223372036854775809,	refused
 		"final_balance":18446744073709551616,	refused
 		"final_balance":null,"final_balance":1,	refused
 		"final_balance":1,"final_balance":null,	same
@@ -2714,7 +3597,11 @@ BinfoWallet/one
 		"n_tx":1.0,	= "n_tx":1,
 		"n_tx":-1,	refused
 		"n_tx":0.5,	refused
+		"n_tx":2147483648,	kept
+		"n_tx":-2147483649,	refused
 		"n_tx":4294967296,	kept
+		"n_tx":9223372036854775808,	kept
+		"n_tx":-9223372036854775809,	refused
 		"n_tx":18446744073709551616,	refused
 	"n_tx_filtered":3,
 			refused
@@ -2723,7 +3610,11 @@ BinfoWallet/one
 		"n_tx_filtered":1.0,	= "n_tx_filtered":1,
 		"n_tx_filtered":-1,	refused
 		"n_tx_filtered":0.5,	refused
+		"n_tx_filtered":2147483648,	kept
+		"n_tx_filtered":-2147483649,	refused
 		"n_tx_filtered":4294967296,	kept
+		"n_tx_filtered":9223372036854775808,	kept
+		"n_tx_filtered":-9223372036854775809,	refused
 		"n_tx_filtered":18446744073709551616,	refused
 	"total_received":4,
 			refused
@@ -2732,7 +3623,11 @@ BinfoWallet/one
 		"total_received":1.0,	= "total_received":1,
 		"total_received":-1,	refused
 		"total_received":0.5,	refused
+		"total_received":2147483648,	kept
+		"total_received":-2147483649,	refused
 		"total_received":4294967296,	kept
+		"total_received":9223372036854775808,	kept
+		"total_received":-9223372036854775809,	refused
 		"total_received":18446744073709551616,	refused
 	,"total_sent":5
 			refused
@@ -2741,7 +3636,11 @@ BinfoWallet/one
 		,"total_sent":1.0	= ,"total_sent":1
 		,"total_sent":-1	refused
 		,"total_sent":0.5	refused
+		,"total_sent":2147483648	kept
+		,"total_sent":-2147483649	refused
 		,"total_sent":4294967296	kept
+		,"total_sent":9223372036854775808	kept
+		,"total_sent":-9223372036854775809	refused
 		,"total_sent":18446744073709551616	refused
 	}
 		} x	refused
@@ -2759,7 +3658,11 @@ BinfoSpender/index
 		"tx_index":1.0,	= "tx_index":1,
 		"tx_index":-1,	refused
 		"tx_index":0.5,	refused
+		"tx_index":2147483648,	kept
+		"tx_index":-2147483649,	refused
 		"tx_index":4294967296,	kept
+		"tx_index":9223372036854775808,	kept
+		"tx_index":-9223372036854775809,	refused
 		"tx_index":18446744073709551616,	refused
 		"tx_index":null,"tx_index":5,	refused
 		"tx_index":5,"tx_index":null,	same
@@ -2775,7 +3678,11 @@ BinfoSpender/index
 		,"n":1.0	same
 		,"n":-1	refused
 		,"n":0.5	refused
+		,"n":2147483648	kept
+		,"n":-2147483649	refused
 		,"n":4294967296	refused
+		,"n":9223372036854775808	refused
+		,"n":-9223372036854775809	refused
 		,"n":18446744073709551616	refused
 	}
 		} x	refused
@@ -2821,7 +3728,11 @@ BinfoSymbol/one
 		"conversion":1.0,	kept
 		"conversion":-1,	= "conversion":-1.0,
 		"conversion":0.5,	kept
+		"conversion":2147483648,	= "conversion":2.147483648e9,
+		"conversion":-2147483649,	= "conversion":-2.147483649e9,
 		"conversion":4294967296,	= "conversion":4.294967296e9,
+		"conversion":9223372036854775808,	= "conversion":9.223372036854776e18,
+		"conversion":-9223372036854775809,	= "conversion":-9.223372036854776e18,
 		"conversion":18446744073709551616,	= "conversion":1.8446744073709552e19,
 		"conversion":0,	= "conversion":0.0,
 		"conversion":-0,	= "conversion":0.0,
@@ -2861,9 +3772,7 @@ BinfoSymbol/one
 		"conversion":65536,	= "conversion":65536.0,
 		"conversion":4294967295,	= "conversion":4.294967295e9,
 		"conversion":9223372036854775807,	= "conversion":9.223372036854776e18,
-		"conversion":9223372036854775808,	= "conversion":9.223372036854776e18,
 		"conversion":-9223372036854775808,	= "conversion":-9.223372036854776e18,
-		"conversion":-9223372036854775809,	= "conversion":-9.223372036854776e18,
 		"conversion":18446744073709551615,	= "conversion":1.8446744073709552e19,
 		"conversion":9007199254740993,	= "conversion":9.007199254740992e15,
 		"conversion":0.1,	kept
@@ -2912,7 +3821,11 @@ BinfoInfo/one
 		"nconnected":1.0,	= "nconnected":1,
 		"nconnected":-1,	refused
 		"nconnected":0.5,	refused
+		"nconnected":2147483648,	kept
+		"nconnected":-2147483649,	refused
 		"nconnected":4294967296,	refused
+		"nconnected":9223372036854775808,	refused
+		"nconnected":-9223372036854775809,	refused
 		"nconnected":18446744073709551616,	refused
 		"nconnected":null,"nconnected":0,	refused
 		"nconnected":0,"nconnected":null,	same
@@ -2928,7 +3841,11 @@ BinfoInfo/one
 		0,"conversion":1.0,	kept
 		0,"conversion":-1,	= 0,"conversion":-1.0,
 		0,"conversion":0.5,	kept
+		0,"conversion":2147483648,	= 0,"conversion":2.147483648e9,
+		0,"conversion":-2147483649,	= 0,"conversion":-2.147483649e9,
 		0,"conversion":4294967296,	= 0,"conversion":4.294967296e9,
+		0,"conversion":9223372036854775808,	= 0,"conversion":9.223372036854776e18,
+		0,"conversion":-9223372036854775809,	= 0,"conversion":-9.223372036854776e18,
 		0,"conversion":18446744073709551616,	= 0,"conversion":1.8446744073709552e19,
 	"symbol_local":{"code":"USD","symbol":"$","name":"U.S. dollar","conversion":1743.25,"symbolAppearsAfter":false,"local":true},
 			refused
@@ -2974,7 +3891,11 @@ BinfoBlockInfo/one
 		"height":1.0,	= "height":1,
 		"height":-1,	refused
 		"height":0.5,	refused
+		"height":2147483648,	kept
+		"height":-2147483649,	refused
 		"height":4294967296,	refused
+		"height":9223372036854775808,	refused
+		"height":-9223372036854775809,	refused
 		"height":18446744073709551616,	refused
 		"height":null,"height":7,	refused
 		"height":7,"height":null,	same
@@ -2990,7 +3911,11 @@ BinfoBlockInfo/one
 		"time":1.0,	= "time":1,
 		"time":-1,	refused
 		"time":0.5,	refused
+		"time":2147483648,	kept
+		"time":-2147483649,	refused
 		"time":4294967296,	refused
+		"time":9223372036854775808,	refused
+		"time":-9223372036854775809,	refused
 		"time":18446744073709551616,	refused
 	,"block_index":7
 			refused
@@ -2999,7 +3924,11 @@ BinfoBlockInfo/one
 		,"block_index":1.0	= ,"block_index":1
 		,"block_index":-1	refused
 		,"block_index":0.5	refused
+		,"block_index":2147483648	kept
+		,"block_index":-2147483649	refused
 		,"block_index":4294967296	refused
+		,"block_index":9223372036854775808	refused
+		,"block_index":-9223372036854775809	refused
 		,"block_index":18446744073709551616	refused
 	}
 		} x	refused
@@ -3017,7 +3946,11 @@ BinfoRate/one
 		"timestamp":1.0,	= "timestamp":1,
 		"timestamp":-1,	refused
 		"timestamp":0.5,	refused
+		"timestamp":2147483648,	kept
+		"timestamp":-2147483649,	refused
 		"timestamp":4294967296,	kept
+		"timestamp":9223372036854775808,	kept
+		"timestamp":-9223372036854775809,	refused
 		"timestamp":18446744073709551616,	refused
 	"price":57321.5,
 			refused
@@ -3026,7 +3959,11 @@ BinfoRate/one
 		"price":1.0,	kept
 		"price":-1,	= "price":-1.0,
 		"price":0.5,	kept
+		"price":2147483648,	= "price":2.147483648e9,
+		"price":-2147483649,	= "price":-2.147483649e9,
 		"price":4294967296,	= "price":4.294967296e9,
+		"price":9223372036854775808,	= "price":9.223372036854776e18,
+		"price":-9223372036854775809,	= "price":-9.223372036854776e18,
 		"price":18446744073709551616,	= "price":1.8446744073709552e19,
 	,"volume24h":1.25
 			refused
@@ -3035,7 +3972,11 @@ BinfoRate/one
 		,"volume24h":1.0	kept
 		,"volume24h":-1	= ,"volume24h":-1.0
 		,"volume24h":0.5	kept
+		,"volume24h":2147483648	= ,"volume24h":2.147483648e9
+		,"volume24h":-2147483649	= ,"volume24h":-2.147483649e9
 		,"volume24h":4294967296	= ,"volume24h":4.294967296e9
+		,"volume24h":9223372036854775808	= ,"volume24h":9.223372036854776e18
+		,"volume24h":-9223372036854775809	= ,"volume24h":-9.223372036854776e18
 		,"volume24h":18446744073709551616	= ,"volume24h":1.8446744073709552e19
 		,"volume24h":null,"volume24h":1.25	= ,"volume24h":null
 		,"volume24h":1.25,"volume24h":null	same
@@ -3067,7 +4008,11 @@ BinfoTicker/one
 		"sell":1.0,	kept
 		"sell":-1,	= "sell":-1.0,
 		"sell":0.5,	kept
+		"sell":2147483648,	= "sell":2.147483648e9,
+		"sell":-2147483649,	= "sell":-2.147483649e9,
 		"sell":4294967296,	= "sell":4.294967296e9,
+		"sell":9223372036854775808,	= "sell":9.223372036854776e18,
+		"sell":-9223372036854775809,	= "sell":-9.223372036854776e18,
 		"sell":18446744073709551616,	= "sell":1.8446744073709552e19,
 		"sell":null,"sell":4.5,	= "sell":null,
 		"sell":4.5,"sell":null,	same
@@ -3083,7 +4028,11 @@ BinfoTicker/one
 		"buy":1.0,	kept
 		"buy":-1,	= "buy":-1.0,
 		"buy":0.5,	kept
+		"buy":2147483648,	= "buy":2.147483648e9,
+		"buy":-2147483649,	= "buy":-2.147483649e9,
 		"buy":4294967296,	= "buy":4.294967296e9,
+		"buy":9223372036854775808,	= "buy":9.223372036854776e18,
+		"buy":-9223372036854775809,	= "buy":-9.223372036854776e18,
 		"buy":18446744073709551616,	= "buy":1.8446744073709552e19,
 	"last":2.5,
 			refused
@@ -3092,7 +4041,11 @@ BinfoTicker/one
 		"last":1.0,	kept
 		"last":-1,	= "last":-1.0,
 		"last":0.5,	kept
+		"last":2147483648,	= "last":2.147483648e9,
+		"last":-2147483649,	= "last":-2.147483649e9,
 		"last":4294967296,	= "last":4.294967296e9,
+		"last":9223372036854775808,	= "last":9.223372036854776e18,
+		"last":-9223372036854775809,	= "last":-9.223372036854776e18,
 		"last":18446744073709551616,	= "last":1.8446744073709552e19,
 	,"15m":1.5
 			refused
@@ -3101,7 +4054,11 @@ BinfoTicker/one
 		,"15m":1.0	kept
 		,"15m":-1	= ,"15m":-1.0
 		,"15m":0.5	kept
+		,"15m":2147483648	= ,"15m":2.147483648e9
+		,"15m":-2147483649	= ,"15m":-2.147483649e9
 		,"15m":4294967296	= ,"15m":4.294967296e9
+		,"15m":9223372036854775808	= ,"15m":9.223372036854776e18
+		,"15m":-9223372036854775809	= ,"15m":-9.223372036854776e18
 		,"15m":18446744073709551616	= ,"15m":1.8446744073709552e19
 	}
 		} x	refused
@@ -3140,7 +4097,11 @@ BinfoHistory/one
 		"amount":1.0,	kept
 		"amount":-1,	= "amount":-1.0,
 		"amount":0.5,	kept
+		"amount":2147483648,	= "amount":2.147483648e9,
+		"amount":-2147483649,	= "amount":-2.147483649e9,
 		"amount":4294967296,	= "amount":4.294967296e9,
+		"amount":9223372036854775808,	= "amount":9.223372036854776e18,
+		"amount":-9223372036854775809,	= "amount":-9.223372036854776e18,
 		"amount":18446744073709551616,	= "amount":1.8446744073709552e19,
 	"value_then":-1.25,
 			refused
@@ -3149,7 +4110,11 @@ BinfoHistory/one
 		"value_then":1.0,	kept
 		"value_then":-1,	= "value_then":-1.0,
 		"value_then":0.5,	kept
+		"value_then":2147483648,	= "value_then":2.147483648e9,
+		"value_then":-2147483649,	= "value_then":-2.147483649e9,
 		"value_then":4294967296,	= "value_then":4.294967296e9,
+		"value_then":9223372036854775808,	= "value_then":9.223372036854776e18,
+		"value_then":-9223372036854775809,	= "value_then":-9.223372036854776e18,
 		"value_then":18446744073709551616,	= "value_then":1.8446744073709552e19,
 	"value_now":2.5,
 			refused
@@ -3158,7 +4123,11 @@ BinfoHistory/one
 		"value_now":1.0,	kept
 		"value_now":-1,	= "value_now":-1.0,
 		"value_now":0.5,	kept
+		"value_now":2147483648,	= "value_now":2.147483648e9,
+		"value_now":-2147483649,	= "value_now":-2.147483649e9,
 		"value_now":4294967296,	= "value_now":4.294967296e9,
+		"value_now":9223372036854775808,	= "value_now":9.223372036854776e18,
+		"value_now":-9223372036854775809,	= "value_now":-9.223372036854776e18,
 		"value_now":18446744073709551616,	= "value_now":1.8446744073709552e19,
 		"value_now":null,"value_now":2.5,	= "value_now":null,
 		"value_now":2.5,"value_now":null,	same
@@ -3174,7 +4143,11 @@ BinfoHistory/one
 		"exchange_rate_then":1.0,	kept
 		"exchange_rate_then":-1,	= "exchange_rate_then":-1.0,
 		"exchange_rate_then":0.5,	kept
+		"exchange_rate_then":2147483648,	= "exchange_rate_then":2.147483648e9,
+		"exchange_rate_then":-2147483649,	= "exchange_rate_then":-2.147483649e9,
 		"exchange_rate_then":4294967296,	= "exchange_rate_then":4.294967296e9,
+		"exchange_rate_then":9223372036854775808,	= "exchange_rate_then":9.223372036854776e18,
+		"exchange_rate_then":-9223372036854775809,	= "exchange_rate_then":-9.223372036854776e18,
 		"exchange_rate_then":18446744073709551616,	= "exchange_rate_then":1.8446744073709552e19,
 	"tx":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210",
 			refused
@@ -3196,7 +4169,11 @@ BinfoHistory/one
 		,"fee":1.0	kept
 		,"fee":-1	= ,"fee":-1.0
 		,"fee":0.5	kept
+		,"fee":2147483648	= ,"fee":2.147483648e9
+		,"fee":-2147483649	= ,"fee":-2.147483649e9
 		,"fee":4294967296	= ,"fee":4.294967296e9
+		,"fee":9223372036854775808	= ,"fee":9.223372036854776e18
+		,"fee":-9223372036854775809	= ,"fee":-9.223372036854776e18
 		,"fee":18446744073709551616	= ,"fee":1.8446744073709552e19
 	}
 		} x	refused
@@ -3241,7 +4218,11 @@ BinfoHeader/one
 		"time":1.0,	= "time":1,
 		"time":-1,	refused
 		"time":0.5,	refused
+		"time":2147483648,	kept
+		"time":-2147483649,	refused
 		"time":4294967296,	refused
+		"time":9223372036854775808,	refused
+		"time":-9223372036854775809,	refused
 		"time":18446744073709551616,	refused
 	"block_index":1,
 			refused
@@ -3250,7 +4231,11 @@ BinfoHeader/one
 		"block_index":1.0,	same
 		"block_index":-1,	refused
 		"block_index":0.5,	refused
+		"block_index":2147483648,	kept
+		"block_index":-2147483649,	refused
 		"block_index":4294967296,	refused
+		"block_index":9223372036854775808,	refused
+		"block_index":-9223372036854775809,	refused
 		"block_index":18446744073709551616,	refused
 		"block_index":null,"block_index":1,	refused
 		"block_index":1,"block_index":null,	same
@@ -3266,7 +4251,11 @@ BinfoHeader/one
 		"height":1.0,	same
 		"height":-1,	refused
 		"height":0.5,	refused
+		"height":2147483648,	kept
+		"height":-2147483649,	refused
 		"height":4294967296,	refused
+		"height":9223372036854775808,	refused
+		"height":-9223372036854775809,	refused
 		"height":18446744073709551616,	refused
 	,"txIndexes":[5,"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210"]
 			refused
@@ -3274,6 +4263,20 @@ BinfoHeader/one
 		,"txIndexes":{}	refused
 		,"txIndexes":[null]	refused
 		,"txIndexes":[]	kept
+	[5
+		[null	refused
+		["1"	refused
+		[1.0	= [1
+		[-1	refused
+		[0.5	refused
+		[2147483648	kept
+		[-2147483649	refused
+		[4294967296	kept
+		[9223372036854775808	kept
+		[-9223372036854775809	refused
+		[18446744073709551616	refused
+	0"
+		0",	refused
 	}
 		} x	refused
 			refused
@@ -3330,7 +4333,11 @@ Balance.btc/p2pkh
 		"confirmed":1.0,	same
 		"confirmed":-1,	refused
 		"confirmed":0.5,	refused
+		"confirmed":2147483648,	kept
+		"confirmed":-2147483649,	refused
 		"confirmed":4294967296,	kept
+		"confirmed":9223372036854775808,	kept
+		"confirmed":-9223372036854775809,	refused
 		"confirmed":18446744073709551616,	refused
 		"confirmed":null,"confirmed":1,	refused
 		"confirmed":1,"confirmed":null,	same
@@ -3339,6 +4346,76 @@ Balance.btc/p2pkh
 		"confirmed":1,"new":[{"a":1}],	same
 		"confirmed":1,"new":[1,],	refused
 		"confirmed":1,,	refused
+		"confirmed":1,"new":"\ud83d",	refused
+		"confirmed":1,"new":"\ude00\ud83d",	refused
+		"confirmed":1,"new":"\x41",	refused
+		"confirmed":1,"new":"\u12",	refused
+		"confirmed":1,"new":"%01",	refused
+		"confirmed":1,"new":"%ff",	refused
+		"confirmed":1,"new":"%c0%80",	refused
+		"confirmed":1,"new":"%ed%a0%80",	refused
+		"confirmed":1,"new":01,	refused
+		"confirmed":1,"new":1.,	refused
+		"confirmed":1,"new":-,	refused
+		"confirmed":1,"new":1e1000000000,	same
+		"confirmed":1,"new":-1e-1000000000,	same
+		"confirmed":1,"new":9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999,	same
+		"confirmed":1,"new":1 2,	refused
+		"confirmed":1,"new":tru,	refused
+		"confirmed":1,"new":truex,	refused
+		"confirmed":1,"new":NaN,	refused
+		"confirmed":1,"new":,	refused
+		"confirmed":1,"new":[1 2],	refused
+		"confirmed":1,"new":[01],	refused
+		"confirmed":1,"new":{"a":1,},	refused
+		"confirmed":1,"new":{"a"},	refused
+		"confirmed":1,"new":{"a":},	refused
+		"confirmed":1,"new":{"a" 1},	refused
+		"confirmed":1,"new":{,},	refused
+		"confirmed":1,"new":{1:2},	refused
+		"confirmed":1,"new":{"a":{"b":["%01"]}},	refused
+		"confirmed":1,"new":{"\ud83d":1},	refused
+		"confirmed":1,"new":{"a":1,"a":2},	same
+		"confirmed":1,"new":[},	refused
+		"confirmed":1,"new":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],	same
+		"confirmed":1,"new":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":1}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}},	same
+		"confirmed":1,"new":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[,	refused
+		"confirmed":1,"":1,	same
+		"confirmed":1,"\u0041":1,	same
+		"confirmed":1,"\"\\\/\b\f\n\r\t":1,	same
+		"confirmed":1,"\u00e9\u00E9":1,	same
+		"confirmed":1,"\ud83d\ude00":1,	same
+		"confirmed":1,"\ud83d":1,	refused
+		"confirmed":1,"\ude00":1,	refused
+		"confirmed":1,"\ud83dx":1,	refused
+		"confirmed":1,"\ud83d\u0041":1,	refused
+		"confirmed":1,"\ude00\ud83d":1,	refused
+		"confirmed":1,"\u0000":1,	same
+		"confirmed":1,"\u12":1,	refused
+		"confirmed":1,"\u12g4":1,	refused
+		"confirmed":1,"\x41":1,	refused
+		"confirmed":1,"\U0041":1,	refused
+		"confirmed":1,"\'":1,	refused
+		"confirmed":1,"\":1,	refused
+		"confirmed":1,"%01":1,	refused
+		"confirmed":1,"%09":1,	refused
+		"confirmed":1,"%0a":1,	refused
+		"confirmed":1,"%00":1,	refused
+		"confirmed":1,"%7f":1,	same
+		"confirmed":1,"é 😀":1,	same
+		"confirmed":1,"%ff":1,	refused
+		"confirmed":1,"%c3":1,	refused
+		"confirmed":1,"%c0%80":1,	refused
+		"confirmed":1,"%ed%a0%80":1,	refused
+		"confirmed":1,"%f4%90%80%80":1,	refused
+		"confirmed":1,"%f0%9f%98":1,	refused
+		"confirmed":1,'a':1,	refused
+		"confirmed":1,a:1,	refused
+		"confirmed":1,1:1,	refused
+		"confirmed":1,true:1,	refused
+		"confirmed":1,null:1,	refused
+		"confirmed":1,[]:1,	refused
+		"confirmed":1,["a"]:1,	refused
 	"unconfirmed":2,
 			refused
 		"unconfirmed":null,	refused
@@ -3346,7 +4423,11 @@ Balance.btc/p2pkh
 		"unconfirmed":1.0,	= "unconfirmed":1,
 		"unconfirmed":-1,	refused
 		"unconfirmed":0.5,	refused
+		"unconfirmed":2147483648,	kept
+		"unconfirmed":-2147483649,	refused
 		"unconfirmed":4294967296,	kept
+		"unconfirmed":9223372036854775808,	kept
+		"unconfirmed":-9223372036854775809,	refused
 		"unconfirmed":18446744073709551616,	refused
 	"utxo":3,
 			refused
@@ -3355,7 +4436,11 @@ Balance.btc/p2pkh
 		"utxo":1.0,	= "utxo":1,
 		"utxo":-1,	refused
 		"utxo":0.5,	refused
+		"utxo":2147483648,	kept
+		"utxo":-2147483649,	refused
 		"utxo":4294967296,	kept
+		"utxo":9223372036854775808,	kept
+		"utxo":-9223372036854775809,	refused
 		"utxo":18446744073709551616,	refused
 	"txs":4,
 			refused
@@ -3364,7 +4449,11 @@ Balance.btc/p2pkh
 		"txs":1.0,	= "txs":1,
 		"txs":-1,	refused
 		"txs":0.5,	refused
+		"txs":2147483648,	kept
+		"txs":-2147483649,	refused
 		"txs":4294967296,	kept
+		"txs":9223372036854775808,	kept
+		"txs":-9223372036854775809,	refused
 		"txs":18446744073709551616,	refused
 	,"received":5
 			refused
@@ -3373,7 +4462,11 @@ Balance.btc/p2pkh
 		,"received":1.0	= ,"received":1
 		,"received":-1	refused
 		,"received":0.5	refused
+		,"received":2147483648	kept
+		,"received":-2147483649	refused
 		,"received":4294967296	kept
+		,"received":9223372036854775808	kept
+		,"received":-9223372036854775809	refused
 		,"received":18446744073709551616	refused
 	}
 		} x	refused
@@ -3447,7 +4540,11 @@ TokenBalance.btc/one
 		"nfts":1.0,	= "nfts":1,
 		"nfts":-1,	refused
 		"nfts":0.5,	refused
+		"nfts":2147483648,	kept
+		"nfts":-2147483649,	refused
 		"nfts":4294967296,	kept
+		"nfts":9223372036854775808,	kept
+		"nfts":-9223372036854775809,	refused
 		"nfts":18446744073709551616,	refused
 		"nfts":null,"nfts":3,	refused
 		"nfts":3,"nfts":null,	same
@@ -3463,7 +4560,11 @@ TokenBalance.btc/one
 		"utxo":1.0,	= "utxo":1,
 		"utxo":-1,	refused
 		"utxo":0.5,	refused
+		"utxo":2147483648,	kept
+		"utxo":-2147483649,	refused
 		"utxo":4294967296,	kept
+		"utxo":9223372036854775808,	kept
+		"utxo":-9223372036854775809,	refused
 		"utxo":18446744073709551616,	refused
 	"txs":5,
 			refused
@@ -3472,7 +4573,11 @@ TokenBalance.btc/one
 		"txs":1.0,	= "txs":1,
 		"txs":-1,	refused
 		"txs":0.5,	refused
+		"txs":2147483648,	kept
+		"txs":-2147483649,	refused
 		"txs":4294967296,	kept
+		"txs":9223372036854775808,	kept
+		"txs":-9223372036854775809,	refused
 		"txs":18446744073709551616,	refused
 	,"received":"6"
 			refused
@@ -3525,7 +4630,11 @@ Unspent.btc/one
 		"index":1.0,	= "index":1,
 		"index":-1,	refused
 		"index":0.5,	refused
+		"index":2147483648,	kept
+		"index":-2147483649,	refused
 		"index":4294967296,	refused
+		"index":9223372036854775808,	refused
+		"index":-9223372036854775809,	refused
 		"index":18446744073709551616,	refused
 		"index":null,"index":3,	refused
 		"index":3,"index":null,	same
@@ -3552,7 +4661,11 @@ Unspent.btc/one
 		,"value":1.0	= ,"value":1
 		,"value":-1	refused
 		,"value":0.5	refused
+		,"value":2147483648	kept
+		,"value":-2147483649	refused
 		,"value":4294967296	kept
+		,"value":9223372036854775808	kept
+		,"value":-9223372036854775809	refused
 		,"value":18446744073709551616	refused
 	4}
 		4} x	refused
@@ -3588,12 +4701,61 @@ Unspent.btc/script-mutable
 		null	refused
 		[]	refused
 		{"value":4,"pkscript":"ef1032547698badcfeefcdab8967452301ffeeddccbbaa99887766554433221100610200ff76a914000102030405060708090a0b0c0d0e0f1011121388ac","index":3,"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","block":{"height":1,"position":2},"address":null}	same
+Unspent-list.btc/two
+	[
+		[null,	refused
+	[{"address":"112D2adLM3UKy4Z4giRbReR6gjWuvHUqB","block":{"height":1,"position":2},"txid":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","index":3,"pkscript":"01","value":4}
+		[null	refused
+	":4},
+		":4},,	refused
+	]
+		] x	refused
+			refused
+	
+			refused
+		null	refused
+		{}	refused
 BlockData.btc/small
 	"hash":"d16dd01bf8dc2eb0ee8b30d124475f040987a3dd9a191973b0f9d701265719a7",
 			same
 		"hash":null,	same
 		"hash":1,	same
 		"hash":"",	same
+		"hash":"\ud83d",	refused
+		"hash":"\ude00\ud83d",	refused
+		"hash":"\x41",	refused
+		"hash":"\u12",	refused
+		"hash":"%01",	refused
+		"hash":"%ff",	refused
+		"hash":"%c0%80",	refused
+		"hash":"%ed%a0%80",	refused
+		"hash":01,	refused
+		"hash":1.,	refused
+		"hash":-,	refused
+		"hash":1e1000000000,	same
+		"hash":-1e-1000000000,	same
+		"hash":9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999,	same
+		"hash":1 2,	refused
+		"hash":tru,	refused
+		"hash":truex,	refused
+		"hash":NaN,	refused
+		"hash":,	refused
+		"hash":[1,],	refused
+		"hash":[1 2],	refused
+		"hash":[01],	refused
+		"hash":{"a":1,},	refused
+		"hash":{"a"},	refused
+		"hash":{"a":},	refused
+		"hash":{"a" 1},	refused
+		"hash":{,},	refused
+		"hash":{1:2},	refused
+		"hash":{"a":{"b":["%01"]}},	refused
+		"hash":{"\ud83d":1},	refused
+		"hash":{"a":1,"a":2},	same
+		"hash":[},	refused
+		"hash":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],	same
+		"hash":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":1}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}},	same
+		"hash":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[,	refused
 	"d
 		"\u0064	same
 		"D	same
@@ -3608,7 +4770,11 @@ BlockData.btc/small
 		"height":1.0,	same
 		"height":-1,	refused
 		"height":0.5,	refused
+		"height":2147483648,	kept
+		"height":-2147483649,	refused
 		"height":4294967296,	refused
+		"height":9223372036854775808,	refused
+		"height":-9223372036854775809,	refused
 		"height":18446744073709551616,	refused
 		"height":null,"height":1,	refused
 		"height":1,"height":null,	same
@@ -3643,7 +4809,11 @@ BlockData.btc/small
 		"time":1.0,	: {"hash":"40cf6ee5aa33844d4f6e3cfa343fd06273dc7bb7c890a61f8dc0ba179b910684","height":1,"mainchain":true,"previous":"000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f","time":1,"version":1,"bits":486604799,"nonce":2573394689,"size":215,"tx":["4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b"],"merkle":"4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b","subsidy":50,"fees":0,"outputs":50,"work":8590065666,"weight":860}
 		"time":-1,	refused
 		"time":0.5,	refused
+		"time":2147483648,	: {"hash":"353cb80cb38a9a70fa68af29d07188756c3d7a6eb705bfb68dfe6520ebe08a12","height":1,"mainchain":true,"previous":"000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f","time":2147483648,"version":1,"bits":486604799,"nonce":2573394689,"size":215,"tx":["4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b"],"merkle":"4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b","subsidy":50,"fees":0,"outputs":50,"work":8590065666,"weight":860}
+		"time":-2147483649,	refused
 		"time":4294967296,	refused
+		"time":9223372036854775808,	refused
+		"time":-9223372036854775809,	refused
 		"time":18446744073709551616,	refused
 	"version":1,
 			refused
@@ -3652,7 +4822,11 @@ BlockData.btc/small
 		"version":1.0,	same
 		"version":-1,	refused
 		"version":0.5,	refused
+		"version":2147483648,	: {"hash":"63f98df3e0b00988f36ac2b30ff1c24d02c85e13482928f4f11bf3dcd15cd22d","height":1,"mainchain":true,"previous":"000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f","time":1231469665,"version":2147483648,"bits":486604799,"nonce":2573394689,"size":215,"tx":["4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b"],"merkle":"4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b","subsidy":50,"fees":0,"outputs":50,"work":8590065666,"weight":860}
+		"version":-2147483649,	refused
 		"version":4294967296,	refused
+		"version":9223372036854775808,	refused
+		"version":-9223372036854775809,	refused
 		"version":18446744073709551616,	refused
 	"bits":486604799,
 			refused
@@ -3661,7 +4835,11 @@ BlockData.btc/small
 		"bits":1.0,	: {"hash":"55a2d3d42345f6b03e6ce30c8a8df53bc33b7a657cc437dbdf1a0d6460ff3f92","height":1,"mainchain":true,"previous":"000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f","time":1231469665,"version":1,"bits":1,"nonce":2573394689,"size":215,"tx":["4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b"],"merkle":"4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b","subsidy":50,"fees":0,"outputs":50,"work":8590065666,"weight":860}
 		"bits":-1,	refused
 		"bits":0.5,	refused
+		"bits":2147483648,	: {"hash":"878738734ac5e9adc2912eb38fc18a29ccdab9038824174a0f23e831ed68124c","height":1,"mainchain":true,"previous":"000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f","time":1231469665,"version":1,"bits":2147483648,"nonce":2573394689,"size":215,"tx":["4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b"],"merkle":"4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b","subsidy":50,"fees":0,"outputs":50,"work":8590065666,"weight":860}
+		"bits":-2147483649,	refused
 		"bits":4294967296,	refused
+		"bits":9223372036854775808,	refused
+		"bits":-9223372036854775809,	refused
 		"bits":18446744073709551616,	refused
 	"nonce":2573394689,
 			refused
@@ -3670,7 +4848,11 @@ BlockData.btc/small
 		"nonce":1.0,	: {"hash":"16f41fe1aef1dec0cc97d6a7e838ef8cbf8c30c5c13031a66819a67d809b2c00","height":1,"mainchain":true,"previous":"000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f","time":1231469665,"version":1,"bits":486604799,"nonce":1,"size":215,"tx":["4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b"],"merkle":"4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b","subsidy":50,"fees":0,"outputs":50,"work":8590065666,"weight":860}
 		"nonce":-1,	refused
 		"nonce":0.5,	refused
+		"nonce":2147483648,	: {"hash":"9968b9c0acdaa23db2d38d9c252ea82bad2daf81f8d6407df737921cc3a4f5e8","height":1,"mainchain":true,"previous":"000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f","time":1231469665,"version":1,"bits":486604799,"nonce":2147483648,"size":215,"tx":["4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b"],"merkle":"4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b","subsidy":50,"fees":0,"outputs":50,"work":8590065666,"weight":860}
+		"nonce":-2147483649,	refused
 		"nonce":4294967296,	refused
+		"nonce":9223372036854775808,	refused
+		"nonce":-9223372036854775809,	refused
 		"nonce":18446744073709551616,	refused
 	"size":215,
 			refused
@@ -3679,7 +4861,11 @@ BlockData.btc/small
 		"size":1.0,	= "size":1,
 		"size":-1,	refused
 		"size":0.5,	refused
+		"size":2147483648,	kept
+		"size":-2147483649,	refused
 		"size":4294967296,	refused
+		"size":9223372036854775808,	refused
+		"size":-9223372036854775809,	refused
 		"size":18446744073709551616,	refused
 	"tx":["4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b"],
 			refused
@@ -3687,6 +4873,21 @@ BlockData.btc/small
 		"tx":{},	refused
 		"tx":[null],	refused
 		"tx":[],	kept
+	["4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b"
+		[null	refused
+		[1	refused
+		[""	refused
+	["4
+		["\u0034	same
+	da33b"]
+		da33"]	refused
+		da33g"]	refused
+	a33b"]
+		a33b00"]	refused
+	["4a
+		["4A	same
+	33b"]
+		33b",]	refused
 	"merkle":"4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b",
 			refused
 		"merkle":null,	refused
@@ -3708,7 +4909,11 @@ BlockData.btc/small
 		"subsidy":1.0,	= "subsidy":1,
 		"subsidy":-1,	refused
 		"subsidy":0.5,	refused
+		"subsidy":2147483648,	kept
+		"subsidy":-2147483649,	refused
 		"subsidy":4294967296,	kept
+		"subsidy":9223372036854775808,	kept
+		"subsidy":-9223372036854775809,	refused
 		"subsidy":18446744073709551616,	refused
 	"fees":0,
 			refused
@@ -3717,7 +4922,11 @@ BlockData.btc/small
 		"fees":1.0,	= "fees":1,
 		"fees":-1,	refused
 		"fees":0.5,	refused
+		"fees":2147483648,	kept
+		"fees":-2147483649,	refused
 		"fees":4294967296,	kept
+		"fees":9223372036854775808,	kept
+		"fees":-9223372036854775809,	refused
 		"fees":18446744073709551616,	refused
 	"outputs":50,
 			refused
@@ -3726,7 +4935,11 @@ BlockData.btc/small
 		"outputs":1.0,	= "outputs":1,
 		"outputs":-1,	refused
 		"outputs":0.5,	refused
+		"outputs":2147483648,	kept
+		"outputs":-2147483649,	refused
 		"outputs":4294967296,	kept
+		"outputs":9223372036854775808,	kept
+		"outputs":-9223372036854775809,	refused
 		"outputs":18446744073709551616,	refused
 	"work":8590065666,
 			refused
@@ -3735,7 +4948,11 @@ BlockData.btc/small
 		"work":1.0,	= "work":1,
 		"work":-1,	kept
 		"work":0.5,	refused
+		"work":2147483648,	kept
+		"work":-2147483649,	kept
 		"work":4294967296,	kept
+		"work":9223372036854775808,	kept
+		"work":-9223372036854775809,	kept
 		"work":18446744073709551616,	kept
 		"work":0,	kept
 		"work":-0,	= "work":0,
@@ -3775,9 +4992,7 @@ BlockData.btc/small
 		"work":65536,	kept
 		"work":4294967295,	kept
 		"work":9223372036854775807,	kept
-		"work":9223372036854775808,	kept
 		"work":-9223372036854775808,	kept
-		"work":-9223372036854775809,	kept
 		"work":18446744073709551615,	kept
 		"work":9007199254740993,	kept
 		"work":0.1,	refused
@@ -3805,7 +5020,11 @@ BlockData.btc/small
 		,"weight":1.0	= ,"weight":1
 		,"weight":-1	refused
 		,"weight":0.5	refused
+		,"weight":2147483648	kept
+		,"weight":-2147483649	refused
 		,"weight":4294967296	refused
+		,"weight":9223372036854775808	refused
+		,"weight":-9223372036854775809	refused
 		,"weight":18446744073709551616	refused
 	}
 		} x	refused
@@ -3842,7 +5061,11 @@ StoreInput.btc/spend
 		"output":1.0,	same
 		"output":-1,	refused
 		"output":0.5,	refused
+		"output":2147483648,	kept
+		"output":-2147483649,	refused
 		"output":4294967296,	refused
+		"output":9223372036854775808,	refused
+		"output":-9223372036854775809,	refused
 		"output":18446744073709551616,	refused
 		"output":null,"output":1,	refused
 		"output":1,"output":null,	same
@@ -3869,7 +5092,11 @@ StoreInput.btc/spend
 		"sequence":1.0,	= "sequence":1,
 		"sequence":-1,	refused
 		"sequence":0.5,	refused
+		"sequence":2147483648,	kept
+		"sequence":-2147483649,	refused
 		"sequence":4294967296,	refused
+		"sequence":9223372036854775808,	refused
+		"sequence":-9223372036854775809,	refused
 		"sequence":18446744073709551616,	refused
 	"pkscript":"02",
 			refused
@@ -3889,7 +5116,11 @@ StoreInput.btc/spend
 		"value":1.0,	= "value":1,
 		"value":-1,	refused
 		"value":0.5,	refused
+		"value":2147483648,	kept
+		"value":-2147483649,	refused
 		"value":4294967296,	kept
+		"value":9223372036854775808,	kept
+		"value":-9223372036854775809,	refused
 		"value":18446744073709551616,	refused
 	"address":"112D2adLM3UKy4Z4giRbReR6gjWuvHUqB",
 			refused
@@ -3938,7 +5169,11 @@ StoreInput.btc/coinbase
 		"output":1.0,	= "output":1,
 		"output":-1,	refused
 		"output":0.5,	refused
+		"output":2147483648,	kept
+		"output":-2147483649,	refused
 		"output":4294967296,	refused
+		"output":9223372036854775808,	refused
+		"output":-9223372036854775809,	refused
 		"output":18446744073709551616,	refused
 	"sigscript":"04ff",
 			refused
@@ -3960,7 +5195,11 @@ StoreInput.btc/coinbase
 		"sequence":1.0,	= "sequence":1,
 		"sequence":-1,	refused
 		"sequence":0.5,	refused
+		"sequence":2147483648,	kept
+		"sequence":-2147483649,	refused
 		"sequence":4294967296,	refused
+		"sequence":9223372036854775808,	refused
+		"sequence":-9223372036854775809,	refused
 		"sequence":18446744073709551616,	refused
 	"pkscript":null,
 			same
@@ -3985,6 +5224,79 @@ StoreInput.btc/coinbase
 		null	refused
 		[]	refused
 		{"witness":[],"address":null,"value":null,"pkscript":null,"sequence":4294967295,"sigscript":"04ff","output":4294967295,"txid":"0000000000000000000000000000000000000000000000000000000000000000","coinbase":true}	same
+StoreInput.btc/coinbase-witness
+	"sigscript":"",
+			refused
+		"sigscript":null,	refused
+		"sigscript":1,	refused
+	"sequence":0,
+			refused
+		"sequence":null,	refused
+		"sequence":"1",	refused
+		"sequence":1.0,	= "sequence":1,
+		"sequence":-1,	refused
+		"sequence":0.5,	refused
+		"sequence":2147483648,	kept
+		"sequence":-2147483649,	refused
+		"sequence":4294967296,	refused
+		"sequence":9223372036854775808,	refused
+		"sequence":-9223372036854775809,	refused
+		"sequence":18446744073709551616,	refused
+		"sequence":null,"sequence":0,	refused
+		"sequence":0,"sequence":null,	same
+		"\u0073equence":0,	same
+		 %09"sequence" %0d%0a: 0 ,	same
+		"sequence":0,"new":[{"a":1}],	same
+		"sequence":0,"new":[1,],	refused
+		"sequence":0,,	refused
+	,"witness":["0000000000000000000000000000000000000000000000000000000000000000"]
+			refused
+		,"witness":null	refused
+		,"witness":{}	refused
+		,"witness":[null]	refused
+		,"witness":[]	kept
+	["0000000000000000000000000000000000000000000000000000000000000000"
+		[null	refused
+		[1	refused
+		[""	kept
+	["0
+		["\u0030	same
+	00000"]
+		0000"]	refused
+		0000g"]	refused
+	0000"]
+		000000"]	kept
+	000"]
+		000",]	refused
+	}
+		} x	refused
+			refused
+	
+			refused
+		null	refused
+		[]	refused
+		{"witness":["0000000000000000000000000000000000000000000000000000000000000000"],"address":null,"value":null,"pkscript":null,"sequence":0,"sigscript":"","output":4294967295,"txid":"0000000000000000000000000000000000000000000000000000000000000000","coinbase":true}	same
+StoreInput.btc/script-mutable
+	"pkscript":"ef1032547698badcfeefcdab8967452301ffeeddccbbaa99887766554433221100610200ff76a914000102030405060708090a0b0c0d0e0f1011121388ac",
+			refused
+		"pkscript":null,	refused
+		"pkscript":1,	refused
+		"pkscript":"",	kept
+	"e
+		"\u0065	same
+		"E	same
+	ac
+		a	refused
+		ag	refused
+		ac00	kept
+	}
+		} x	refused
+			refused
+	
+			refused
+		null	refused
+		[]	refused
+		{"witness":[],"address":"112D2adLM3UKy4Z4giRbReR6gjWuvHUqB","value":9,"pkscript":"ef1032547698badcfeefcdab8967452301ffeeddccbbaa99887766554433221100610200ff76a914000102030405060708090a0b0c0d0e0f1011121388ac","sequence":5,"sigscript":"01","output":1,"txid":"4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b","coinbase":false}	same
 StoreOutput.btc/one
 	"address":"112D2adLM3UKy4Z4giRbReR6gjWuvHUqB",
 			refused
@@ -4011,7 +5323,11 @@ StoreOutput.btc/one
 		"value":1.0,	same
 		"value":-1,	refused
 		"value":0.5,	refused
+		"value":2147483648,	kept
+		"value":-2147483649,	refused
 		"value":4294967296,	kept
+		"value":9223372036854775808,	kept
+		"value":-9223372036854775809,	refused
 		"value":18446744073709551616,	refused
 		"value":null,"value":1,	refused
 		"value":1,"value":null,	same
@@ -4026,6 +5342,41 @@ StoreOutput.btc/one
 		"spent":1,	same
 		"spent":"true",	same
 		"spent":false,	same
+		"spent":"\ud83d",	refused
+		"spent":"\ude00\ud83d",	refused
+		"spent":"\x41",	refused
+		"spent":"\u12",	refused
+		"spent":"%01",	refused
+		"spent":"%ff",	refused
+		"spent":"%c0%80",	refused
+		"spent":"%ed%a0%80",	refused
+		"spent":01,	refused
+		"spent":1.,	refused
+		"spent":-,	refused
+		"spent":1e1000000000,	same
+		"spent":-1e-1000000000,	same
+		"spent":9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999,	same
+		"spent":1 2,	refused
+		"spent":tru,	refused
+		"spent":truex,	refused
+		"spent":NaN,	refused
+		"spent":,	refused
+		"spent":[1,],	refused
+		"spent":[1 2],	refused
+		"spent":[01],	refused
+		"spent":{"a":1,},	refused
+		"spent":{"a"},	refused
+		"spent":{"a":},	refused
+		"spent":{"a" 1},	refused
+		"spent":{,},	refused
+		"spent":{1:2},	refused
+		"spent":{"a":{"b":["%01"]}},	refused
+		"spent":{"\ud83d":1},	refused
+		"spent":{"a":1,"a":2},	same
+		"spent":[},	refused
+		"spent":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],	same
+		"spent":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":1}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}},	same
+		"spent":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[,	refused
 	,"spender":{"txid":"4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b","input":7}
 			refused
 		,"spender":null	: {"address":"112D2adLM3UKy4Z4giRbReR6gjWuvHUqB","pkscript":"0102","value":1,"spent":false,"spender":null}
@@ -4060,7 +5411,11 @@ Transaction.btc/small
 		"size":1.0,	= "size":1,
 		"size":-1,	refused
 		"size":0.5,	refused
+		"size":2147483648,	kept
+		"size":-2147483649,	refused
 		"size":4294967296,	refused
+		"size":9223372036854775808,	refused
+		"size":-9223372036854775809,	refused
 		"size":18446744073709551616,	refused
 	"version":2,
 			refused
@@ -4069,7 +5424,11 @@ Transaction.btc/small
 		"version":1.0,	= "version":1,
 		"version":-1,	refused
 		"version":0.5,	refused
+		"version":2147483648,	kept
+		"version":-2147483649,	refused
 		"version":4294967296,	refused
+		"version":9223372036854775808,	refused
+		"version":-9223372036854775809,	refused
 		"version":18446744073709551616,	refused
 		"version":null,"version":2,	refused
 		"version":2,"version":null,	same
@@ -4085,7 +5444,11 @@ Transaction.btc/small
 		"locktime":1.0,	= "locktime":1,
 		"locktime":-1,	refused
 		"locktime":0.5,	refused
+		"locktime":2147483648,	kept
+		"locktime":-2147483649,	refused
 		"locktime":4294967296,	refused
+		"locktime":9223372036854775808,	refused
+		"locktime":-9223372036854775809,	refused
 		"locktime":18446744073709551616,	refused
 	"fee":8,
 			refused
@@ -4094,7 +5457,11 @@ Transaction.btc/small
 		"fee":1.0,	= "fee":1,
 		"fee":-1,	refused
 		"fee":0.5,	refused
+		"fee":2147483648,	kept
+		"fee":-2147483649,	refused
 		"fee":4294967296,	kept
+		"fee":9223372036854775808,	kept
+		"fee":-9223372036854775809,	refused
 		"fee":18446744073709551616,	refused
 	"inputs":[{"coinbase":false,"txid":"4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b","output":1,"sigscript":"01","sequence":5,"pkscript":"02","value":9,"address":"112D2adLM3UKy4Z4giRbReR6gjWuvHUqB","witness":[]}],
 			refused
@@ -4126,7 +5493,11 @@ Transaction.btc/small
 		"time":1.0,	= "time":1,
 		"time":-1,	refused
 		"time":0.5,	refused
+		"time":2147483648,	kept
+		"time":-2147483649,	refused
 		"time":4294967296,	kept
+		"time":9223372036854775808,	kept
+		"time":-9223372036854775809,	refused
 		"time":18446744073709551616,	refused
 	"rbf":false,
 			refused
@@ -4141,7 +5512,11 @@ Transaction.btc/small
 		,"weight":1.0	= ,"weight":1
 		,"weight":-1	refused
 		,"weight":0.5	refused
+		,"weight":2147483648	kept
+		,"weight":-2147483649	refused
 		,"weight":4294967296	refused
+		,"weight":9223372036854775808	refused
+		,"weight":-9223372036854775809	refused
 		,"weight":18446744073709551616	refused
 	00}
 		00} x	refused
@@ -4173,6 +5548,20 @@ XPubBal.btc/one
 		"path":[0,5],"new":[{"a":1}],	same
 		"path":[0,5],"new":[1,],	refused
 		"path":[0,5],,	refused
+	0
+		null	refused
+		"1"	refused
+		1.0	= 1
+		-1	refused
+		0.5	refused
+		2147483648	kept
+		-2147483649	refused
+		4294967296	refused
+		9223372036854775808	refused
+		-9223372036854775809	refused
+		18446744073709551616	refused
+	,5
+		,5,	refused
 	,"balance":{"address":"112D2adLM3UKy4Z4giRbReR6gjWuvHUqB","confirmed":1,"unconfirmed":2,"utxo":3,"txs":4,"received":5}
 			refused
 		,"balance":null	refused
@@ -4205,6 +5594,20 @@ XPubUnspent.btc/one
 		,"path":[1,2],"new":[{"a":1}]	same
 		,"path":[1,2],"new":[1,]	refused
 		,"path":[1,2],	refused
+	[1
+		[null	refused
+		["1"	refused
+		[1.0	same
+		[-1	refused
+		[0.5	refused
+		[2147483648	kept
+		[-2147483649	refused
+		[4294967296	refused
+		[9223372036854775808	refused
+		[-9223372036854775809	refused
+		[18446744073709551616	refused
+	,2
+		,2,	refused
 	]}
 		]} x	refused
 		]	refused
@@ -4241,6 +5644,14 @@ EventCommand.btc/watch
 		,"addresses":{}	refused
 		,"addresses":[null]	refused
 		,"addresses":[]	kept
+	"112D2adLM3UKy4Z4giRbReR6gjWuvHUqB"
+		null	refused
+		1	refused
+		""	refused
+	"1
+		"\u0031	same
+	B"
+		B",	refused
 	}
 		} x	refused
 			refused
@@ -4290,7 +5701,11 @@ EventCommand.btc/filterload
 		"functions":1.0,	= "functions":1,
 		"functions":-1,	refused
 		"functions":0.5,	refused
+		"functions":2147483648,	refused
+		"functions":-2147483649,	refused
 		"functions":4294967296,	refused
+		"functions":9223372036854775808,	refused
+		"functions":-9223372036854775809,	refused
 		"functions":18446744073709551616,	refused
 	"tweak":5,
 			refused
@@ -4299,7 +5714,11 @@ EventCommand.btc/filterload
 		"tweak":1.0,	= "tweak":1,
 		"tweak":-1,	refused
 		"tweak":0.5,	refused
+		"tweak":2147483648,	kept
+		"tweak":-2147483649,	refused
 		"tweak":4294967296,	refused
+		"tweak":9223372036854775808,	refused
+		"tweak":-9223372036854775809,	refused
 		"tweak":18446744073709551616,	refused
 		"tweak":null,"tweak":5,	refused
 		"tweak":5,"tweak":null,	same
@@ -4315,7 +5734,11 @@ EventCommand.btc/filterload
 		,"flags":1.0	same
 		,"flags":-1	refused
 		,"flags":0.5	refused
+		,"flags":2147483648	refused
+		,"flags":-2147483649	refused
 		,"flags":4294967296	refused
+		,"flags":9223372036854775808	refused
+		,"flags":-9223372036854775809	refused
 		,"flags":18446744073709551616	refused
 	}
 		} x	refused
@@ -4556,6 +5979,41 @@ Unspent.bch/one
 		,"token":0	same
 		,"token":"00"	same
 		,"token":{}	same
+		,"token":"\ud83d"	refused
+		,"token":"\ude00\ud83d"	refused
+		,"token":"\x41"	refused
+		,"token":"\u12"	refused
+		,"token":"%01"	refused
+		,"token":"%ff"	refused
+		,"token":"%c0%80"	refused
+		,"token":"%ed%a0%80"	refused
+		,"token":01	refused
+		,"token":1.	refused
+		,"token":-	refused
+		,"token":1e1000000000	same
+		,"token":-1e-1000000000	same
+		,"token":9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999	same
+		,"token":1 2	refused
+		,"token":tru	refused
+		,"token":truex	refused
+		,"token":NaN	refused
+		,"token":	refused
+		,"token":[1,]	refused
+		,"token":[1 2]	refused
+		,"token":[01]	refused
+		,"token":{"a":1,}	refused
+		,"token":{"a"}	refused
+		,"token":{"a":}	refused
+		,"token":{"a" 1}	refused
+		,"token":{,}	refused
+		,"token":{1:2}	refused
+		,"token":{"a":{"b":["%01"]}}	refused
+		,"token":{"\ud83d":1}	refused
+		,"token":{"a":1,"a":2}	same
+		,"token":[}	refused
+		,"token":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]	same
+		,"token":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":1}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}	same
+		,"token":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[	refused
 	
 		null	refused
 Unspent.bch/script-mutable
@@ -4581,6 +6039,41 @@ Unspent.bch/script-mutable
 		,"token":null	same
 		,"token":[]	same
 		,"token":{}	same
+		,"token":"\ud83d"	refused
+		,"token":"\ude00\ud83d"	refused
+		,"token":"\x41"	refused
+		,"token":"\u12"	refused
+		,"token":"%01"	refused
+		,"token":"%ff"	refused
+		,"token":"%c0%80"	refused
+		,"token":"%ed%a0%80"	refused
+		,"token":01	refused
+		,"token":1.	refused
+		,"token":-	refused
+		,"token":1e1000000000	same
+		,"token":-1e-1000000000	same
+		,"token":9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999	same
+		,"token":1 2	refused
+		,"token":tru	refused
+		,"token":truex	refused
+		,"token":NaN	refused
+		,"token":	refused
+		,"token":[1,]	refused
+		,"token":[1 2]	refused
+		,"token":[01]	refused
+		,"token":{"a":1,}	refused
+		,"token":{"a"}	refused
+		,"token":{"a":}	refused
+		,"token":{"a" 1}	refused
+		,"token":{,}	refused
+		,"token":{1:2}	refused
+		,"token":{"a":{"b":["%01"]}}	refused
+		,"token":{"\ud83d":1}	refused
+		,"token":{"a":1,"a":2}	same
+		,"token":[}	refused
+		,"token":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]	same
+		,"token":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":1}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}	same
+		,"token":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[	refused
 	
 		null	refused
 Unspent-list.bch/two
@@ -4619,6 +6112,41 @@ StoreInput.bch/spend
 		,"token":0	same
 		,"token":"00"	same
 		,"token":{}	same
+		,"token":"\ud83d"	refused
+		,"token":"\ude00\ud83d"	refused
+		,"token":"\x41"	refused
+		,"token":"\u12"	refused
+		,"token":"%01"	refused
+		,"token":"%ff"	refused
+		,"token":"%c0%80"	refused
+		,"token":"%ed%a0%80"	refused
+		,"token":01	refused
+		,"token":1.	refused
+		,"token":-	refused
+		,"token":1e1000000000	same
+		,"token":-1e-1000000000	same
+		,"token":9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999	same
+		,"token":1 2	refused
+		,"token":tru	refused
+		,"token":truex	refused
+		,"token":NaN	refused
+		,"token":	refused
+		,"token":[1,]	refused
+		,"token":[1 2]	refused
+		,"token":[01]	refused
+		,"token":{"a":1,}	refused
+		,"token":{"a"}	refused
+		,"token":{"a":}	refused
+		,"token":{"a" 1}	refused
+		,"token":{,}	refused
+		,"token":{1:2}	refused
+		,"token":{"a":{"b":["%01"]}}	refused
+		,"token":{"\ud83d":1}	refused
+		,"token":{"a":1,"a":2}	same
+		,"token":[}	refused
+		,"token":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]	same
+		,"token":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":1}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}	same
+		,"token":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[	refused
 	
 		null	refused
 StoreInput.bch/coinbase
@@ -4632,6 +6160,64 @@ StoreInput.bch/coinbase
 		"address":0,	same
 		"address":"00",	same
 		"address":{},	same
+	
+		null	refused
+StoreInput.bch/coinbase-witness
+	
+		null	refused
+StoreInput.bch/script-mutable
+	"pkscript":"ef1032547698badcfeefcdab8967452301ffeeddccbbaa99887766554433221100610200ff76a914000102030405060708090a0b0c0d0e0f1011121388ac",
+			refused
+		"pkscript":null,	refused
+		"pkscript":1,	refused
+		"pkscript":"",	: {"coinbase":false,"txid":"4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b","output":1,"sigscript":"01","sequence":5,"pkscript":"","value":9,"address":"bitcoincash:qqqqzqsrqszsvpcgpy9qkrqdpc83qygjzvcnueldtz","witness":[],"token":null}
+	"e
+		"\u0065	same
+		"E	same
+	ac
+		a	refused
+		ag	refused
+		ac00	kept
+	,"token":{"category":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","amount":"0","nft":{"capability":"mutable","commitment":"00ff"}}
+			same
+		,"token":null	same
+		,"token":[]	same
+		,"token":{}	same
+		,"token":"\ud83d"	refused
+		,"token":"\ude00\ud83d"	refused
+		,"token":"\x41"	refused
+		,"token":"\u12"	refused
+		,"token":"%01"	refused
+		,"token":"%ff"	refused
+		,"token":"%c0%80"	refused
+		,"token":"%ed%a0%80"	refused
+		,"token":01	refused
+		,"token":1.	refused
+		,"token":-	refused
+		,"token":1e1000000000	same
+		,"token":-1e-1000000000	same
+		,"token":9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999	same
+		,"token":1 2	refused
+		,"token":tru	refused
+		,"token":truex	refused
+		,"token":NaN	refused
+		,"token":	refused
+		,"token":[1,]	refused
+		,"token":[1 2]	refused
+		,"token":[01]	refused
+		,"token":{"a":1,}	refused
+		,"token":{"a"}	refused
+		,"token":{"a":}	refused
+		,"token":{"a" 1}	refused
+		,"token":{,}	refused
+		,"token":{1:2}	refused
+		,"token":{"a":{"b":["%01"]}}	refused
+		,"token":{"\ud83d":1}	refused
+		,"token":{"a":1,"a":2}	same
+		,"token":[}	refused
+		,"token":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]	same
+		,"token":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":1}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}	same
+		,"token":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[	refused
 	
 		null	refused
 StoreOutput.bch/one
@@ -4658,6 +6244,41 @@ StoreOutput.bch/one
 		,"token":0	same
 		,"token":"00"	same
 		,"token":{}	same
+		,"token":"\ud83d"	refused
+		,"token":"\ude00\ud83d"	refused
+		,"token":"\x41"	refused
+		,"token":"\u12"	refused
+		,"token":"%01"	refused
+		,"token":"%ff"	refused
+		,"token":"%c0%80"	refused
+		,"token":"%ed%a0%80"	refused
+		,"token":01	refused
+		,"token":1.	refused
+		,"token":-	refused
+		,"token":1e1000000000	same
+		,"token":-1e-1000000000	same
+		,"token":9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999	same
+		,"token":1 2	refused
+		,"token":tru	refused
+		,"token":truex	refused
+		,"token":NaN	refused
+		,"token":	refused
+		,"token":[1,]	refused
+		,"token":[1 2]	refused
+		,"token":[01]	refused
+		,"token":{"a":1,}	refused
+		,"token":{"a"}	refused
+		,"token":{"a":}	refused
+		,"token":{"a" 1}	refused
+		,"token":{,}	refused
+		,"token":{1:2}	refused
+		,"token":{"a":{"b":["%01"]}}	refused
+		,"token":{"\ud83d":1}	refused
+		,"token":{"a":1,"a":2}	same
+		,"token":[}	refused
+		,"token":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]	same
+		,"token":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":1}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}	same
+		,"token":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[	refused
 	
 		null	refused
 Transaction.bch/small
@@ -4668,7 +6289,11 @@ Transaction.bch/small
 		,"weight":1.0	= ,"weight":1
 		,"weight":-1	refused
 		,"weight":0.5	refused
+		,"weight":2147483648	kept
+		,"weight":-2147483649	refused
 		,"weight":4294967296	refused
+		,"weight":9223372036854775808	refused
+		,"weight":-9223372036854775809	refused
 		,"weight":18446744073709551616	refused
 	
 		null	refused
@@ -4682,6 +6307,14 @@ EventCommand.bch/watch
 		,"addresses":{}	refused
 		,"addresses":[null]	refused
 		,"addresses":[]	kept
+	"bitcoincash:qqqqzqsrqszsvpcgpy9qkrqdpc83qygjzvcnueldtz"
+		null	refused
+		1	refused
+		""	refused
+	b
+		\u0062	same
+	z"
+		z",	refused
 	
 		null	refused
 EventCommand.bch/filterload
@@ -4718,7 +6351,11 @@ BinfoBalance.btc/address
 		"final_balance":1.0,	= "final_balance":1,
 		"final_balance":-1,	refused
 		"final_balance":0.5,	refused
+		"final_balance":2147483648,	kept
+		"final_balance":-2147483649,	refused
 		"final_balance":4294967296,	kept
+		"final_balance":9223372036854775808,	kept
+		"final_balance":-9223372036854775809,	refused
 		"final_balance":18446744073709551616,	refused
 		"final_balance":null,"final_balance":4,	refused
 		"final_balance":4,"final_balance":null,	same
@@ -4734,7 +6371,11 @@ BinfoBalance.btc/address
 		"n_tx":1.0,	same
 		"n_tx":-1,	refused
 		"n_tx":0.5,	refused
+		"n_tx":2147483648,	kept
+		"n_tx":-2147483649,	refused
 		"n_tx":4294967296,	kept
+		"n_tx":9223372036854775808,	kept
+		"n_tx":-9223372036854775809,	refused
 		"n_tx":18446744073709551616,	refused
 	"total_received":2,
 			refused
@@ -4743,7 +6384,11 @@ BinfoBalance.btc/address
 		"total_received":1.0,	= "total_received":1,
 		"total_received":-1,	refused
 		"total_received":0.5,	refused
+		"total_received":2147483648,	kept
+		"total_received":-2147483649,	refused
 		"total_received":4294967296,	kept
+		"total_received":9223372036854775808,	kept
+		"total_received":-9223372036854775809,	refused
 		"total_received":18446744073709551616,	refused
 	,"total_sent":3
 			refused
@@ -4752,7 +6397,11 @@ BinfoBalance.btc/address
 		,"total_sent":1.0	= ,"total_sent":1
 		,"total_sent":-1	refused
 		,"total_sent":0.5	refused
+		,"total_sent":2147483648	kept
+		,"total_sent":-2147483649	refused
 		,"total_sent":4294967296	kept
+		,"total_sent":9223372036854775808	kept
+		,"total_sent":-9223372036854775809	refused
 		,"total_sent":18446744073709551616	refused
 	}
 		} x	refused
@@ -4777,7 +6426,11 @@ BinfoBalance.btc/xpub
 		"change_index":1.0,	= "change_index":1,
 		"change_index":-1,	refused
 		"change_index":0.5,	refused
+		"change_index":2147483648,	kept
+		"change_index":-2147483649,	refused
 		"change_index":4294967296,	refused
+		"change_index":9223372036854775808,	refused
+		"change_index":-9223372036854775809,	refused
 		"change_index":18446744073709551616,	refused
 		"change_index":null,"change_index":6,	refused
 		"change_index":6,"change_index":null,	same
@@ -4793,7 +6446,11 @@ BinfoBalance.btc/xpub
 		"account_index":1.0,	= "account_index":1,
 		"account_index":-1,	refused
 		"account_index":0.5,	refused
+		"account_index":2147483648,	kept
+		"account_index":-2147483649,	refused
 		"account_index":4294967296,	refused
+		"account_index":9223372036854775808,	refused
+		"account_index":-9223372036854775809,	refused
 		"account_index":18446744073709551616,	refused
 	}
 		} x	refused
@@ -4880,7 +6537,11 @@ BinfoRawAddr.btc/small
 		"n_tx":1.0,	= "n_tx":1,
 		"n_tx":-1,	refused
 		"n_tx":0.5,	refused
+		"n_tx":2147483648,	kept
+		"n_tx":-2147483649,	refused
 		"n_tx":4294967296,	kept
+		"n_tx":9223372036854775808,	kept
+		"n_tx":-9223372036854775809,	refused
 		"n_tx":18446744073709551616,	refused
 		"n_tx":null,"n_tx":2,	refused
 		"n_tx":2,"n_tx":null,	same
@@ -4896,7 +6557,11 @@ BinfoRawAddr.btc/small
 		"n_unredeemed":1.0,	= "n_unredeemed":1,
 		"n_unredeemed":-1,	refused
 		"n_unredeemed":0.5,	refused
+		"n_unredeemed":2147483648,	kept
+		"n_unredeemed":-2147483649,	refused
 		"n_unredeemed":4294967296,	kept
+		"n_unredeemed":9223372036854775808,	kept
+		"n_unredeemed":-9223372036854775809,	refused
 		"n_unredeemed":18446744073709551616,	refused
 	"total_received":4,
 			refused
@@ -4905,7 +6570,11 @@ BinfoRawAddr.btc/small
 		"total_received":1.0,	= "total_received":1,
 		"total_received":-1,	refused
 		"total_received":0.5,	refused
+		"total_received":2147483648,	kept
+		"total_received":-2147483649,	refused
 		"total_received":4294967296,	kept
+		"total_received":9223372036854775808,	kept
+		"total_received":-9223372036854775809,	refused
 		"total_received":18446744073709551616,	refused
 	"total_sent":5,
 			refused
@@ -4914,7 +6583,11 @@ BinfoRawAddr.btc/small
 		"total_sent":1.0,	= "total_sent":1,
 		"total_sent":-1,	kept
 		"total_sent":0.5,	refused
+		"total_sent":2147483648,	kept
+		"total_sent":-2147483649,	kept
 		"total_sent":4294967296,	kept
+		"total_sent":9223372036854775808,	refused
+		"total_sent":-9223372036854775809,	refused
 		"total_sent":18446744073709551616,	refused
 	"final_balance":1,
 			refused
@@ -4923,7 +6596,11 @@ BinfoRawAddr.btc/small
 		"final_balance":1.0,	same
 		"final_balance":-1,	refused
 		"final_balance":0.5,	refused
+		"final_balance":2147483648,	kept
+		"final_balance":-2147483649,	refused
 		"final_balance":4294967296,	kept
+		"final_balance":9223372036854775808,	kept
+		"final_balance":-9223372036854775809,	refused
 		"final_balance":18446744073709551616,	refused
 	,"txs":[]
 			refused
@@ -4965,7 +6642,11 @@ BinfoRawAddr.btc/xpub
 		"n_tx":1.0,	= "n_tx":1,
 		"n_tx":-1,	refused
 		"n_tx":0.5,	refused
+		"n_tx":2147483648,	kept
+		"n_tx":-2147483649,	refused
 		"n_tx":4294967296,	kept
+		"n_tx":9223372036854775808,	kept
+		"n_tx":-9223372036854775809,	refused
 		"n_tx":18446744073709551616,	refused
 	"n_unredeemed":18446744073709551615,
 			refused
@@ -4974,7 +6655,11 @@ BinfoRawAddr.btc/xpub
 		"n_unredeemed":1.0,	= "n_unredeemed":1,
 		"n_unredeemed":-1,	refused
 		"n_unredeemed":0.5,	refused
+		"n_unredeemed":2147483648,	kept
+		"n_unredeemed":-2147483649,	refused
 		"n_unredeemed":4294967296,	kept
+		"n_unredeemed":9223372036854775808,	kept
+		"n_unredeemed":-9223372036854775809,	refused
 		"n_unredeemed":18446744073709551616,	refused
 	"total_received":18446744073709551615,
 			refused
@@ -4983,7 +6668,11 @@ BinfoRawAddr.btc/xpub
 		"total_received":1.0,	= "total_received":1,
 		"total_received":-1,	refused
 		"total_received":0.5,	refused
+		"total_received":2147483648,	kept
+		"total_received":-2147483649,	refused
 		"total_received":4294967296,	kept
+		"total_received":9223372036854775808,	kept
+		"total_received":-9223372036854775809,	refused
 		"total_received":18446744073709551616,	refused
 	"total_sent":-9223372036854775808,
 			refused
@@ -4992,7 +6681,11 @@ BinfoRawAddr.btc/xpub
 		"total_sent":1.0,	= "total_sent":1,
 		"total_sent":-1,	kept
 		"total_sent":0.5,	refused
+		"total_sent":2147483648,	kept
+		"total_sent":-2147483649,	kept
 		"total_sent":4294967296,	kept
+		"total_sent":9223372036854775808,	refused
+		"total_sent":-9223372036854775809,	refused
 		"total_sent":18446744073709551616,	refused
 	"final_balance":18446744073709551615,
 			refused
@@ -5001,7 +6694,11 @@ BinfoRawAddr.btc/xpub
 		"final_balance":1.0,	= "final_balance":1,
 		"final_balance":-1,	refused
 		"final_balance":0.5,	refused
+		"final_balance":2147483648,	kept
+		"final_balance":-2147483649,	refused
 		"final_balance":4294967296,	kept
+		"final_balance":9223372036854775808,	kept
+		"final_balance":-9223372036854775809,	refused
 		"final_balance":18446744073709551616,	refused
 	,"txs":[{"hash":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","ver":1,"vin_sz":0,"vout_sz":0,"size":100,"weight":400,"fee":8,"relayed_by":"0.0.0.0","lock_time":0,"tx_index":7,"double_spend":false,"time":1231469665,"block_index":1,"block_height":1,"inputs":[],"out":[]}]
 			refused
@@ -5051,7 +6748,11 @@ BinfoUnspent.btc/one
 		"tx_output_n":1.0,	same
 		"tx_output_n":-1,	refused
 		"tx_output_n":0.5,	refused
+		"tx_output_n":2147483648,	kept
+		"tx_output_n":-2147483649,	refused
 		"tx_output_n":4294967296,	refused
+		"tx_output_n":9223372036854775808,	refused
+		"tx_output_n":-9223372036854775809,	refused
 		"tx_output_n":18446744073709551616,	refused
 		"tx_output_n":null,"tx_output_n":1,	refused
 		"tx_output_n":1,"tx_output_n":null,	same
@@ -5078,7 +6779,11 @@ BinfoUnspent.btc/one
 		"value":1.0,	: {"tx_hash_big_endian":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","tx_hash":"1032547698badcfeefcdab8967452301ffeeddccbbaa99887766554433221100","tx_output_n":1,"script":"0102","value":1,"value_hex":"01","confirmations":6,"tx_index":7}
 		"value":-1,	refused
 		"value":0.5,	refused
+		"value":2147483648,	: {"tx_hash_big_endian":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","tx_hash":"1032547698badcfeefcdab8967452301ffeeddccbbaa99887766554433221100","tx_output_n":1,"script":"0102","value":2147483648,"value_hex":"0080000000","confirmations":6,"tx_index":7}
+		"value":-2147483649,	refused
 		"value":4294967296,	: {"tx_hash_big_endian":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","tx_hash":"1032547698badcfeefcdab8967452301ffeeddccbbaa99887766554433221100","tx_output_n":1,"script":"0102","value":4294967296,"value_hex":"0100000000","confirmations":6,"tx_index":7}
+		"value":9223372036854775808,	: {"tx_hash_big_endian":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","tx_hash":"1032547698badcfeefcdab8967452301ffeeddccbbaa99887766554433221100","tx_output_n":1,"script":"0102","value":9223372036854775808,"value_hex":"008000000000000000","confirmations":6,"tx_index":7}
+		"value":-9223372036854775809,	refused
 		"value":18446744073709551616,	refused
 	"value_hex":"05",
 			same
@@ -5098,7 +6803,11 @@ BinfoUnspent.btc/one
 		"confirmations":1.0,	= "confirmations":1,
 		"confirmations":-1,	kept
 		"confirmations":0.5,	refused
+		"confirmations":2147483648,	refused
+		"confirmations":-2147483649,	refused
 		"confirmations":4294967296,	refused
+		"confirmations":9223372036854775808,	refused
+		"confirmations":-9223372036854775809,	refused
 		"confirmations":18446744073709551616,	refused
 	,"tx_index":7
 			refused
@@ -5107,7 +6816,11 @@ BinfoUnspent.btc/one
 		,"tx_index":1.0	= ,"tx_index":1
 		,"tx_index":-1	refused
 		,"tx_index":0.5	refused
+		,"tx_index":2147483648	kept
+		,"tx_index":-2147483649	refused
 		,"tx_index":4294967296	kept
+		,"tx_index":9223372036854775808	kept
+		,"tx_index":-9223372036854775809	refused
 		,"tx_index":18446744073709551616	refused
 	}
 		} x	refused
@@ -5137,7 +6850,11 @@ BinfoUnspent.btc/xpub
 		"value":1.0,	: {"tx_hash_big_endian":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","tx_hash":"1032547698badcfeefcdab8967452301ffeeddccbbaa99887766554433221100","tx_output_n":1,"script":"01","value":1,"value_hex":"01","confirmations":0,"tx_index":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","xpub":{"m":"xpub661MyMwAqRbcFtXgS5sYJABqqG9YLmC4Q1Rdap9gSE8NqtwybGhePY2gZ29ESFjqJoCu1Rupje8YtGqsefD265TMg7usUDFdp6W1EGMcet8","path":"M/0/5"}}
 		"value":-1,	refused
 		"value":0.5,	refused
+		"value":2147483648,	: {"tx_hash_big_endian":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","tx_hash":"1032547698badcfeefcdab8967452301ffeeddccbbaa99887766554433221100","tx_output_n":1,"script":"01","value":2147483648,"value_hex":"0080000000","confirmations":0,"tx_index":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","xpub":{"m":"xpub661MyMwAqRbcFtXgS5sYJABqqG9YLmC4Q1Rdap9gSE8NqtwybGhePY2gZ29ESFjqJoCu1Rupje8YtGqsefD265TMg7usUDFdp6W1EGMcet8","path":"M/0/5"}}
+		"value":-2147483649,	refused
 		"value":4294967296,	: {"tx_hash_big_endian":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","tx_hash":"1032547698badcfeefcdab8967452301ffeeddccbbaa99887766554433221100","tx_output_n":1,"script":"01","value":4294967296,"value_hex":"0100000000","confirmations":0,"tx_index":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","xpub":{"m":"xpub661MyMwAqRbcFtXgS5sYJABqqG9YLmC4Q1Rdap9gSE8NqtwybGhePY2gZ29ESFjqJoCu1Rupje8YtGqsefD265TMg7usUDFdp6W1EGMcet8","path":"M/0/5"}}
+		"value":9223372036854775808,	: {"tx_hash_big_endian":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","tx_hash":"1032547698badcfeefcdab8967452301ffeeddccbbaa99887766554433221100","tx_output_n":1,"script":"01","value":9223372036854775808,"value_hex":"008000000000000000","confirmations":0,"tx_index":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","xpub":{"m":"xpub661MyMwAqRbcFtXgS5sYJABqqG9YLmC4Q1Rdap9gSE8NqtwybGhePY2gZ29ESFjqJoCu1Rupje8YtGqsefD265TMg7usUDFdp6W1EGMcet8","path":"M/0/5"}}
+		"value":-9223372036854775809,	refused
 		"value":18446744073709551616,	refused
 	"value_hex":"0100",
 			same
@@ -5157,7 +6874,11 @@ BinfoUnspent.btc/xpub
 		"confirmations":1.0,	= "confirmations":1,
 		"confirmations":-1,	kept
 		"confirmations":0.5,	refused
+		"confirmations":2147483648,	refused
+		"confirmations":-2147483649,	refused
 		"confirmations":4294967296,	refused
+		"confirmations":9223372036854775808,	refused
+		"confirmations":-9223372036854775809,	refused
 		"confirmations":18446744073709551616,	refused
 	"tx_index":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210",
 			refused
@@ -5233,7 +6954,11 @@ BinfoBlock.btc/small
 		f","ver":1.0,	same
 		f","ver":-1,	refused
 		f","ver":0.5,	refused
+		f","ver":2147483648,	kept
+		f","ver":-2147483649,	refused
 		f","ver":4294967296,	refused
+		f","ver":9223372036854775808,	refused
+		f","ver":-9223372036854775809,	refused
 		f","ver":18446744073709551616,	refused
 		f","ver":null,"ver":1,	refused
 		f","ver":1,"ver":null,	same
@@ -5277,7 +7002,11 @@ BinfoBlock.btc/small
 		","time":1.0,	= ","time":1,
 		","time":-1,	refused
 		","time":0.5,	refused
+		","time":2147483648,	kept
+		","time":-2147483649,	refused
 		","time":4294967296,	refused
+		","time":9223372036854775808,	refused
+		","time":-9223372036854775809,	refused
 		","time":18446744073709551616,	refused
 	"bits":2,
 			refused
@@ -5286,7 +7015,11 @@ BinfoBlock.btc/small
 		"bits":1.0,	= "bits":1,
 		"bits":-1,	refused
 		"bits":0.5,	refused
+		"bits":2147483648,	kept
+		"bits":-2147483649,	refused
 		"bits":4294967296,	refused
+		"bits":9223372036854775808,	refused
+		"bits":-9223372036854775809,	refused
 		"bits":18446744073709551616,	refused
 	"next_block":["00000000839a8e6886ab5951d76f411475428afc90947ee320161bbf18eb6048"],
 			refused
@@ -5294,6 +7027,21 @@ BinfoBlock.btc/small
 		"next_block":{},	refused
 		"next_block":[null],	refused
 		"next_block":[],	kept
+	["00000000839a8e6886ab5951d76f411475428afc90947ee320161bbf18eb6048"
+		[null	refused
+		[1	refused
+		[""	refused
+	["0
+		["\u0030	same
+	b6048"]
+		b604"]	refused
+		b604g"]	refused
+	6048"]
+		604800"]	refused
+	0839a8e6886ab5951d76f411475428afc90947ee320161bbf18eb6048"]
+		0839A8e6886ab5951d76f411475428afc90947ee320161bbf18eb6048"]	same
+	048"]
+		048",]	refused
 	"fee":3,
 			refused
 		"fee":null,	refused
@@ -5301,7 +7049,11 @@ BinfoBlock.btc/small
 		"fee":1.0,	= "fee":1,
 		"fee":-1,	refused
 		"fee":0.5,	refused
+		"fee":2147483648,	kept
+		"fee":-2147483649,	refused
 		"fee":4294967296,	kept
+		"fee":9223372036854775808,	kept
+		"fee":-9223372036854775809,	refused
 		"fee":18446744073709551616,	refused
 	"nonce":4,
 			refused
@@ -5310,7 +7062,11 @@ BinfoBlock.btc/small
 		"nonce":1.0,	= "nonce":1,
 		"nonce":-1,	refused
 		"nonce":0.5,	refused
+		"nonce":2147483648,	kept
+		"nonce":-2147483649,	refused
 		"nonce":4294967296,	refused
+		"nonce":9223372036854775808,	refused
+		"nonce":-9223372036854775809,	refused
 		"nonce":18446744073709551616,	refused
 	"n_tx":1,
 			refused
@@ -5319,7 +7075,11 @@ BinfoBlock.btc/small
 		"n_tx":1.0,	same
 		"n_tx":-1,	refused
 		"n_tx":0.5,	refused
+		"n_tx":2147483648,	kept
+		"n_tx":-2147483649,	refused
 		"n_tx":4294967296,	refused
+		"n_tx":9223372036854775808,	refused
+		"n_tx":-9223372036854775809,	refused
 		"n_tx":18446744073709551616,	refused
 	"size":5,
 			refused
@@ -5328,7 +7088,11 @@ BinfoBlock.btc/small
 		"size":1.0,	= "size":1,
 		"size":-1,	refused
 		"size":0.5,	refused
+		"size":2147483648,	kept
+		"size":-2147483649,	refused
 		"size":4294967296,	refused
+		"size":9223372036854775808,	refused
+		"size":-9223372036854775809,	refused
 		"size":18446744073709551616,	refused
 	"block_index":6,
 			refused
@@ -5337,7 +7101,11 @@ BinfoBlock.btc/small
 		"block_index":1.0,	= "block_index":1,
 		"block_index":-1,	refused
 		"block_index":0.5,	refused
+		"block_index":2147483648,	kept
+		"block_index":-2147483649,	refused
 		"block_index":4294967296,	refused
+		"block_index":9223372036854775808,	refused
+		"block_index":-9223372036854775809,	refused
 		"block_index":18446744073709551616,	refused
 	"main_chain":true,
 			refused
@@ -5352,7 +7120,11 @@ BinfoBlock.btc/small
 		"height":1.0,	= "height":1,
 		"height":-1,	refused
 		"height":0.5,	refused
+		"height":2147483648,	kept
+		"height":-2147483649,	refused
 		"height":4294967296,	refused
+		"height":9223372036854775808,	refused
+		"height":-9223372036854775809,	refused
 		"height":18446744073709551616,	refused
 	"weight":8,
 			refused
@@ -5361,7 +7133,11 @@ BinfoBlock.btc/small
 		"weight":1.0,	= "weight":1,
 		"weight":-1,	refused
 		"weight":0.5,	refused
+		"weight":2147483648,	kept
+		"weight":-2147483649,	refused
 		"weight":4294967296,	refused
+		"weight":9223372036854775808,	refused
+		"weight":-9223372036854775809,	refused
 		"weight":18446744073709551616,	refused
 	,"tx":[{"hash":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","ver":1,"vin_sz":0,"vout_sz":0,"size":100,"weight":400,"fee":8,"relayed_by":"0.0.0.0","lock_time":0,"tx_index":7,"double_spend":false,"time":1231469665,"block_index":1,"block_height":1,"inputs":[],"out":[]}]
 			refused
@@ -5425,6 +7201,21 @@ BinfoBlock-parts.btc/no-transactions
 		"next_block":{},	refused
 		"next_block":[null],	refused
 		"next_block":[],	kept
+	["00000000839a8e6886ab5951d76f411475428afc90947ee320161bbf18eb6048"
+		[null	refused
+		[1	refused
+		[""	refused
+	["0
+		["\u0030	same
+	b6048"]
+		b604"]	refused
+		b604g"]	refused
+	6048"]
+		604800"]	refused
+	0839a8e6886ab5951d76f411475428afc90947ee320161bbf18eb6048"]
+		0839A8e6886ab5951d76f411475428afc90947ee320161bbf18eb6048"]	same
+	048"]
+		048",]	refused
 	,"tx":[]
 			refused
 		,"tx":null	refused
@@ -5480,7 +7271,11 @@ BinfoTx.btc/small
 		"ver":1.0,	same
 		"ver":-1,	refused
 		"ver":0.5,	refused
+		"ver":2147483648,	kept
+		"ver":-2147483649,	refused
 		"ver":4294967296,	refused
+		"ver":9223372036854775808,	refused
+		"ver":-9223372036854775809,	refused
 		"ver":18446744073709551616,	refused
 		"ver":null,"ver":1,	refused
 		"ver":1,"ver":null,	same
@@ -5496,7 +7291,11 @@ BinfoTx.btc/small
 		"vin_sz":1.0,	same
 		"vin_sz":-1,	refused
 		"vin_sz":0.5,	refused
+		"vin_sz":2147483648,	kept
+		"vin_sz":-2147483649,	refused
 		"vin_sz":4294967296,	refused
+		"vin_sz":9223372036854775808,	refused
+		"vin_sz":-9223372036854775809,	refused
 		"vin_sz":18446744073709551616,	refused
 	"vout_sz":1,
 			refused
@@ -5505,7 +7304,11 @@ BinfoTx.btc/small
 		"vout_sz":1.0,	same
 		"vout_sz":-1,	refused
 		"vout_sz":0.5,	refused
+		"vout_sz":2147483648,	kept
+		"vout_sz":-2147483649,	refused
 		"vout_sz":4294967296,	refused
+		"vout_sz":9223372036854775808,	refused
+		"vout_sz":-9223372036854775809,	refused
 		"vout_sz":18446744073709551616,	refused
 	"size":100,
 			refused
@@ -5514,7 +7317,11 @@ BinfoTx.btc/small
 		"size":1.0,	= "size":1,
 		"size":-1,	refused
 		"size":0.5,	refused
+		"size":2147483648,	kept
+		"size":-2147483649,	refused
 		"size":4294967296,	refused
+		"size":9223372036854775808,	refused
+		"size":-9223372036854775809,	refused
 		"size":18446744073709551616,	refused
 	"weight":400,
 			refused
@@ -5523,7 +7330,11 @@ BinfoTx.btc/small
 		"weight":1.0,	= "weight":1,
 		"weight":-1,	refused
 		"weight":0.5,	refused
+		"weight":2147483648,	kept
+		"weight":-2147483649,	refused
 		"weight":4294967296,	refused
+		"weight":9223372036854775808,	refused
+		"weight":-9223372036854775809,	refused
 		"weight":18446744073709551616,	refused
 	"fee":8,
 			refused
@@ -5532,7 +7343,11 @@ BinfoTx.btc/small
 		"fee":1.0,	= "fee":1,
 		"fee":-1,	refused
 		"fee":0.5,	refused
+		"fee":2147483648,	kept
+		"fee":-2147483649,	refused
 		"fee":4294967296,	kept
+		"fee":9223372036854775808,	kept
+		"fee":-9223372036854775809,	refused
 		"fee":18446744073709551616,	refused
 	"relayed_by":"0.0.0.0",
 			refused
@@ -5581,7 +7396,11 @@ BinfoTx.btc/small
 		"lock_time":1.0,	= "lock_time":1,
 		"lock_time":-1,	refused
 		"lock_time":0.5,	refused
+		"lock_time":2147483648,	kept
+		"lock_time":-2147483649,	refused
 		"lock_time":4294967296,	refused
+		"lock_time":9223372036854775808,	refused
+		"lock_time":-9223372036854775809,	refused
 		"lock_time":18446744073709551616,	refused
 	0,"tx_index":7,
 		0,	refused
@@ -5590,7 +7409,11 @@ BinfoTx.btc/small
 		0,"tx_index":1.0,	= 0,"tx_index":1,
 		0,"tx_index":-1,	refused
 		0,"tx_index":0.5,	refused
+		0,"tx_index":2147483648,	kept
+		0,"tx_index":-2147483649,	refused
 		0,"tx_index":4294967296,	kept
+		0,"tx_index":9223372036854775808,	kept
+		0,"tx_index":-9223372036854775809,	refused
 		0,"tx_index":18446744073709551616,	refused
 	"double_spend":false,
 			refused
@@ -5605,7 +7428,11 @@ BinfoTx.btc/small
 		"time":1.0,	= "time":1,
 		"time":-1,	refused
 		"time":0.5,	refused
+		"time":2147483648,	kept
+		"time":-2147483649,	refused
 		"time":4294967296,	kept
+		"time":9223372036854775808,	kept
+		"time":-9223372036854775809,	refused
 		"time":18446744073709551616,	refused
 	"block_index":1,
 			refused
@@ -5614,7 +7441,11 @@ BinfoTx.btc/small
 		"block_index":1.0,	same
 		"block_index":-1,	refused
 		"block_index":0.5,	refused
+		"block_index":2147483648,	kept
+		"block_index":-2147483649,	refused
 		"block_index":4294967296,	refused
+		"block_index":9223372036854775808,	refused
+		"block_index":-9223372036854775809,	refused
 		"block_index":18446744073709551616,	refused
 	"block_height":1,
 			refused
@@ -5623,7 +7454,11 @@ BinfoTx.btc/small
 		"block_height":1.0,	same
 		"block_height":-1,	refused
 		"block_height":0.5,	refused
+		"block_height":2147483648,	kept
+		"block_height":-2147483649,	refused
 		"block_height":4294967296,	refused
+		"block_height":9223372036854775808,	refused
+		"block_height":-9223372036854775809,	refused
 		"block_height":18446744073709551616,	refused
 	"inputs":[{"sequence":5,"witness":"","script":"03","index":0,"prev_out":{"type":0,"spent":true,"value":9,"spending_outpoints":[{"tx_index":8,"n":2}],"n":1,"tx_index":7,"script":"0102","addr":"112D2adLM3UKy4Z4giRbReR6gjWuvHUqB"}}],
 			refused
@@ -5653,7 +7488,11 @@ BinfoTx.btc/balance
 		"result":1.0,	= "result":1,
 		"result":-1,	kept
 		"result":0.5,	refused
+		"result":2147483648,	kept
+		"result":-2147483649,	kept
 		"result":4294967296,	kept
+		"result":9223372036854775808,	refused
+		"result":-9223372036854775809,	refused
 		"result":18446744073709551616,	refused
 	,"balance":6
 			: {"hash":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210","ver":1,"vin_sz":1,"vout_sz":1,"size":100,"weight":400,"fee":8,"relayed_by":"0.0.0.0","lock_time":0,"tx_index":7,"double_spend":false,"time":1231469665,"block_index":1,"block_height":1,"inputs":[{"sequence":5,"witness":"","script":"03","index":0,"prev_out":{"type":0,"spent":true,"value":9,"spending_outpoints":[{"tx_index":8,"n":2}],"n":1,"tx_index":7,"script":"0102","addr":"112D2adLM3UKy4Z4giRbReR6gjWuvHUqB"}}],"out":[{"type":0,"spent":true,"value":9,"spending_outpoints":[{"tx_index":8,"n":2}],"n":1,"tx_index":7,"script":"0102","addr":"112D2adLM3UKy4Z4giRbReR6gjWuvHUqB"}]}
@@ -5662,7 +7501,11 @@ BinfoTx.btc/balance
 		,"balance":1.0	= ,"balance":1
 		,"balance":-1	kept
 		,"balance":0.5	refused
+		,"balance":2147483648	kept
+		,"balance":-2147483649	kept
 		,"balance":4294967296	kept
+		,"balance":9223372036854775808	refused
+		,"balance":-9223372036854775809	refused
 		,"balance":18446744073709551616	refused
 	6}
 		6} x	refused
@@ -5672,6 +7515,41 @@ BinfoTx.btc/balance
 		null	refused
 		[]	refused
 		{"balance":6,"result":-5,"out":[{"type":0,"spent":true,"value":9,"spending_outpoints":[{"tx_index":8,"n":2}],"n":1,"tx_index":7,"script":"0102","addr":"112D2adLM3UKy4Z4giRbReR6gjWuvHUqB"}],"inputs":[{"sequence":5,"witness":"","script":"03","index":0,"prev_out":{"type":0,"spent":true,"value":9,"spending_outpoints":[{"tx_index":8,"n":2}],"n":1,"tx_index":7,"script":"0102","addr":"112D2adLM3UKy4Z4giRbReR6gjWuvHUqB"}}],"block_height":1,"block_index":1,"time":1231469665,"double_spend":false,"tx_index":7,"lock_time":0,"relayed_by":"0.0.0.0","fee":8,"weight":400,"size":100,"vout_sz":1,"vin_sz":1,"ver":1,"hash":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210"}	same
+BinfoTx.btc/mempool
+	"double_spend":true,
+			refused
+		"double_spend":null,	refused
+		"double_spend":1,	refused
+		"double_spend":"true",	refused
+		"double_spend":false,	kept
+	"block_index":null,
+			refused
+		"block_index":0,	kept
+		"block_index":"00",	refused
+		"block_index":{},	refused
+	"block_height":null,
+			refused
+		"block_height":0,	kept
+		"block_height":"00",	refused
+		"block_height":{},	refused
+	,"rbf":true
+			kept
+		,"rbf":null	= 
+		,"rbf":1	refused
+		,"rbf":"true"	refused
+		,"rbf":false	= 
+		,"rbf":true,"rbf":false	same
+		,"rbf":false,"rbf":true	= 
+		,"rbf":null,"rbf":true	= 
+		,"rbf":true,"rbf":null	same
+	e}
+		e} x	refused
+		e	refused
+	
+			refused
+		null	refused
+		[]	refused
+		{"rbf":true,"out":[{"type":0,"spent":true,"value":9,"spending_outpoints":[{"tx_index":8,"n":2}],"n":1,"tx_index":7,"script":"0102","addr":"112D2adLM3UKy4Z4giRbReR6gjWuvHUqB"}],"inputs":[{"sequence":5,"witness":"","script":"03","index":0,"prev_out":{"type":0,"spent":true,"value":9,"spending_outpoints":[{"tx_index":8,"n":2}],"n":1,"tx_index":7,"script":"0102","addr":"112D2adLM3UKy4Z4giRbReR6gjWuvHUqB"}}],"block_height":null,"block_index":null,"time":1231469665,"double_spend":true,"tx_index":7,"lock_time":0,"relayed_by":"0.0.0.0","fee":8,"weight":400,"size":100,"vout_sz":1,"vin_sz":1,"ver":1,"hash":"00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210"}	same
 BinfoTxInput.btc/one
 	"sequence":5,
 			refused
@@ -5680,7 +7558,11 @@ BinfoTxInput.btc/one
 		"sequence":1.0,	= "sequence":1,
 		"sequence":-1,	refused
 		"sequence":0.5,	refused
+		"sequence":2147483648,	kept
+		"sequence":-2147483649,	refused
 		"sequence":4294967296,	refused
+		"sequence":9223372036854775808,	refused
+		"sequence":-9223372036854775809,	refused
 		"sequence":18446744073709551616,	refused
 		"sequence":null,"sequence":5,	refused
 		"sequence":5,"sequence":null,	same
@@ -5711,7 +7593,11 @@ BinfoTxInput.btc/one
 		"index":1.0,	= "index":1,
 		"index":-1,	refused
 		"index":0.5,	refused
+		"index":2147483648,	kept
+		"index":-2147483649,	refused
 		"index":4294967296,	refused
+		"index":9223372036854775808,	refused
+		"index":-9223372036854775809,	refused
 		"index":18446744073709551616,	refused
 	,"prev_out":{"type":0,"spent":true,"value":9,"spending_outpoints":[{"tx_index":8,"n":2}],"n":1,"tx_index":7,"script":"0102","addr":"112D2adLM3UKy4Z4giRbReR6gjWuvHUqB"}
 			refused
@@ -5734,7 +7620,11 @@ BinfoTxOutput.btc/one
 		"type":1.0,	= "type":1,
 		"type":-1,	kept
 		"type":0.5,	refused
+		"type":2147483648,	kept
+		"type":-2147483649,	kept
 		"type":4294967296,	kept
+		"type":9223372036854775808,	refused
+		"type":-9223372036854775809,	refused
 		"type":18446744073709551616,	refused
 		"type":0,	kept
 		"type":-0,	same
@@ -5774,9 +7664,7 @@ BinfoTxOutput.btc/one
 		"type":65536,	kept
 		"type":4294967295,	kept
 		"type":9223372036854775807,	kept
-		"type":9223372036854775808,	refused
 		"type":-9223372036854775808,	kept
-		"type":-9223372036854775809,	refused
 		"type":18446744073709551615,	refused
 		"type":9007199254740993,	kept
 		"type":0.1,	refused
@@ -5817,7 +7705,11 @@ BinfoTxOutput.btc/one
 		"value":1.0,	= "value":1,
 		"value":-1,	refused
 		"value":0.5,	refused
+		"value":2147483648,	kept
+		"value":-2147483649,	refused
 		"value":4294967296,	kept
+		"value":9223372036854775808,	kept
+		"value":-9223372036854775809,	refused
 		"value":18446744073709551616,	refused
 	"spending_outpoints":[{"tx_index":8,"n":2}],
 			refused
@@ -5832,7 +7724,11 @@ BinfoTxOutput.btc/one
 		"n":1.0,	same
 		"n":-1,	refused
 		"n":0.5,	refused
+		"n":2147483648,	kept
+		"n":-2147483649,	refused
 		"n":4294967296,	refused
+		"n":9223372036854775808,	refused
+		"n":-9223372036854775809,	refused
 		"n":18446744073709551616,	refused
 	"tx_index":7,
 			refused
@@ -5841,7 +7737,11 @@ BinfoTxOutput.btc/one
 		"tx_index":1.0,	= "tx_index":1,
 		"tx_index":-1,	refused
 		"tx_index":0.5,	refused
+		"tx_index":2147483648,	kept
+		"tx_index":-2147483649,	refused
 		"tx_index":4294967296,	kept
+		"tx_index":9223372036854775808,	kept
+		"tx_index":-9223372036854775809,	refused
 		"tx_index":18446744073709551616,	refused
 	"script":"0102",
 			refused
@@ -6010,11 +7910,18 @@ BinfoTx.bch/small
 		"weight":1.0,	= "weight":1,
 		"weight":-1,	refused
 		"weight":0.5,	refused
+		"weight":2147483648,	kept
+		"weight":-2147483649,	refused
 		"weight":4294967296,	refused
+		"weight":9223372036854775808,	refused
+		"weight":-9223372036854775809,	refused
 		"weight":18446744073709551616,	refused
 	
 		null	refused
 BinfoTx.bch/balance
+	
+		null	refused
+BinfoTx.bch/mempool
 	
 		null	refused
 BinfoTx-legacy.bch/small

@@ -16,6 +16,8 @@ module Haskoin.Store.JsonCases
   ( Form (..),
     Kind (..),
     kinds,
+    plain,
+    answer,
   )
 where
 
@@ -28,6 +30,7 @@ import Data.Aeson.Types (parseMaybe)
 import Data.ByteString (ByteString)
 import Data.ByteString qualified as B
 import Data.ByteString.Builder qualified as BB
+import Data.ByteString.Char8 qualified as C
 import Data.ByteString.Lazy qualified as L
 import Data.HashMap.Strict qualified as HashMap
 import Data.List (intersperse)
@@ -48,18 +51,20 @@ import Haskoin.Store.Api.Params (exampleXPub)
 import Haskoin.Store.Api.Transactions (Published (..), postTx)
 import Haskoin.Store.Data
 import Network.HTTP.Types
-  ( Status,
+  ( ResponseHeaders,
+    Status (..),
     status200,
     status400,
     status404,
     status405,
     status409,
+    status413,
     status429,
     status500,
     status503,
   )
 import Warpy.Endpoint (Endpoint (..))
-import Warpy.Error (Errors (..), ParamError (..), Place (..))
+import Warpy.Error (Errors (..), ParamError (..), Place (..), errorAnswer)
 import Warpy.Json (Json, booleanJson, decodeJson, encodeJson, nullableJson)
 import Warpy.Response (Outgoing (..), Response (..), bodyBytes)
 import Warpy.Stream (Part (..), Stream (..), streamOf)
@@ -78,7 +83,9 @@ treeOf = A.decode
 -- taken.
 data Form a = Form
   { encoded :: a -> L.ByteString,
-    decoded :: L.ByteString -> Maybe a
+    decoded :: L.ByteString -> Maybe a,
+    -- | the status and the headers of the answer, if it is one
+    beside :: a -> Maybe ByteString
   }
 
 -- | A name, a form and values, each with a name.
@@ -86,38 +93,48 @@ data Kind = forall a. Kind !String !(Form a) ![(String, a)]
 
 -- | The form of the instances of a type.
 plain :: (ToJSON a, FromJSON a) => Form a
-plain = Form (bytesOf . toEncoding) (treeOf >=> parseMaybe parseJSON)
+plain = Form (bytesOf . toEncoding) (treeOf >=> parseMaybe parseJSON) (const Nothing)
 
 -- | The form of a codec.
 codec :: Json a -> Form a
-codec j = Form (encodeJson j) (either (const Nothing) Just . decodeJson j)
+codec j = Form (encodeJson j) (either (const Nothing) Just . decodeJson j) (const Nothing)
 
 -- | The form that depends on a setting, such as that of the addresses.
 marshalled :: (MarshalJSON s a) => s -> Form a
-marshalled s = Form (bytesOf . marshalEncoding s) (treeOf >=> parseMaybe (unmarshalValue s))
+marshalled s = Form (bytesOf . marshalEncoding s) (treeOf >=> parseMaybe (unmarshalValue s)) (const Nothing)
 
 -- | The form of the answer of an endpoint, whole.
 answer :: Endpoint i o -> Form o
 answer e =
   Form
     { encoded = \x -> maybe (error "an answer in pieces") id (bodyBytes (e.response.send x).body),
-      decoded = e.response.receive status200 Nothing >=> either (const Nothing) Just
+      decoded = e.response.receive status200 Nothing >=> either (const Nothing) Just,
+      beside = \x -> let out = e.response.send x in Just (statusLine out.status out.headers)
     }
 
--- | The form of the body of an error, read as that of a status.
+-- | The form of the answer of an error, its body read as that of a status.
 errorOf :: Status -> Form ApiError
 errorOf st =
   Form
-    { encoded = \e -> let (_, _, body) = storeErrors.encode e in bytesOf body,
-      decoded = treeOf >=> storeErrors.decode st
+    { encoded = \e -> let (_, _, body) = errorAnswer storeErrors e in bytesOf body,
+      decoded = treeOf >=> storeErrors.decode st,
+      beside = \e -> let (status, headers, _) = errorAnswer storeErrors e in Just (statusLine status headers)
     }
+
+-- | A status and headers in one line.
+statusLine :: Status -> ResponseHeaders -> ByteString
+statusLine st headers =
+  C.intercalate "; " $
+    (C.pack (show st.statusCode) <> " " <> st.statusMessage)
+      : [C.pack (show name) <> ": " <> value | (name, value) <- headers]
 
 -- | The form of a list of unspent outputs that the store writes itself.
 unspentRows :: (KnownNetwork n) => Form [Unspent n]
 unspentRows =
   Form
     { encoded = \us -> BB.toLazyByteString ("[" <> mconcat (intersperse "," (unspentJsonList us)) <> "]"),
-      decoded = plain.decoded
+      decoded = plain.decoded,
+      beside = const Nothing
     }
 
 -- | The kinds that depend on the network are there for both chains, except
@@ -127,8 +144,7 @@ kinds = common <> binfoCommon <> filter new (concat (chains networkKinds <> chai
   where
     new (Kind name _ _) = name `notElem` map (<> ".bch") ofBitcoin <> map (<> ".btc") ofBitcoinCash
     ofBitcoinCash =
-      [ "Unspent-list",
-        "BinfoBalance-legacy",
+      [ "BinfoBalance-legacy",
         "BinfoTx-legacy",
         "BinfoTxInput-legacy",
         "BinfoTxOutput-legacy"
@@ -245,7 +261,8 @@ common =
                  ("body-bad", BadBody "why"),
                  ("worded", Worded "words of the endpoint" (BadBody "why"))
                ]
-           ],
+           ]
+        <> [("string", ApiExcept (StringError "why")), ("key", ApiExcept (KeyExposure "why"))],
     Kind "ApiError-404" (errorOf status404) [("not-found", storeErrors.notFound)],
     Kind "ApiError-405" (errorOf status405) $
       [ ("two", storeErrors.methodNotAllowed ["GET", "HEAD"]),
@@ -254,6 +271,7 @@ common =
         ("nasty", MethodNotAllowed [nasty])
       ],
     Kind "ApiError-409" (errorOf status409) [("conflict", ApiExcept (TxIndexConflict [txidA, txidB]))],
+    Kind "ApiError-413" (errorOf status413) [("too-large", ApiExcept RequestTooLarge)],
     Kind "ApiError-429" (errorOf status429) [("busy", ServerBusy (Just 7)), ("busy-unsaid", ServerBusy Nothing)],
     Kind "ApiError-500" (errorOf status500) $
       [("server", ApiExcept ServerError), ("timeout", ApiExcept ServerTimeout)],
@@ -491,7 +509,24 @@ networkKinds net =
       [ ("two", [unspent (Just p2pkh) "\1", unspent (Just p2pkh) "\1"]),
         ("empty", []),
         ("mixed", zipWith unspent (cycle [Just p2pkh, Nothing]) (map snd scripts)),
-        ("long", [Unspent (BlockRef i i) (OutPoint txidB i) (sat (fromIntegral i)) "\1" (Just p2pkh) | i <- [1 .. 10]])
+        ("long", [Unspent (BlockRef i i) (OutPoint txidB i) (sat (fromIntegral i)) "\1" (Just p2pkh) | i <- [1 .. 10]]),
+        ("one-address", [unspent (Just p2pkh) s | (_, s) <- scripts]),
+        ("one-script", [unspent (Just a) "\1" | (_, a) <- addrs]),
+        ( "rows",
+          [ unspent a s
+          | (a, s) <-
+              [ (Just p2pkh, withTokens),
+                (Just p2pkh, withTokens),
+                (Just p2sh, withTokens),
+                (Nothing, withTokens),
+                (Nothing, withTokens),
+                (Nothing, ""),
+                (Just p2pkh, ""),
+                (Just p2pkh, ""),
+                (Just p2pkh, withTokens)
+              ]
+          ]
+        )
       ],
     kind "BlockData" plain $
       [ ("small", block 8590065666 [txidB]),
@@ -511,7 +546,7 @@ networkKinds net =
         ("work-negative", block (-1) []),
         ("long", block 1 (take 12 (cycle [txidA, txidB])))
       ],
-    kind "StoreInput" plain inputs,
+    kind "StoreInput" plain (inputs <> spends),
     kind "StoreOutput" plain $
       [ ("one", StoreOutput (sat 1) "\1\2" (Just (Spender txidB 7)) (Just p2pkh)),
         ("none", StoreOutput (sat w64) "" Nothing Nothing)
@@ -520,7 +555,8 @@ networkKinds net =
     kind "Transaction" plain $
       [ ("small", tx),
         ("empty", tx {inputs = [], outputs = [], block = MemRef 1} :: Transaction n),
-        ("last", lastTx)
+        ("last", lastTx),
+        ("scripts", tx {inputs = map snd spends, block = MemRef 2} :: Transaction n)
       ],
     kind "SerialList-Transaction" (codec (serialListJson transactionJson)) $
       [("two", SerialList [tx, tx]), ("empty", SerialList [])],
@@ -555,13 +591,17 @@ networkKinds net =
     kind name = Kind (name <> "." <> net.name)
     addrs = addresses net
     p2pkh = pubKeyAddress hash20 :: Address n
+    p2sh = scriptAddress hash20 :: Address n
+    withTokens = fromJust (lookup "mutable" scripts)
     balance = Balance p2pkh (sat 1) (sat 2) 3 4 (sat 5)
     unspent a s = Unspent (BlockRef 1 2) (OutPoint txidA 3) (sat 4) s a
     header = BlockHeader 1 blockA txidB.get 1231469665 0x1d00ffff 2573394689
     lastHeader = BlockHeader maxBound blockB txidLast.get maxBound maxBound maxBound
     block w ts = BlockData 1 True w header 215 860 ts (sat 50) (sat 0) (sat 50) :: BlockData n
     genesis = Block {header = header, txs = []} :: Block n
-    spend = StoreInput (OutPoint txidB 1) (Sequence 5) "\1" "\2" (sat 9) [] (Just p2pkh)
+    spend = spendOf "\2"
+    spendOf s = StoreInput (OutPoint txidB 1) (Sequence 5) "\1" s (sat 9) [] (Just p2pkh)
+    spends = [("script-" <> name, spendOf s) | (name, s) <- scripts]
     inputs =
       [ ("spend", spend),
         ( "spend-last",
@@ -610,7 +650,7 @@ networkKinds net =
 
 -- | A form of a stream, for the list of its items.
 streamed :: Form (Stream a) -> Form [a]
-streamed f = Form (f.encoded . streamOf) (fmap items . f.decoded)
+streamed f = Form (f.encoded . streamOf) (fmap items . f.decoded) (f.beside . streamOf)
   where
     items = \case
       InHand xs -> xs
@@ -827,4 +867,4 @@ binfoKinds net =
 blockParts ::
   Form (Either (Stream (Part (BinfoBlock n) (BinfoTx n))) (Stream ByteString)) ->
   Form [Part (BinfoBlock n) (BinfoTx n)]
-blockParts f = streamed (Form (f.encoded . Left) (f.decoded >=> either Just (const Nothing)))
+blockParts f = streamed (Form (f.encoded . Left) (f.decoded >=> either Just (const Nothing)) (f.beside . Left))
