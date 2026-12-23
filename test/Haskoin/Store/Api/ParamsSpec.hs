@@ -16,7 +16,7 @@ module Haskoin.Store.Api.ParamsSpec (spec) where
 
 import Chains
 import Control.Monad (forM_)
-import Data.Aeson (Value (..))
+import Data.Bytewise.Json (Value (..))
 import Data.ByteString qualified as B
 import Data.Maybe (isNothing)
 import Data.Text (Text)

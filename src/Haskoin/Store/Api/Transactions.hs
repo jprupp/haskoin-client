@@ -51,9 +51,9 @@ module Haskoin.Store.Api.Transactions
   )
 where
 
-import Data.Aeson ((.:), (.:?))
-import Data.Aeson qualified as A
-import Data.Aeson.Encoding qualified as E
+import Data.Bytewise.Json ((.:), (.:?))
+import Data.Bytewise.Json qualified as A
+import Data.Bytewise.Json qualified as E
 import Data.ByteString.Char8 qualified as C
 import Data.ByteString.Lazy qualified as L
 import Data.Bytewise (put, runGet, runPut)

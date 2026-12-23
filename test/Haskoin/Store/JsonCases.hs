@@ -23,10 +23,10 @@ where
 
 import Chains
 import Control.Monad ((>=>))
-import Data.Aeson (Encoding, FromJSON, ToJSON, Value, parseJSON, toEncoding)
-import Data.Aeson qualified as A
-import Data.Aeson.Encoding qualified as E
-import Data.Aeson.Types (parseMaybe)
+import Data.Bytewise.Json (Encoding, FromJSON, ToJSON, Value, parseJSON, toEncoding)
+import Data.Bytewise.Json qualified as A
+import Data.Bytewise.Json qualified as E
+import Data.Bytewise.Json (parseMaybe)
 import Data.ByteString (ByteString)
 import Data.ByteString qualified as B
 import Data.ByteString.Builder qualified as BB

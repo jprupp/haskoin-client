@@ -32,7 +32,6 @@ ghc-options:
 library:
   source-dirs: src
   dependencies:
-    - aeson >= 1.4.6.0 && < 2.3
     # 4.20 is GHC 9.10, the first with RequiredTypeArguments
     - base >=4.20 && <5
     - bytestring >= 0.11 && < 0.13
@@ -60,7 +59,6 @@ tests:
       build-tool-depends:
           hspec-discover:hspec-discover
     dependencies:
-      - aeson >= 1.4.6.0 && < 2.3
       # 4.20 is GHC 9.10, the first with RequiredTypeArguments
       - base >=4.20 && <5
       - bytestring >= 0.11 && < 0.13

@@ -66,8 +66,7 @@ library
       src
   ghc-options: -Wall -Wcompat -Wredundant-constraints
   build-depends:
-      aeson >=1.4.6.0 && <2.3
-    , base >=4.20 && <5
+      base >=4.20 && <5
     , bytestring >=0.11 && <0.13
     , bytewise ==0.1.*
     , containers >=0.6.2.1 && <0.8
@@ -109,7 +108,6 @@ test-suite spec
   ghc-options: -Wall -Wcompat -Wredundant-constraints -threaded
   build-depends:
       QuickCheck >=2.13.2 && <2.18
-    , aeson >=1.4.6.0 && <2.3
     , base >=4.20 && <5
     , bytestring >=0.11 && <0.13
     , bytewise ==0.1.*

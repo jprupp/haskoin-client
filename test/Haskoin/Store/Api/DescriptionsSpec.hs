@@ -14,9 +14,8 @@
 module Haskoin.Store.Api.DescriptionsSpec (spec) where
 
 import Chains
-import Data.Aeson (Value (..), decode)
-import Data.Aeson.Key qualified as Key
-import Data.Aeson.KeyMap qualified as KeyMap
+import Data.Bytewise.Json (Value (..), decode)
+import Data.Map.Strict qualified as KeyMap
 import Data.Foldable (toList)
 import Data.Text (Text)
 import Data.Text qualified as T
@@ -26,15 +25,15 @@ import Haskoin.Store.Api.Docs (prose)
 import Test.Hspec
 import Warpy.Tree (Tree, toJsonBytes)
 
--- | A tree as an aeson 'Value', read back from the JSON that warpy writes
+-- | A tree as a 'Value', read back from the JSON that warpy writes
 -- (warpy 0.1.0 at master has no @toValue@).
 treeValue :: Tree -> Value
 treeValue t = case decode (toJsonBytes t) of
   Just v -> v
-  Nothing -> error "warpy wrote JSON that aeson does not read"
+  Nothing -> error "warpy wrote JSON that bytewise does not read"
 
 -- | The keys of the OpenAPI file whose strings are written for people.
-humanKeys :: [Key.Key]
+humanKeys :: [Text]
 humanKeys = ["description", "summary", "title"]
 
 -- | The human texts of a document, with where each is.
@@ -48,7 +47,7 @@ humanTexts = go ""
               String t | k `elem` humanKeys -> [(here, t)]
               _ -> go here v
           | (k, v) <- KeyMap.toList o,
-            let here = path <> "/" <> Key.toText k
+            let here = path <> "/" <> k
           ]
       Array a -> concat [go (path <> "/" <> T.pack (show i)) v | (i, v) <- zip [0 :: Int ..] (toList a)]
       _ -> []

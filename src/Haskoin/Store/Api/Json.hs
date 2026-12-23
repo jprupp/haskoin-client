@@ -23,8 +23,8 @@
 -- = Why the encoders are those of "Haskoin.Store.Data"
 --
 -- The JSON of the store must not change by one byte. So every codec here is
--- made of the encoder ('Data.Aeson.toEncoding') and the parser
--- ('Data.Aeson.parseJSON') of its type, and only
+-- made of the encoder ('Data.Bytewise.Json.toEncoding') and the parser
+-- ('Data.Bytewise.Json.parseJSON') of its type, and only
 -- the schema is written here, held to the encoder by a property test.
 --
 -- = How tight the schemas are
@@ -136,9 +136,9 @@ module Haskoin.Store.Api.Json
   )
 where
 
-import Data.Aeson (Value (..))
-import Data.Aeson qualified as A
-import Data.Aeson.Encoding qualified as E
+import Data.Bytewise.Json (Value (..))
+import Data.Bytewise.Json qualified as A
+import Data.Bytewise.Json qualified as E
 import Data.Bytewise (Serial (..), runGet, runPut)
 import Data.Foldable (toList)
 import Data.Int (Int32, Int64)
@@ -355,12 +355,12 @@ tokenField p s = [field "token" s | isJust (networkOf p).cashAddrPrefix]
 -- Small values --
 ------------------
 
--- | A codec of the 'Data.Aeson.ToJSON' and 'Data.Aeson.FromJSON' instances of a type, with its
+-- | A codec of the 'Data.Bytewise.Json.ToJSON' and 'Data.Bytewise.Json.FromJSON' instances of a type, with its
 -- schema, under the name given. 'aeson' of warpy, named for what it is here.
 instances :: (A.ToJSON a, A.FromJSON a) => Text -> Schema -> Json a
 instances = aeson
 
--- | A codec of the 'Data.Aeson.ToJSON' and 'Data.Aeson.FromJSON' instances of a type of a
+-- | A codec of the 'Data.Bytewise.Json.ToJSON' and 'Data.Bytewise.Json.FromJSON' instances of a type of a
 -- network, under the name given. The network given fixes the type.
 networked :: (A.ToJSON (f n), A.FromJSON (f n)) => Text -> Schema -> Json (f n)
 networked = aeson

@@ -54,10 +54,10 @@ module Haskoin.Store.Api.Json.Binfo
   )
 where
 
-import Data.Aeson (Value (..), parseJSON, toEncoding)
-import Data.Aeson qualified as A
-import Data.Aeson.Encoding qualified as E
-import Data.Aeson.KeyMap qualified as KM
+import Data.Bytewise.Json (Value (..), parseJSON, toEncoding)
+import Data.Bytewise.Json qualified as A
+import Data.Bytewise.Json qualified as E
+import Data.Map.Strict qualified as KM
 import Haskoin.Network.Constants (KnownNetwork)
 import Haskoin.Store.Api.Json
   ( addressPattern,
@@ -246,7 +246,7 @@ binfoBlockHeadJson =
   jsonOf "BinfoBlockHead" (object binfoBlockFields) (E.pairs . binfoBlockHead) (parseJSON . noTx)
   where
     noTx = \case
-      Object o -> Object (KM.insert "tx" (Array mempty) o)
+      Object o -> Object (KM.insert "tx" (Array []) o)
       v -> v
 
 -- | The fields of a block of Blockchain.info but its transactions.

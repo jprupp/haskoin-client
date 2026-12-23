@@ -31,7 +31,7 @@ module Haskoin.Store.Api.Mempool
   )
 where
 
-import Data.Aeson (Value)
+import Data.Bytewise.Json (Value)
 import Data.Text (Text)
 import Haskoin.Store.Api.Common (listAnswer, utf8JsonAnswer, utf8ListAnswer)
 import Haskoin.Store.Api.Docs (documented, explained)

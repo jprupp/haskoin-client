@@ -15,10 +15,9 @@
 module Haskoin.Store.ApiSpec (spec) where
 
 import Chains
-import Data.Aeson (Value (..))
-import Data.Aeson qualified as A
-import Data.Aeson.Key qualified as Key
-import Data.Aeson.KeyMap qualified as KeyMap
+import Data.Bytewise.Json (Value (..))
+import Data.Bytewise.Json qualified as A
+import Data.Map.Strict qualified as KeyMap
 import Data.ByteString (ByteString)
 import Data.ByteString qualified as B
 import Data.ByteString.Lazy qualified as L
@@ -79,12 +78,12 @@ import Warpy.Response (Outgoing (..), Payload (..), Response (..))
 import Warpy.Stream (streamOf)
 import Warpy.Tree (Tree, toJsonBytes)
 
--- | A tree as an aeson 'Value', read back from the JSON that warpy writes
+-- | A tree as a 'Value', read back from the JSON that warpy writes
 -- (warpy 0.1.0 at master has no @toValue@).
 treeValue :: Tree -> Value
 treeValue t = case A.decode (toJsonBytes t) of
   Just v -> v
-  Nothing -> error "warpy wrote JSON that aeson does not read"
+  Nothing -> error "warpy wrote JSON that bytewise does not read"
 
 spec :: Spec
 spec = do
@@ -462,10 +461,10 @@ undocumented net = case storeOpenApi net unknownLimits True of
         params = [p | Just (Array a) <- [KeyMap.lookup "parameters" op'], p <- toList a]
         name p = fromMaybe "?" (text "name" p)
         responses = case KeyMap.lookup "responses" op' of
-          Just (Object o) -> [(Key.toText k, v) | (k, v) <- KeyMap.toList o]
+          Just (Object o) -> [(k, v) | (k, v) <- KeyMap.toList o]
           _ -> []
         media r = case at ["content"] r of
-          Just (Object o) -> [(Key.toText k, v) | (k, v) <- KeyMap.toList o]
+          Just (Object o) -> [(k, v) | (k, v) <- KeyMap.toList o]
           _ -> []
         op' = case op of
           Object o -> o
@@ -475,7 +474,7 @@ undocumented net = case storeOpenApi net unknownLimits True of
       _ -> Nothing
     has k v = isJust (at [k] v)
     at [] v = Just v
-    at (k : ks) (Object o) = KeyMap.lookup (Key.fromText k) o >>= at ks
+    at (k : ks) (Object o) = KeyMap.lookup (k) o >>= at ks
     at _ _ = Nothing
 
 -- | The operations of an OpenAPI file, with their method and path, and
@@ -483,11 +482,11 @@ undocumented net = case storeOpenApi net unknownLimits True of
 -- may be recursive).
 operationList :: Value -> [(Text, Text, Value)]
 operationList doc =
-  [ (Key.toText m, Key.toText p, shallow op)
+  [ (m, p, shallow op)
   | Just (Object paths) <- [at ["paths"] doc],
     (p, Object item) <- KeyMap.toList paths,
     (m, op) <- KeyMap.toList item,
-    Key.toText m `elem` ["get", "post", "put", "delete"]
+    m `elem` ["get", "post", "put", "delete"]
   ]
   where
     shallow (Object o) = Object (KeyMap.mapWithKey (\k v -> if k `elem` resolved then each v else v) o)
@@ -503,7 +502,7 @@ operationList doc =
           v
     deref v = v
     at [] v = Just v
-    at (k : ks) (Object o) = KeyMap.lookup (Key.fromText k) o >>= at ks
+    at (k : ks) (Object o) = KeyMap.lookup (k) o >>= at ks
     at _ _ = Nothing
 
 -- | The successful answers that cannot show an example, by method and path,
@@ -529,11 +528,11 @@ generatedOperations net = case storeOpenApi net unknownLimits True of
 operationsOf :: Value -> Map.Map (Text, Text) [(Text, Bool)]
 operationsOf doc =
   Map.fromList
-    [ ((Key.toText m, Key.toText p), mapMaybe param (array (KeyMap.lookup "parameters" op)))
+    [ ((m, p), mapMaybe param (array (KeyMap.lookup "parameters" op)))
     | Just (Object paths) <- [at ["paths"] doc],
       (p, Object item) <- KeyMap.toList paths,
       (m, Object op) <- KeyMap.toList item,
-      Key.toText m `elem` ["get", "post", "put", "delete"]
+      m `elem` ["get", "post", "put", "delete"]
     ]
   where
     array (Just (Array a)) = toList a
@@ -550,7 +549,7 @@ operationsOf doc =
           v
     resolve v = v
     at [] v = Just v
-    at (k : ks) (Object o) = KeyMap.lookup (Key.fromText k) o >>= at ks
+    at (k : ks) (Object o) = KeyMap.lookup (k) o >>= at ks
     at _ _ = Nothing
 
 -- | The method, path and query that an endpoint renders for an input, or

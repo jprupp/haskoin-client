@@ -53,7 +53,7 @@ module Haskoin.Store.Api.Binfo.Query
   )
 where
 
-import Data.Aeson (Value (..))
+import Data.Bytewise.Json (Value (..))
 import Data.Bytewise (Serial)
 import Data.Proxy (Proxy (..))
 import Data.Text (Text)

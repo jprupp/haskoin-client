@@ -8,7 +8,7 @@
 
 -- | The bytes of the JSON of the records that long lists are made of. Their
 -- encoders write into the buffer by themselves, several fields after one
--- check of the room that they may take. So each is compared with aeson, given
+-- check of the room that they may take. So each is compared with the encoders of bytewise, given
 -- the same fields one by one, and is run in buffers of every length: one that
 -- counts its room too small writes past the end of some of them.
 module Haskoin.Store.JsonBytesSpec (spec) where
@@ -16,9 +16,9 @@ module Haskoin.Store.JsonBytesSpec (spec) where
 import Chains
 import Control.Exception (evaluate)
 import Control.Monad (forM_, unless)
-import Data.Aeson (ToJSON)
-import Data.Aeson qualified as A
-import Data.Aeson.Encoding qualified as E
+import Data.Bytewise.Json (ToJSON)
+import Data.Bytewise.Json qualified as A
+import Data.Bytewise.Json qualified as E
 import Data.ByteString (ByteString)
 import Data.ByteString qualified as B
 import Data.ByteString.Builder (Builder, byteString, toLazyByteString)
@@ -39,7 +39,7 @@ import Test.QuickCheck
 
 spec :: Spec
 spec = describe "Bytes of the JSON" $ do
-  describe "are those of aeson for the same fields" $ do
+  describe "are those of the plain encoders for the same fields" $ do
     prop "BlockRef" $ forAll place $ \r -> encoded r === built (blockRef r)
     prop "TxRef" $ forAll (TxRef <$> place <*> arbitraryTxHash) $ \r -> encoded r === built (txRef r)
     prop "Balance" $ eachChain $ \net -> forAll (anyBalance net) $ \b -> encoded b === built (balance b)

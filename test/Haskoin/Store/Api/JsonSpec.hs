@@ -12,8 +12,8 @@
 module Haskoin.Store.Api.JsonSpec (spec) where
 
 import Chains
-import Data.Aeson qualified as A
-import Data.Aeson.Encoding qualified as E
+import Data.Bytewise.Json qualified as A
+import Data.Bytewise.Json qualified as E
 import Data.ByteString.Builder qualified as B
 import Haskoin.Network.Data (Network)
 import Haskoin.Store.Api.Binfo (binfoBlockForm, binfoBlockParts, binfoBlocksOfParts)

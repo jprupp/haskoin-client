@@ -41,8 +41,7 @@ module Haskoin.Store.Gen
   )
 where
 
-import Data.Aeson qualified as A
-import Data.Aeson.Key (fromText)
+import Data.Bytewise.Json qualified as A
 import Data.ByteString qualified as B
 import Data.Text (Text)
 import Data.Text qualified as T
@@ -242,7 +241,7 @@ maybeText = oneof [return Nothing, Just <$> arbitraryText]
 -- | A JSON object of a few fields, of any JSON values: the data of a check
 -- of a type that this version does not know.
 arbitraryObject :: Gen A.Value
-arbitraryObject = sized $ \n -> A.object <$> small ((,) <$> (fromText <$> arbitraryText) <*> value (n `div` 4))
+arbitraryObject = sized $ \n -> A.object <$> small ((,) <$> (arbitraryText) <*> value (n `div` 4))
   where
     value :: Int -> Gen A.Value
     value n =
@@ -253,7 +252,7 @@ arbitraryObject = sized $ \n -> A.object <$> small ((,) <$> (fromText <$> arbitr
           A.String <$> arbitraryText
         ]
           <> [A.toJSON <$> small (value (n `div` 2)) | n > 0]
-          <> [A.object <$> small ((,) <$> (fromText <$> arbitraryText) <*> value (n `div` 2)) | n > 0]
+          <> [A.object <$> small ((,) <$> (arbitraryText) <*> value (n `div` 2)) | n > 0]
 
 instance Arbitrary DbFileKind where
   arbitrary = arbitraryBoundedEnum

@@ -202,19 +202,19 @@ import Control.Applicative ((<|>))
 import Control.DeepSeq (NFData)
 import Control.Exception (Exception)
 import Control.Monad (join, mzero, when, (>=>))
-import Data.Aeson
+import Data.Bytewise.Json
   ( FromJSON (..),
+    Parser,
     ToJSON (..),
     Value (..),
+    parseMaybe,
     (.!=),
     (.:),
     (.:?),
     (.=),
   )
-import Data.Aeson qualified as A
-import Data.Aeson.Encoding qualified as A
-import Data.Aeson.KeyMap qualified as KeyMap
-import Data.Aeson.Types (Parser, parseMaybe)
+import Data.Bytewise.Json qualified as A
+import Data.Map.Strict qualified as KeyMap
 import Data.Bits (Bits (..))
 import Data.Bool (bool)
 import Data.ByteString (ByteString)
@@ -1643,7 +1643,7 @@ instance ToJSON ServiceHealth where
   toEncoding = A.pairs . mconcat . serviceHealthPairs
 
 -- | The fields of a t'ServiceHealth' in the JSON, in the order in which they are written.
-serviceHealthPairs :: (A.KeyValue e kv) => ServiceHealth -> [kv]
+serviceHealthPairs :: ServiceHealth -> [A.Series]
 serviceHealthPairs s = ["version" .= s.version, "net" .= s.net, "time" .= isoTime s.time]
 
 instance FromJSON ServiceHealth where
@@ -1755,7 +1755,7 @@ instance ToJSON PreparationHealth where
   toEncoding = A.pairs . mconcat . preparationHealthPairs
 
 -- | The fields of a t'PreparationHealth' in the JSON, in the order in which they are written.
-preparationHealthPairs :: (A.KeyValue e kv) => PreparationHealth -> [kv]
+preparationHealthPairs :: PreparationHealth -> [A.Series]
 preparationHealthPairs p =
   [ "phase" .= p.phase,
     "rpc" .= p.rpc,
@@ -1897,7 +1897,7 @@ instance ToJSON NodeHealth where
   toEncoding = A.pairs . mconcat . nodeHealthPairs
 
 -- | The fields of a t'NodeHealth' in the JSON, in the order in which they are written.
-nodeHealthPairs :: (A.KeyValue e kv) => NodeHealth -> [kv]
+nodeHealthPairs :: NodeHealth -> [A.Series]
 nodeHealthPairs n =
   [ "rpc" .= n.rpc,
     "zmq" .= n.zmq,
@@ -2057,7 +2057,7 @@ instance ToJSON BlocksHealth where
   toEncoding = A.pairs . mconcat . blocksHealthPairs
 
 -- | The fields of a t'BlocksHealth' in the JSON, in the order in which they are written.
-blocksHealthPairs :: (A.KeyValue e kv) => BlocksHealth -> [kv]
+blocksHealthPairs :: BlocksHealth -> [A.Series]
 blocksHealthPairs b =
   [ "headers" .= b.headers,
     "blocks" .= b.blocks,
@@ -2219,7 +2219,7 @@ instance ToJSON MempoolHealth where
   toEncoding = A.pairs . mconcat . mempoolHealthPairs
 
 -- | The fields of a t'MempoolHealth' in the JSON, in the order in which they are written.
-mempoolHealthPairs :: (A.KeyValue e kv) => MempoolHealth -> [kv]
+mempoolHealthPairs :: MempoolHealth -> [A.Series]
 mempoolHealthPairs m =
   [ "synced" .= m.synced,
     "primed" .= m.primed,
@@ -2342,7 +2342,7 @@ instance ToJSON FleetHealth where
   toEncoding = A.pairs . mconcat . fleetHealthPairs
 
 -- | The fields of a t'FleetHealth' in the JSON, in the order in which they are written.
-fleetHealthPairs :: (A.KeyValue e kv) => FleetHealth -> [kv]
+fleetHealthPairs :: FleetHealth -> [A.Series]
 fleetHealthPairs f =
   ["rebuilding" .= f.rebuilding, "keeper" .= f.keeper, "conflict" .= f.conflict, "behind" .= f.behind]
 
@@ -2485,7 +2485,7 @@ instance ToJSON PriceHealth where
   toEncoding = A.pairs . mconcat . priceHealthPairs
 
 -- | The fields of a t'PriceHealth' in the JSON, in the order in which they are written.
-priceHealthPairs :: (A.KeyValue e kv) => PriceHealth -> [kv]
+priceHealthPairs :: PriceHealth -> [A.Series]
 priceHealthPairs p = ["ticker" .= p.ticker, "history" .= p.history]
 
 instance FromJSON PriceHealth where
@@ -4737,7 +4737,7 @@ ownedBuilder address text u =
       >=> pokeLit text.end
 
 -- | The CashTokens of an output script, on the networks of Bitcoin Cash
--- only, as aeson writes them: rare, and left to aeson.
+-- only: rare, and left to the plain encoder.
 tokenBuilder :: (KnownNetwork n) => proxy n -> ByteString -> BB.Builder
 tokenBuilder p script
   | isJust (networkOf p).cashAddrPrefix = BB.byteString ",\"token\":" <> A.fromEncoding (toEncoding (scriptTokens p script))

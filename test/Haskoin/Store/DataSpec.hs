@@ -10,11 +10,10 @@
 module Haskoin.Store.DataSpec (spec) where
 
 import Control.Monad (forM_)
-import Data.Aeson (Value)
-import Data.Aeson qualified as A
-import Data.Aeson.Key qualified as Key
-import Data.Aeson.KeyMap qualified as KeyMap
-import Data.Aeson.Types (parseMaybe)
+import Data.Bytewise.Json (Value)
+import Data.Bytewise.Json qualified as A
+import Data.Map.Strict qualified as KeyMap
+import Data.Bytewise.Json (parseMaybe)
 import Data.ByteString qualified as B
 import Data.ByteString.Lazy qualified as BL
 import Data.Bytewise (Serial)
@@ -214,7 +213,7 @@ spec = do
             fleetCheck FleetHealth {rebuilding = False, keeper = True, conflict = False, behind = False}
           ]
         keys = \case
-          A.Object o -> map Key.toText (KeyMap.keys o)
+          A.Object o -> map (KeyMap.keys o)
           _ -> []
         dataOf c = case A.toJSON c of
           A.Object o -> KeyMap.lookup "data" o
@@ -904,7 +903,7 @@ spec = do
           let value = A.toJSON x
               parsed v = fmap (`asTypeOf` x) (parseMaybe A.parseJSON v)
               lacking k = case value of
-                A.Object o -> A.Object (KeyMap.delete (Key.fromText k) o)
+                A.Object o -> A.Object (KeyMap.delete (k) o)
                 v -> v
            in conjoin (isJust (parsed value) : [isNothing (parsed (lacking k)) | k <- keys])
         isJust = maybe False (const True)

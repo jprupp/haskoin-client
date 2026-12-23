@@ -50,10 +50,10 @@ module Haskoin.Store.Api.Errors
 where
 
 import Control.Exception (SomeException, fromException)
-import Data.Aeson (Value (..), (.:), (.:?))
-import Data.Aeson qualified as A
-import Data.Aeson.Encoding qualified as E
-import Data.Aeson.Types (parseMaybe)
+import Data.Bytewise.Json (Value (..), (.:), (.:?))
+import Data.Bytewise.Json qualified as A
+import Data.Bytewise.Json qualified as E
+import Data.Bytewise.Json (parseMaybe)
 import Data.ByteString.Char8 qualified as C
 import Data.Text (Text)
 import Data.Text qualified as T

@@ -16,9 +16,9 @@ module Haskoin.Store.RobustSpec (spec) where
 import Control.Concurrent (forkIO)
 import Control.Exception (bracket, evaluate)
 import Control.Monad (forM_, void)
-import Data.Aeson qualified as A
-import Data.Aeson.KeyMap qualified as KeyMap
-import Data.Aeson.Types qualified as A
+import Data.Bytewise.Json qualified as A
+import Data.Map.Strict qualified as KeyMap
+import Data.Bytewise.Json qualified as A
 import Data.ByteString qualified as B
 import Data.ByteString.Char8 qualified as C
 import Data.ByteString.Lazy qualified as BL
@@ -47,7 +47,7 @@ import Test.QuickCheck (generate)
 import Warpy.Error (Failure (..))
 
 -- | Change a field of an object.
-with :: A.Key -> A.Value -> A.Value -> A.Value
+with :: Text -> A.Value -> A.Value -> A.Value
 with k v (A.Object o) = A.Object (KeyMap.insert k v o)
 with _ _ other = other
 

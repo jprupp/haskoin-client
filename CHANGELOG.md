@@ -10,6 +10,9 @@ and this project adheres to the
 
 ### Changed
 
+- **No `aeson`.** The JSON of every type is written and read with `Data.Bytewise.Json` of bytewise. The
+  instances `ToJSON` and `FromJSON` are of its classes, and `Value`, `Encoding` and `Parser` are its types.
+  The bytes written and the documents read are the same.
 - **The database statistics and health are those of the sediment store.** `DbStats`, the answer
   of `/dbstats`, is now the state of the store's folder: `best` and `settled` (a `DbBlock`),
   `generation`, `layerSteps`, `layerBytes`, `keptSteps` and the `files` (a `DbFile` with a

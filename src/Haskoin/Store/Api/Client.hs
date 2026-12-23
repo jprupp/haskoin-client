@@ -91,7 +91,7 @@ where
 import Control.Applicative ((<|>))
 import Control.Arrow (second)
 import Control.Exception (IOException, catch)
-import Data.Aeson.Encoding qualified as E
+import Data.Bytewise.Json qualified as E
 import Data.IORef (modifyIORef', newIORef, readIORef)
 import Data.Text (Text)
 import Data.Text qualified as T

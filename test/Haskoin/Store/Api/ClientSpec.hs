@@ -16,7 +16,7 @@ module Haskoin.Store.Api.ClientSpec (spec) where
 
 import Control.Concurrent (forkIO, killThread)
 import Control.Exception (bracket)
-import Data.Aeson qualified as A
+import Data.Bytewise.Json qualified as A
 import Data.ByteString (ByteString)
 import Data.ByteString qualified as B
 import Data.ByteString.Lazy qualified as L

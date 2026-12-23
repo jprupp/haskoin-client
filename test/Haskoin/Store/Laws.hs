@@ -29,9 +29,9 @@ module Haskoin.Store.Laws
 where
 
 import Chains
-import Data.Aeson (FromJSON, ToJSON)
-import Data.Aeson qualified as A
-import Data.Aeson.Encoding (encodingToLazyByteString)
+import Data.Bytewise.Json (FromJSON, ToJSON)
+import Data.Bytewise.Json qualified as A
+import Data.Bytewise.Json (encodingToLazyByteString)
 import Data.ByteString (ByteString)
 import Data.ByteString qualified as B
 import Data.Bytewise (Serial (..), runGet, runPut)

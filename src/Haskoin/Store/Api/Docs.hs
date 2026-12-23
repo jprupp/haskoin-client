@@ -67,7 +67,7 @@ module Haskoin.Store.Api.Docs
 where
 
 import Control.Monad (join)
-import Data.Aeson qualified as A
+import Data.Bytewise.Json qualified as A
 import Data.ByteString.Lazy qualified as L
 import Data.Char (isDigit)
 import Data.Maybe (fromMaybe, listToMaybe)
