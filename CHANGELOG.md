@@ -13,6 +13,8 @@ and this project adheres to the
 - **No `aeson`.** The JSON of every type is written and read with `Data.Bytewise.Json` of bytewise. The
   instances `ToJSON` and `FromJSON` are of its classes, and `Value`, `Encoding` and `Parser` are its types.
   The bytes written and the documents read are the same.
+- **`unspentJsonList` writes a list of unspent outputs** with less work: outputs in a row of the same
+  address share its text, and those of the same script share its hexadecimal text and tokens.
 - **The database statistics and health are those of the sediment store.** `DbStats`, the answer
   of `/dbstats`, is now the state of the store's folder: `best` and `settled` (a `DbBlock`),
   `generation`, `layerSteps`, `layerBytes`, `keptSteps` and the `files` (a `DbFile` with a
