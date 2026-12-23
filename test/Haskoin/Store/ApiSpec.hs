@@ -27,6 +27,7 @@ import Data.Map.Strict qualified as Map
 import Data.Maybe (fromMaybe, isJust, mapMaybe)
 import Data.Text (Text)
 import Data.Text qualified as T
+import Data.Text.Encoding qualified as TE
 import Data.Time (Day (..))
 import Data.Word (Word64)
 import Data.Yaml qualified as Yaml
@@ -50,6 +51,8 @@ import Haskoin.Store.Data
     BinfoFilter (..),
     BinfoHeight (..),
     BinfoTxId (..),
+    DbBlock (..),
+    DbStats (..),
     DeriveType (..),
     Except (..),
   )
@@ -340,6 +343,15 @@ spec = do
        in forM_' (NativeDocs.operations <> filter (not . posted) BinfoDocs.operations) $ \d ->
             (d.operationId, Map.findWithDefault 0 d.operationId shown >= length d.answers)
               `shouldBe` (d.operationId, True)
+    it "shows a state of the database whose words, sums and heights agree" $ do
+      let shown = [L.fromStrict (TE.encodeUtf8 body) | (_, Right body) <- NativeDocs.getDbStatsDoc.answers]
+          above s = (\b f -> fromIntegral (b.height - f.height)) <$> s.best <*> s.settled
+      length shown `shouldBe` 1
+      forM_' shown $ \body -> case A.eitherDecode body of
+        Left why -> expectationFailure why
+        Right stats -> do
+          Right (A.toJSON (stats :: DbStats)) `shouldBe` A.eitherDecode body
+          above stats `shouldBe` Just stats.layerSteps
     it "says what every operation, parameter and answer is, and shows each answer" $
       sequence_ $
         chains $

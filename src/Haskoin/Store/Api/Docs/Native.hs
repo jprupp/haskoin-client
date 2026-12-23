@@ -2048,16 +2048,25 @@ getDbStatsDoc =
       answers =
         [ ( 200,
             Right
-              "{\"text\":\"The files hold the blocks up to height 688784, in 27.1 GiB. The memory holds the newest 10 \
-              \blocks, up to height 688794, in 50.0 MiB.\",\"best\":{\"height\":688794,\"hash\":\"000000000000000000003f2a9d4c1b6e7a85d3c20f9e1b4a7d6c5f8e2a1b0c9d\"},\"settled\":{\"height\":688784,\"hash\":\"000000000000000000007b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0a9b8c7d6e\"},\
-              \\"generation\":412,\"layer-steps\":10,\"layer-bytes\":\
-              \52428800,\"kept-steps\":10,\"file-bytes\":29103050000,\"directory-bytes\":13050000,\"files\":[{\"table\":\"blocks\",\
-              \\"kind\":\"array\",\"recent\":false,\"file\":\"blocks.0007\",\"bytes\":80000000,\"records\":2000000,\
-              \\"directory-bytes\":null},{\"table\":\"txs\",\"kind\":\"index\",\"recent\":false,\"file\":\"txs.0007\",\
-              \\"bytes\":9000000000,\"records\":900000000,\"directory-bytes\":4000000},{\"table\":\"txs\",\"kind\":\
-              \\"index\",\"recent\":true,\"file\":\"txs.0008\",\"bytes\":10000000,\"records\":1000000,\"directory-bytes\":50000},\
-              \{\"table\":\"outputs\",\"kind\":\"run\",\"recent\":false,\"file\":\"outputs.0007\",\"bytes\":20000000000,\
-              \\"records\":null,\"directory-bytes\":9000000}]}"
+              "{\"text\":\"The files hold the blocks up to height 688,688, in 96.1 GiB. The memory holds the newest\
+              \ 106 blocks, up to height 688,794, in 294.0 MiB.\",\"best\":{\"height\":688794,\"hash\":\"0000000000\
+              \00000000003f2a9d4c1b6e7a85d3c20f9e1b4a7d6c5f8e2a1b0c9d\"},\"settled\":{\"height\":688688,\"hash\":\"\
+              \000000000000000000007b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0a9b8c7d6e\"},\"generation\":412,\"layer-steps\
+              \\":106,\"layer-bytes\":308281344,\"kept-steps\":100,\"file-bytes\":103269916799,\"directory-bytes\":\
+              \313621334,\"files\":[{\"table\":\"blocks\",\"kind\":\"array\",\"recent\":false,\"file\":\"blocks.arr\
+              \\",\"bytes\":154266336,\"records\":688689,\"directory-bytes\":null},{\"table\":\"txs\",\"kind\":\"ar\
+              \ray\",\"recent\":false,\"file\":\"txs.arr\",\"bytes\":28702009908,\"records\":652318407,\"directory-\
+              \bytes\":null},{\"table\":\"spenders\",\"kind\":\"slots\",\"recent\":false,\"file\":\"spenders.slt\",\
+              \\"bytes\":13951249000,\"records\":1743906125,\"directory-bytes\":null},{\"table\":\"txids\",\"kind\"\
+              \:\"index\",\"recent\":false,\"file\":\"txids.0.idx\",\"bytes\":4474160033,\"records\":639165719,\"di\
+              \rectory-bytes\":20971525},{\"table\":\"txids\",\"kind\":\"index\",\"recent\":true,\"file\":\"txids.4\
+              \12.idx\",\"bytes\":92068816,\"records\":13152688,\"directory-bytes\":327685},{\"table\":\"addresses\
+              \\",\"kind\":\"run\",\"recent\":false,\"file\":\"addresses.371.run\",\"bytes\":46170318244,\"records\
+              \\":null,\"directory-bytes\":232862696},{\"table\":\"addresses\",\"kind\":\"run\",\"recent\":true,\"f\
+              \ile\":\"addresses.412.run\",\"bytes\":295404816,\"records\":null,\"directory-bytes\":1489906},{\"tab\
+              \le\":\"coins\",\"kind\":\"run\",\"recent\":false,\"file\":\"coins.0.run\",\"bytes\":7912046380,\"rec\
+              \ords\":null,\"directory-bytes\":50308934},{\"table\":\"coins\",\"kind\":\"run\",\"recent\":true,\"fi\
+              \le\":\"coins.412.run\",\"bytes\":1204771932,\"records\":null,\"directory-bytes\":7660588}]}"
           )
         ]
     }
