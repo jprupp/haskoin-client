@@ -11,7 +11,7 @@ extra-deps:
   # entry with `haskoin-core-5.0.0` when it is on Hackage, and drop the git
   # input of flake.nix likewise.
   - git: https://github.com/jprupp/haskoin-core
-    commit: 67f6f6eee757c0b4aa39294eb9c7b6621983cc2e
+    commit: 08a3f73817f74f2b1f6491986e3619c8cdbe445e
   # TEMPORARY: bytewise, from its branch first-release until it is on Hackage.
   - git: https://github.com/jprupp/bytewise
     commit: fe45fa16a74f89222ec010f3986bed4ff486966f
