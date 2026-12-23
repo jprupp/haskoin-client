@@ -4668,58 +4668,71 @@ unspentJsonWith address u =
 -- | The JSON of each unspent output of a list ('toEncoding'), in its order.
 --
 -- The text of the address and the hex of the script are most of the work of
--- an output. Outputs in a row that have both the same share them, made once:
--- a long list is mostly of one address, and then each output is one copy of
--- them around its few numbers. An output unlike the next one is written as
+-- an output. Outputs in a row that have the same address share its text,
+-- made once, and those of them in a row that have the same script share its
+-- hex and its tokens too: a long list is mostly of one address, and then
+-- each output is one copy of these around its few numbers. The two are
+-- apart because on Bitcoin Cash the tokens are in front of the script, so
+-- that the outputs of one address may all have different scripts. These are
+-- made only for two outputs or more: one unlike its neighbours is written as
 -- 'toEncoding' writes it, for the price of a comparison.
-unspentJsonList :: (KnownNetwork n) => [Unspent n] -> [BB.Builder]
+unspentJsonList :: forall n. (KnownNetwork n) => [Unspent n] -> [BB.Builder]
 unspentJsonList = \case
   [] -> []
   u : rest
-    | v : _ <- rest, sameOwner u v -> row u (ownerText u) (u : rest)
+    | Just a <- u.address, v : _ <- rest, v.address == u.address -> ofAddress u.address (addrJsonBytes a) (u : rest)
     | otherwise -> unspentBuilder u : unspentJsonList rest
   where
-    row first text = \case
-      u : rest | sameOwner first u -> ownedBuilder text u : row first text rest
+    ofAddress address json = \case
+      u : rest
+        | u.address == address ->
+            case rest of
+              v : _ | v.script == u.script -> ofScript address json u.script (scriptText (Proxy @n) u.script) (u : rest)
+              _ -> unspentJsonWith (BB.byteString json) u : ofAddress address json rest
       others -> unspentJsonList others
-    sameOwner u v = u.script == v.script && u.address == v.address
+    ofScript address json script text = \case
+      u : rest | u.script == script, u.address == address -> ownedBuilder json text u : ofScript address json script text rest
+      others -> ofAddress address json others
 {-# INLINEABLE unspentJsonList #-}
 
--- | What the address and the script of an unspent output make of its JSON.
-data OwnerText = OwnerText
-  { -- | from the start to the value of @block@
-    front :: !ByteString,
-    -- | from the name @pkscript@ to the value of @value@
-    middle :: !ByteString,
-    -- | from there to the end, with the tokens on Bitcoin Cash
+-- | What the script of an unspent output makes of its JSON.
+data ScriptText = ScriptText
+  { hex :: !ByteString,
+    -- | what follows the value of @value@: the tokens on Bitcoin Cash, and
+    -- the end
     end :: !ByteString
   }
 
-ownerText :: forall n. (KnownNetwork n) => Unspent n -> OwnerText
-ownerText u =
-  OwnerText
-    { front =
-        bytes $
-          BB.byteString "{\"address\":"
-            <> maybe (BB.byteString "null") addrJson u.address
-            <> BB.byteString ",\"block\":",
-      middle = bytes (BB.byteString ",\"pkscript\":\"" <> BB.byteStringHex u.script <> BB.byteString "\",\"value\":"),
-      end = bytes (tokenBuilder (Proxy @n) u.script <> BB.char7 '}')
+scriptText :: (KnownNetwork n) => proxy n -> ByteString -> ScriptText
+scriptText p script =
+  ScriptText
+    { hex = T.encodeUtf8 (encodeHex script),
+      end = case scriptTokens p script of
+        Just _ -> bytes (tokenBuilder p script <> BB.char7 '}')
+        Nothing
+          | isJust (networkOf p).cashAddrPrefix -> ",\"token\":null}"
+          | otherwise -> "}"
     }
   where
-    -- a first buffer that holds each of them for the scripts that have an
-    -- address
-    bytes = LB.toStrict . BB.toLazyByteStringWith (BB.untrimmedStrategy 128 BB.smallChunkSize) LB.empty
-{-# INLINEABLE ownerText #-}
+    -- a first buffer that holds tokens with a commitment of up to 40 bytes,
+    -- which take 247 at most; longer ones take a second
+    bytes = LB.toStrict . BB.toLazyByteStringWith (BB.untrimmedStrategy 256 BB.smallChunkSize) LB.empty
+{-# INLINEABLE scriptText #-}
 
--- | An unspent output, with the text of its address and script given.
-ownedBuilder :: OwnerText -> Unspent n -> BB.Builder
-ownedBuilder text u =
-  -- the three texts, 136 of the place, 20 of the value
-  pokes (B.length text.front + B.length text.middle + B.length text.end + 156) $
-    pokeLit text.front
+-- | An unspent output, with the JSON of its address and the text of its
+-- script given.
+ownedBuilder :: ByteString -> ScriptText -> Unspent n -> BB.Builder
+ownedBuilder address text u =
+  -- the three texts, 11 + 9 of the first names, 136 of the place, 13 + 10 of
+  -- the last names, 20 of the value
+  pokes (B.length address + B.length text.hex + B.length text.end + 199) $
+    pokeLit "{\"address\":"
+      >=> pokeLit address
+      >=> pokeLit ",\"block\":"
       >=> pokePlace u
-      >=> pokeLit text.middle
+      >=> pokeLit ",\"pkscript\":\""
+      >=> pokeLit text.hex
+      >=> pokeLit "\",\"value\":"
       >=> pokeW64 u.value.get
       >=> pokeLit text.end
 

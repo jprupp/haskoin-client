@@ -14,16 +14,17 @@
 module Haskoin.Store.JsonBytesSpec (spec) where
 
 import Chains
+import Control.Exception (evaluate)
 import Control.Monad (forM_, unless)
 import Data.Aeson (ToJSON)
 import Data.Aeson qualified as A
 import Data.Aeson.Encoding qualified as E
 import Data.ByteString (ByteString)
 import Data.ByteString qualified as B
-import Data.ByteString.Builder (Builder, toLazyByteString)
-import Data.ByteString.Builder.Extra (BufferWriter, Next (..), runBuilder)
+import Data.ByteString.Builder (Builder, byteString, toLazyByteString)
+import Data.ByteString.Builder.Extra (BufferWriter, Next (..), runBuilder, smallChunkSize)
 import Data.ByteString.Lazy qualified as LB
-import Data.Maybe (catMaybes, isJust)
+import Data.Maybe (catMaybes, fromJust, isJust, listToMaybe)
 import Data.Proxy (Proxy (..))
 import Data.String (fromString)
 import Foreign (allocaBytes, castPtr, fillBytes, plusPtr)
@@ -31,6 +32,7 @@ import Haskoin
 import Haskoin.Store.Data
 import Haskoin.Store.Gen
 import Haskoin.Util.Arbitrary
+import System.Mem (getAllocationCounter)
 import Test.Hspec
 import Test.Hspec.QuickCheck (prop)
 import Test.QuickCheck
@@ -53,7 +55,45 @@ spec = describe "Bytes of the JSON" $ do
     it "Unspent" $ sequence_ $ chains $ \net ->
       mapM_ (staysWithin writer (built . unspent)) (endUnspents net)
     it "a list of Unspent" $ sequence_ $ chains $ \net ->
-      mapM_ (staysWithin (mconcat . unspentJsonList) (foldMap (built . unspent))) [[u, u] | u <- endUnspents net]
+      mapM_ (staysWithin (mconcat . unspentJsonList) (foldMap (built . unspent))) (endRows net)
+
+  -- the bytes allocated for each output, of which a build with no
+  -- optimisation has many more: only counts of one build are compared
+  describe "a list of Unspent" $ do
+    it "makes the texts that a row shares in less than a buffer" $ sequence_ $ chains $ \net ->
+      forM_ (kinds net) $ \kind -> do
+        let inRowsOf count = perOutput unspentJsonList [paying kind h B.empty n | h <- [1 .. outputs `div` count], n <- [1 .. count]]
+        pairs <- inRowsOf 2
+        one <- inRowsOf outputs
+        2 * (pairs - one) `shouldSatisfy` (< smallChunkSize)
+    it "makes the text of an address once for its outputs in a row, whatever their scripts" $ sequence_ $ chains $ \net -> do
+      let us = [paying (p2pkhAddr `onNetwork` net) 1 (tokens n) n | n <- [1 .. outputs]]
+          byHand = byteString (foldMap addrJsonBytes (listToMaybe us >>= (.address)))
+      listed <- perOutput unspentJsonList us
+      each <- perOutput (map writer) us
+      shared <- perOutput (map (unspentJsonWith byHand)) us
+      -- nearer to the text made once by hand than to one made for each
+      (listed, shared, each) `shouldSatisfy` \_ -> listed - shared < each - listed
+  where
+    outputs = 3000
+    -- of the addresses that most outputs pay
+    kinds :: (KnownNetwork n) => Network n -> [Hash160 -> Address n]
+    kinds net = p2pkhAddr : onChain net [p2wpkhAddr] []
+    onNetwork :: (Hash160 -> Address n) -> Network n -> Hash160 -> Address n
+    onNetwork kind _ = kind
+    -- an output for the hash of a number, with so many satoshis, and with
+    -- these bytes in front of its script
+    paying :: (Hash160 -> Address n) -> Int -> ByteString -> Int -> Unspent n
+    paying kind h front n =
+      let address = kind (fromString (reverse (take 40 (reverse (show h) <> repeat '0'))))
+       in Unspent
+            { block = BlockRef 900000 (fromIntegral n),
+              outpoint = OutPoint lastTxid (fromIntegral n),
+              value = Satoshi (fromIntegral n),
+              script = front <> fromJust (addressToScriptBS address),
+              address = Just address
+            }
+    tokens n = encodeSerial TokenData {category = lastTxid, amount = TokenAmount (fromIntegral n), nft = Nothing}
 
 -- | What a value is written as.
 encoded :: (ToJSON a) => a -> ByteString
@@ -100,6 +140,19 @@ inBuffers size = go size . runBuilder
     -- more than any value here takes, and a byte that no JSON here has
     beyond = 4096
     untouched = 0xff
+
+-- | The bytes allocated for each output, to write a list of them.
+perOutput :: (KnownNetwork n) => ([Unspent n] -> [Builder]) -> [Unspent n] -> IO Int
+perOutput write us = do
+  -- the values are made by the first run, and are not counted
+  _ <- written (map writer us)
+  start <- getAllocationCounter
+  _ <- written (write us)
+  end <- getAllocationCounter
+  return (fromIntegral (start - end) `div` length us)
+  where
+    written = evaluate . LB.length . toLazyByteString . mconcat
+{-# NOINLINE perOutput #-}
 
 -----------------------------------------
 -- The records written field by field --
@@ -202,13 +255,20 @@ endBalances net =
   [Balance a (Satoshi v) (Satoshi v) v v (Satoshi v) | a <- endAddresses net, v <- [minBound, maxBound]]
 
 endUnspents :: (KnownNetwork n) => Network n -> [Unspent n]
-endUnspents net =
-  [ Unspent {block, outpoint = OutPoint lastTxid index, value = Satoshi value, script, address}
-  | block <- places,
-    (index, value) <- [(minBound, minBound), (maxBound, maxBound)],
-    script <- [B.empty, tokens <> B.replicate 35 0xff],
-    address <- Nothing : map Just (endAddresses net)
+endUnspents net = concatMap (endUnspentsOf net) endScripts
+
+-- | Rows of an address, or of none, with the script of the first output again
+-- and then another.
+endRows :: (KnownNetwork n) => Network n -> [[Unspent n]]
+endRows net =
+  [ [u, u, v]
+  | (script, other) <- zip endScripts (reverse endScripts),
+    (u, v) <- zip (endUnspentsOf net script) (endUnspentsOf net other)
   ]
+
+-- | No script, and one with tokens that have every field.
+endScripts :: [ByteString]
+endScripts = [B.empty, tokens <> B.replicate 35 0xff]
   where
     tokens =
       encodeSerial
@@ -217,6 +277,14 @@ endUnspents net =
             amount = maxTokenAmount,
             nft = Just (NFToken MintingCapability (B.replicate 40 0xff))
           }
+
+endUnspentsOf :: (KnownNetwork n) => Network n -> ByteString -> [Unspent n]
+endUnspentsOf net script =
+  [ Unspent {block, outpoint = OutPoint lastTxid index, value = Satoshi value, script, address}
+  | block <- places,
+    (index, value) <- [(minBound, minBound), (maxBound, maxBound)],
+    address <- Nothing : map Just (endAddresses net)
+  ]
 
 -- | The addresses of the shortest and of the longest text of a chain.
 endAddresses :: (KnownNetwork n) => Network n -> [Address n]
