@@ -27,6 +27,9 @@ extra-source-files:
     test/data/oas-3.1-schema-base.json
     test/data/oas-3.1-schema.json
     test/data/store-swagger.json
+    test/data/json-read.txt
+    test/data/json-written.txt
+    scripts/json-documents.py
     scripts/validate-openapi.py
 
 source-repository head
@@ -93,6 +96,8 @@ test-suite spec
       Haskoin.Store.DataSpec
       Haskoin.Store.Gen
       Haskoin.Store.JsonBytesSpec
+      Haskoin.Store.JsonCases
+      Haskoin.Store.JsonRecordSpec
       Haskoin.Store.Laws
       Haskoin.Store.RobustSpec
       Haskoin.Store.WebCommonSpec

@@ -20,6 +20,8 @@ extra-source-files:
   # the files that the tests read: the schemas of OpenAPI 3.1 and the file
   # that they check, and the script that the tests run
   - test/data/*.json
+  - test/data/*.txt
+  - scripts/json-documents.py
   - scripts/validate-openapi.py
 # -Wall holds -Wincomplete-uni-patterns and -Wincomplete-record-updates
 # (base >= 4.20 means GHC 9.10 or later).

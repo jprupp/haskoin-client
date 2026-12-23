@@ -35,6 +35,10 @@ The OpenAPI documents are in `api-endpoints.md`.
   `RequiredTypeArguments`): warpy writes the OpenAPI format only for them.
 - `codecLaws` and `codecMarshalLaws` of `test/Haskoin/Store/Laws.hs` check a
   codec: `conforms`, and the bytes against the store's encoder.
+- `test/Haskoin/Store/JsonRecordSpec.hs` holds the JSON of every type to the
+  bytes recorded in `test/data/json-written.txt` and `json-read.txt`. A new
+  type or field goes in `JsonCases.hs`; the header of the spec says how the
+  files are made again.
 
 ## Clients
 
