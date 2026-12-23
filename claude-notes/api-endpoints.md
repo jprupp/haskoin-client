@@ -10,12 +10,10 @@ and the clients are in `warpy.md`.
   `storeOpenApi` makes. `ApiSpec` checks that every example answer decodes
   (`answerOf`) on some network.
 - `openApi` writes a second operation `<id>_post` for `alsoPost`; the old file
-  in `test/data/store-swagger.yaml` lists none, so `onlyHere` of `ApiSpec` names them. Never
+  in `test/data/store-swagger.json` lists none, so `onlyHere` of `ApiSpec` names them. Never
   `alsoPost` on `GET /transactions`: `POST /transactions` is the publication.
 - Two schemas of one name (an answer's schema reused under `described`) fail
   `openApi` with "two schemas are named X": reuse the `Json`'s schema as is.
-- `test/data/store-swagger.yaml` is read by the package yaml, which takes a
-  bare `name: n` for false (YAML 1.1): `operationsOf` of `ApiSpec` maps it.
 - An example answer of `Docs/*.hs` is written once, with addresses of any
   network; `answerOf` of `Docs.hs` rewrites them for the other networks.
   `undocumented` of `ApiSpec` names an operation, parameter or 2xx answer

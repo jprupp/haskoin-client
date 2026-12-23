@@ -10,7 +10,7 @@
 -- documentation: a server that parses back what the client renders,
 -- an OpenAPI file that validates and whose examples conform, and the same
 -- paths, methods and parameters as the store's old hand-written file
--- (@test/data/store-swagger.yaml@), but for the differences listed here
+-- (@test/data/store-swagger.json@), but for the differences listed here
 -- with their reasons.
 module Haskoin.Store.ApiSpec (spec) where
 
@@ -31,7 +31,6 @@ import Data.Text qualified as T
 import Data.Text.Encoding qualified as TE
 import Data.Time (Day (..))
 import Data.Word (Word64)
-import Data.Yaml qualified as Yaml
 import Haskoin
 import Haskoin.Store.Api
 import Haskoin.Store.Api.Addresses
@@ -370,7 +369,7 @@ spec = do
             (result, _, problems) <- runTool backend openApiValidator [file] dir
             (result, problems) `shouldBe` (ExitSuccess, "")
 
-  describe "Against the store's old hand-written file, test/data/store-swagger.yaml" $ do
+  describe "Against the store's old hand-written file, test/data/store-swagger.json" $ do
     it "has the same operations, but those listed" $ do
       file <- swaggerOperations
       let mine = generatedOperations bch
@@ -516,7 +515,7 @@ noExample = []
 -- parameters and whether each is required.
 swaggerOperations :: IO (Map.Map (Text, Text) [(Text, Bool)])
 swaggerOperations = do
-  doc <- either (error . show) id <$> Yaml.decodeFileEither "test/data/store-swagger.yaml"
+  doc <- either error id . A.eitherDecodeStrict <$> B.readFile "test/data/store-swagger.json"
   return (operationsOf doc)
 
 -- | The operations of the generated file of a network.
@@ -543,10 +542,6 @@ operationsOf doc =
       Object o
         | Just (String n) <- KeyMap.lookup "name" o ->
             Just (n, KeyMap.lookup "required" o == Just (Bool True))
-        -- the hand-written file writes the name of @n@ of @multiaddr@ bare, which
-        -- YAML 1.1, as the package yaml reads it, takes for false
-        | Just (Bool False) <- KeyMap.lookup "name" o ->
-            Just ("n", KeyMap.lookup "required" o == Just (Bool True))
       _ -> Nothing
     resolve (Object o)
       | Just (String r) <- KeyMap.lookup "$ref" o,

@@ -598,8 +598,8 @@ storeInfo =
               "  with 429 those that it cannot start soon. A request that it started",
               "  is answered in full.",
               "- **The reference itself** is at the root of every server: `/` is this",
-              "  page, for the version that the server runs, and `/swagger.yaml` the file",
-              "  behind it."
+              "  page, for the version that the server runs, and `/openapi.json` the file",
+              "  behind it. The older address `/swagger.yaml` answers with the same JSON."
             ],
       contact = Just (Contact (Just "JP Rupp") (Just "https://github.com/jprupp") (Just "jprupp@protonmail.ch")),
       license = Just (License "MIT" (Just "https://github.com/jprupp/haskoin-store/blob/master/LICENSE")),
