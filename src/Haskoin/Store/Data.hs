@@ -2711,7 +2711,8 @@ dbStatsText s =
   T.unwords
     [ case s.settled of
         Nothing -> "The files hold no block yet."
-        Just b -> "The files hold the blocks up to height " <> shown b.height <> ", in " <> binaryBytes (dbFileBytes s) <> ".",
+        Just b ->
+          "The files hold the blocks up to height " <> shown b.height <> ", in " <> binaryBytes (dbFileBytes s) <> ".",
       case s.best of
         Nothing -> "The store has no block."
         Just _ | s.layerSteps == 0 -> "The memory holds no block above them."
@@ -4571,11 +4572,37 @@ instance (KnownNetwork n) => FromJSON (BinfoMempool n) where
 -- | A transaction, as 'toEncoding' writes it.
 transactionBuilder :: (KnownNetwork n) => Transaction n -> BB.Builder
 transactionBuilder t =
-  pokes 192 (pokeLit "{\"txid\":" >=> pokeHash t.txid.get.get >=> pokeLit ",\"size\":" >=> pokeW32 t.size >=> pokeLit ",\"version\":" >=> pokeW32 t.version >=> pokeLit ",\"locktime\":" >=> pokeW32 t.locktime.get >=> pokeLit ",\"fee\":" >=> pokeW64 t.fee.get >=> pokeLit ",\"inputs\":")
+  pokes
+    192
+    ( pokeLit "{\"txid\":"
+        >=> pokeHash t.txid.get.get
+        >=> pokeLit ",\"size\":"
+        >=> pokeW32 t.size
+        >=> pokeLit ",\"version\":"
+        >=> pokeW32 t.version
+        >=> pokeLit ",\"locktime\":"
+        >=> pokeW32 t.locktime.get
+        >=> pokeLit ",\"fee\":"
+        >=> pokeW64 t.fee.get
+        >=> pokeLit ",\"inputs\":"
+    )
     <> listBuilder inputBuilder t.inputs
     <> BB.byteString ",\"outputs\":"
     <> listBuilder outputBuilder t.outputs
-    <> pokes 160 (pokeLit ",\"block\":" >=> pokeBlockRef t.block >=> pokeLit ",\"deleted\":" >=> pokeBool t.deleted >=> pokeLit ",\"time\":" >=> pokeW64 t.timestamp >=> pokeLit ",\"rbf\":" >=> pokeBool t.rbf >=> pokeLit ",\"weight\":" >=> pokeW32 t.weight >=> pokeLit "}")
+    <> pokes
+      160
+      ( pokeLit ",\"block\":"
+          >=> pokeBlockRef t.block
+          >=> pokeLit ",\"deleted\":"
+          >=> pokeBool t.deleted
+          >=> pokeLit ",\"time\":"
+          >=> pokeW64 t.timestamp
+          >=> pokeLit ",\"rbf\":"
+          >=> pokeBool t.rbf
+          >=> pokeLit ",\"weight\":"
+          >=> pokeW32 t.weight
+          >=> pokeLit "}"
+      )
 {-# INLINEABLE transactionBuilder #-}
 
 -- | An input, with the output that it spends; a coinbase has none, and
@@ -4583,7 +4610,14 @@ transactionBuilder t =
 inputBuilder :: forall n. (KnownNetwork n) => StoreInput n -> BB.Builder
 inputBuilder = \case
   i@StoreInput {} ->
-    pokes 160 (pokeLit "{\"coinbase\":false,\"txid\":" >=> pokeHash i.outpoint.hash.get.get >=> pokeLit ",\"output\":" >=> pokeW32 i.outpoint.index >=> pokeLit ",\"sigscript\":\"")
+    pokes
+      160
+      ( pokeLit "{\"coinbase\":false,\"txid\":"
+          >=> pokeHash i.outpoint.hash.get.get
+          >=> pokeLit ",\"output\":"
+          >=> pokeW32 i.outpoint.index
+          >=> pokeLit ",\"sigscript\":\""
+      )
       <> BB.byteStringHex i.script
       <> pokes 64 (pokeLit "\",\"sequence\":" >=> pokeW32 i.sequence.get >=> pokeLit ",\"pkscript\":\"")
       <> BB.byteStringHex i.pkscript
@@ -4594,9 +4628,21 @@ inputBuilder = \case
       <> tokenBuilder (Proxy @n) i.pkscript
       <> BB.char7 '}'
   i@StoreCoinbase {} ->
-    pokes 160 (pokeLit "{\"coinbase\":true,\"txid\":" >=> pokeHash i.outpoint.hash.get.get >=> pokeLit ",\"output\":" >=> pokeW32 i.outpoint.index >=> pokeLit ",\"sigscript\":\"")
+    pokes
+      160
+      ( pokeLit "{\"coinbase\":true,\"txid\":"
+          >=> pokeHash i.outpoint.hash.get.get
+          >=> pokeLit ",\"output\":"
+          >=> pokeW32 i.outpoint.index
+          >=> pokeLit ",\"sigscript\":\""
+      )
       <> BB.byteStringHex i.script
-      <> pokes 96 (pokeLit "\",\"sequence\":" >=> pokeW32 i.sequence.get >=> pokeLit ",\"pkscript\":null,\"value\":null,\"address\":null,\"witness\":")
+      <> pokes
+        96
+        ( pokeLit "\",\"sequence\":"
+            >=> pokeW32 i.sequence.get
+            >=> pokeLit ",\"pkscript\":null,\"value\":null,\"address\":null,\"witness\":"
+        )
       <> listBuilder quotedHex i.witness
       <> tokenBuilder (Proxy @n) B.empty
       <> BB.char7 '}'
@@ -4609,13 +4655,26 @@ outputBuilder o =
     <> maybe (BB.byteString "null") addrJson o.address
     <> BB.byteString ",\"pkscript\":\""
     <> BB.byteStringHex o.script
-    <> pokes 192 (pokeLit "\",\"value\":" >=> pokeW64 o.value.get >=> pokeLit ",\"spent\":" >=> pokeBool (isJust o.spender) >=> pokeLit ",\"spender\":" >=> pokeSpender o.spender)
+    <> pokes
+      192
+      ( pokeLit "\",\"value\":"
+          >=> pokeW64 o.value.get
+          >=> pokeLit ",\"spent\":"
+          >=> pokeBool (isJust o.spender)
+          >=> pokeLit ",\"spender\":"
+          >=> pokeSpender o.spender
+      )
     <> tokenBuilder (Proxy @n) o.script
     <> BB.char7 '}'
   where
     pokeSpender = \case
       Nothing -> pokeLit "null"
-      Just sp -> pokeLit "{\"txid\":" >=> pokeHash sp.txid.get.get >=> pokeLit ",\"input\":" >=> pokeW32 sp.index >=> pokeLit "}"
+      Just sp ->
+        pokeLit "{\"txid\":"
+          >=> pokeHash sp.txid.get.get
+          >=> pokeLit ",\"input\":"
+          >=> pokeW32 sp.index
+          >=> pokeLit "}"
 {-# INLINEABLE outputBuilder #-}
 
 -- | A reference to a transaction, as 'toEncoding' writes it.
@@ -4687,11 +4746,16 @@ unspentJsonList = \case
       u : rest
         | u.address == address ->
             case rest of
-              v : _ | v.script == u.script -> ofScript address json u.script (scriptText (Proxy @n) u.script) (u : rest)
+              v : _
+                | v.script == u.script ->
+                    ofScript address json u.script (scriptText (Proxy @n) u.script) (u : rest)
               _ -> unspentJsonWith (BB.byteString json) u : ofAddress address json rest
       others -> unspentJsonList others
     ofScript address json script text = \case
-      u : rest | u.script == script, u.address == address -> ownedBuilder json text u : ofScript address json script text rest
+      u : rest
+        | u.script == script,
+          u.address == address ->
+            ownedBuilder json text u : ofScript address json script text rest
       others -> ofAddress address json others
 {-# INLINEABLE unspentJsonList #-}
 
@@ -4740,7 +4804,8 @@ ownedBuilder address text u =
 -- only: rare, and left to the plain encoder.
 tokenBuilder :: (KnownNetwork n) => proxy n -> ByteString -> BB.Builder
 tokenBuilder p script
-  | isJust (networkOf p).cashAddrPrefix = BB.byteString ",\"token\":" <> A.fromEncoding (toEncoding (scriptTokens p script))
+  | isJust (networkOf p).cashAddrPrefix =
+      BB.byteString ",\"token\":" <> A.fromEncoding (toEncoding (scriptTokens p script))
   | otherwise = mempty
 {-# INLINEABLE tokenBuilder #-}
 
@@ -4759,7 +4824,8 @@ quotedHex b = BB.char7 '"' <> BB.byteStringHex b <> BB.char7 '"'
 -- 12 + 10 of the position and 1 (in the mempool 11 + 20 + 1).
 pokeBlockRef :: BlockRef -> Ptr Word8 -> IO (Ptr Word8)
 pokeBlockRef = \case
-  BlockRef {height, position} -> pokeLit "{\"height\":" >=> pokeW32 height >=> pokeLit ",\"position\":" >=> pokeW32 position >=> pokeLit "}"
+  BlockRef {height, position} ->
+    pokeLit "{\"height\":" >=> pokeW32 height >=> pokeLit ",\"position\":" >=> pokeW32 position >=> pokeLit "}"
   MemRef {timestamp} -> pokeLit "{\"mempool\":" >=> pokeW64 timestamp >=> pokeLit "}"
 
 -- | From the value of @block@ to that of @index@ of an unspent output: at
@@ -4810,4 +4876,5 @@ pokeHash hash place = do
     count = Ord.min 32 (SBS.length hash)
     go i
       | i >= count = pure ()
-      | otherwise = BPI.runF BP.word8HexFixed (SBS.index hash (count - 1 - i)) (place `plusPtr` (1 + 2 * i)) >> go (i + 1)
+      | otherwise =
+          BPI.runF BP.word8HexFixed (SBS.index hash (count - 1 - i)) (place `plusPtr` (1 + 2 * i)) >> go (i + 1)

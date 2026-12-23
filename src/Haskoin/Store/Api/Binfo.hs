@@ -242,7 +242,10 @@ getBinfoBalance =
         (described "The balance of each address and extended key, by its text" (dictionary binfoShortBalJson.schema))
         -- in the order of the map, not of the addresses
         (A.pairs . HashMap.foldMapWithKey (\a b -> A.pair a (binfoShortBalJson.encode b)))
-        (A.withObject "BinfoBalances" (fmap HashMap.fromList . traverse (traverse binfoShortBalJson.decode) . KeyMap.toList))
+        ( A.withObject
+            "BinfoBalances"
+            (fmap HashMap.fromList . traverse (traverse binfoShortBalJson.decode) . KeyMap.toList)
+        )
 
 -- | What @\/blockchain\/rawaddr\/:address@ reads.
 data BinfoRawAddrRequest (n :: Net) = BinfoRawAddrRequest

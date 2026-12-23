@@ -62,18 +62,21 @@ spec = describe "Bytes of the JSON" $ do
   describe "a list of Unspent" $ do
     it "makes the texts that a row shares in less than a buffer" $ sequence_ $ chains $ \net ->
       forM_ (kinds net) $ \kind -> do
-        let inRowsOf count = perOutput unspentJsonList [paying kind h B.empty n | h <- [1 .. outputs `div` count], n <- [1 .. count]]
+        let row count h = [paying kind h B.empty n | n <- [1 .. count]]
+            inRowsOf count = perOutput unspentJsonList (concatMap (row count) [1 .. outputs `div` count])
         pairs <- inRowsOf 2
         one <- inRowsOf outputs
         2 * (pairs - one) `shouldSatisfy` (< smallChunkSize)
-    it "makes the text of an address once for its outputs in a row, whatever their scripts" $ sequence_ $ chains $ \net -> do
-      let us = [paying (p2pkhAddr `onNetwork` net) 1 (tokens n) n | n <- [1 .. outputs]]
-          byHand = byteString (foldMap addrJsonBytes (listToMaybe us >>= (.address)))
-      listed <- perOutput unspentJsonList us
-      each <- perOutput (map writer) us
-      shared <- perOutput (map (unspentJsonWith byHand)) us
-      -- nearer to the text made once by hand than to one made for each
-      (listed, shared, each) `shouldSatisfy` \_ -> listed - shared < each - listed
+    it "makes the text of an address once for its outputs in a row, whatever their scripts" $
+      sequence_ $
+        chains $ \net -> do
+          let us = [paying (p2pkhAddr `onNetwork` net) 1 (tokens n) n | n <- [1 .. outputs]]
+              byHand = byteString (foldMap addrJsonBytes (listToMaybe us >>= (.address)))
+          listed <- perOutput unspentJsonList us
+          each <- perOutput (map writer) us
+          shared <- perOutput (map (unspentJsonWith byHand)) us
+          -- nearer to the text made once by hand than to one made for each
+          (listed, shared, each) `shouldSatisfy` \_ -> listed - shared < each - listed
   where
     outputs = 3000
     -- of the addresses that most outputs pay

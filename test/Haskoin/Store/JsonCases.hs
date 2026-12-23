@@ -508,7 +508,9 @@ networkKinds net =
       [ ("two", [unspent (Just p2pkh) "\1", unspent (Just p2pkh) "\1"]),
         ("empty", []),
         ("mixed", zipWith unspent (cycle [Just p2pkh, Nothing]) (map snd scripts)),
-        ("long", [Unspent (BlockRef i i) (OutPoint txidB i) (sat (fromIntegral i)) "\1" (Just p2pkh) | i <- [1 .. 10]]),
+        ( "long",
+          [Unspent (BlockRef i i) (OutPoint txidB i) (sat (fromIntegral i)) "\1" (Just p2pkh) | i <- [1 .. 10]]
+        ),
         ("one-address", [unspent (Just p2pkh) s | (_, s) <- scripts]),
         ("one-script", [unspent (Just a) "\1" | (_, a) <- addrs]),
         ( "rows",
