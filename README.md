@@ -69,7 +69,7 @@ leaves the mempool. A client may be set to recover from a busy store (`recovery`
 `GetHealth` reads `/health`, a `Health`: `h.ok`, whether the store is fit to serve, `h.degraded`, whether it is
 fit but a check is degraded, `h.text` for people, and `h.checks`. The header of `Haskoin.Store.Data` has the
 rules for clients. The JSON of the answers, for a client in another language, is in the OpenAPI file that a store
-serves at `/openapi.json`; the older address `/swagger.yaml` answers with the same JSON. The file has the endpoints
+serves at `/openapi.json`. The file has the endpoints
 of that store: one that runs with `--no-blockchain-info` leaves out those of Blockchain.info. `storeOpenApi` of
 `Haskoin.Store.Api` makes the file, with or without them.
 
