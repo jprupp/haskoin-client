@@ -46,7 +46,7 @@
     };
     # for the test suite only
     warpy-server = {
-      url = "github:jprupp/warpy-server/60e84487a7195bacef6faa1742594209a17af3b4";
+      url = "github:jprupp/warpy-server/911c2ec46b78ab476edb63faae199c40c51a1e7e";
       flake = false;
     };
   };
