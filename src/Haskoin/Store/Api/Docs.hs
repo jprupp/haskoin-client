@@ -600,7 +600,7 @@ storeInfo =
               "  is answered in full.",
               "- **The reference itself** is at the root of every server: `/` is this",
               "  page, for the version that the server runs, and `/openapi.json` the file",
-              "  behind it. The older address `/swagger.yaml` answers with the same JSON."
+              "  behind it."
             ],
       contact = Just (Contact (Just "JP Rupp") (Just "https://github.com/jprupp") (Just "jprupp@protonmail.ch")),
       license = Just (License "MIT" (Just "https://github.com/jprupp/haskoin-store/blob/master/LICENSE")),
