@@ -1814,8 +1814,8 @@ getBinfoBlockHeightHeightDoc =
   ParamText
     { about =
         prose
-          [ "Decimal digits only. Above the tip: an empty list. Above 4294967295:",
-            "400. A sign or any other character is not found (404)."
+          [ "Decimal digits only. Above the tip: an empty list. Above 4294967295, an",
+            "error (400). A sign or any other character is not found (404)."
           ]
     }
 

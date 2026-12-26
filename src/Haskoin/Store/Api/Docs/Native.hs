@@ -2118,8 +2118,8 @@ limitParamDoc =
   ParamText
     { about =
         prose
-          [ "How many items to return at most. Without it, the server's default,",
-            "100. `0` asks for the server's maximum. A",
+          [ "How many items to return at most. Without it, 100, the",
+            "server's default. `0` asks for the server's maximum. A",
             "larger number is lowered to the maximum rather than refused. See *Paging* at",
             "the top."
           ]
