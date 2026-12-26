@@ -14,39 +14,39 @@
     # lib.haskellFlake, which makes the outputs
     tools.url = "github:jprupp/tools";
     # TEMPORARY: haskoin-core 5.0.0 is not released, so it comes from its
-    # branch own-serial (jprupp/haskoin-core#529, on bytewise), at the commit
+    # master, at the commit
     # that stack.yaml names. When it is released, take it from its tag
     # (github:jprupp/haskoin-core/v5.0.0) and update stack.yaml likewise.
     haskoin-core = {
-      url = "github:jprupp/haskoin-core/0ae3a00588f26055862e8fa0a06208f794659b98";
+      url = "github:jprupp/haskoin-core/404637d62a2041142754d22357c0299e4216b4b8";
       flake = false;
     };
-    # TEMPORARY: bytewise, from its branch first-release until it is on Hackage.
+    # TEMPORARY: bytewise, from its master until it is on Hackage.
     bytewise = {
-      url = "github:jprupp/bytewise/3fcf66a455f68fe3ec12b117da6f051521039504";
+      url = "github:jprupp/bytewise/cd07ecdc6c05714a00aa9627bf8fa719561c0c48";
       flake = false;
     };
     # TEMPORARY: the owner's libraries at their master commits (see stack.yaml).
     murmur3 = {
-      url = "github:jprupp/murmur3/3d74585a828e3591ceac3085e7be143c2b9950c7";
+      url = "github:jprupp/murmur3/3efcd8219160793aa229c207e7e624809df1a8da";
       flake = false;
     };
     secp256k1-haskell = {
-      url = "github:jprupp/secp256k1-haskell/da72bd2700a07d8a3e2f3bf43ca09d993c97059f";
+      url = "github:jprupp/secp256k1-haskell/1a9ccad67f91fb8dd04171ad297a79c71558ad36";
       flake = false;
     };
     warpy = {
-      url = "github:jprupp/warpy/40e9c7b329ac0dc53554bead99d2dfa6b09ffff8";
+      url = "github:jprupp/warpy/f689ee577f699272eba37474fb4be48b81acc625";
       flake = false;
     };
     # the test suite only
     testbed = {
-      url = "github:jprupp/testbed/72d4463689d405a73a798aadb05620a32197803d";
+      url = "github:jprupp/testbed/90997e00be94abf22e39493ec875cdff1e096160";
       flake = false;
     };
     # for the test suite only
     warpy-server = {
-      url = "github:jprupp/warpy-server/2441ee1d32fc3ab7dc6f4d5ca5b7a129d5eb97f8";
+      url = "github:jprupp/warpy-server/bda9be2db2890c16a605c9efb9e99169a3050b5c";
       flake = false;
     };
   };
