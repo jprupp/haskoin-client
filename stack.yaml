@@ -1,33 +1,28 @@
-resolver: nightly-2026-12-18
-# The example program of wai-websockets, on by default, is what brings
-# wai-app-static, wai-extra and aeson into the build. Nothing here uses them.
-flags:
-  wai-websockets:
-    example: false
+resolver: nightly-2026-12-26
 extra-deps:
   # TEMPORARY: the owner's libraries at their master commits, which carry
   # changes not yet on Hackage under the same version numbers. Replace each
   # with its Hackage version when it is released, and the git inputs of
   # flake.nix likewise.
   - git: https://github.com/jprupp/murmur3
-    commit: da9625037629036d5673f15426356dda23fb75a1
+    commit: 3d74585a828e3591ceac3085e7be143c2b9950c7
   # TEMPORARY: haskoin-core 5.0.0 is not released. This is a commit of its
   # branch own-serial (jprupp/haskoin-core#529, on bytewise). Replace the
   # entry with `haskoin-core-5.0.0` when it is on Hackage, and drop the git
   # input of flake.nix likewise.
   - git: https://github.com/jprupp/haskoin-core
-    commit: 1407a58cd317c52bef25ad8ac4071c9b725a32ba
+    commit: 0ae3a00588f26055862e8fa0a06208f794659b98
   # TEMPORARY: bytewise, from its branch first-release until it is on Hackage.
   - git: https://github.com/jprupp/bytewise
-    commit: fe45fa16a74f89222ec010f3986bed4ff486966f
+    commit: 3fcf66a455f68fe3ec12b117da6f051521039504
   - git: https://github.com/jprupp/secp256k1-haskell
-    commit: d6d745585d3fd6656b06782eefde4122a318f812
+    commit: da72bd2700a07d8a3e2f3bf43ca09d993c97059f
   - git: https://github.com/jprupp/testbed
-    commit: 365615f756d9a3f7bfa3cc22fd786b8ec8286429
+    commit: 72d4463689d405a73a798aadb05620a32197803d
   - git: https://github.com/jprupp/warpy
-    commit: 037a8d709e2d33552dbf2177eae59708a44bea0a
+    commit: 40e9c7b329ac0dc53554bead99d2dfa6b09ffff8
   - git: https://github.com/jprupp/warpy-server
-    commit: 911c2ec46b78ab476edb63faae199c40c51a1e7e
+    commit: 2441ee1d32fc3ab7dc6f4d5ca5b7a129d5eb97f8
 nix:
   packages:
     - secp256k1
