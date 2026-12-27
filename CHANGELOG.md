@@ -56,6 +56,8 @@ and this project adheres to the
 
 ### Removed
 
+- `stack.yaml` and `flake.nix`: those of [jprupp/haskoin](https://github.com/jprupp/haskoin)
+  build the package.
 - The `Coin` instance of `Unspent` and `scriptInputKind`: haskoin-core no longer has
   coin selection (jprupp/haskoin-core#514).
 

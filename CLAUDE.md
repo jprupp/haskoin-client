@@ -5,9 +5,8 @@ length, scripts) are in the `CLAUDE.md` of
 [jprupp/haskoin](https://github.com/jprupp/haskoin). Here is only what is
 particular to this package.
 
-haskoin-core 5.0.0 is not released: `flake.nix` and `stack.yaml` name a commit of
-its master. When it is on Hackage, they name the release, and `package.yaml`
-bounds it `>= 5.0.0 && < 5.1`.
+haskoin-core 5.0.0 is not released: this package is built with the one beside it in jprupp/haskoin. When it is on
+Hackage, `package.yaml` bounds it `>= 5.0.0 && < 5.1`.
 
 ## Where this comes from
 

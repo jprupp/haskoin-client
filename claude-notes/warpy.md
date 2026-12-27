@@ -6,14 +6,8 @@ The OpenAPI documents are in `api-endpoints.md`.
 
 ## The dependency
 
-- warpy is pinned by git commit in the `url` of its input in `flake.nix` (the development shell and
-  `haskell-dev`) and in an `extra-deps` entry of `stack.yaml` (the release build). Move both together;
-  `nix flake update warpy` rewrites `flake.lock`, and `stack build --dry-run` rewrites `stack.yaml.lock`.
-- haskoin-core is pinned the same way, to a commit of its branch `haskoin-client`, until haskoin-core 5.0.0 is
-  released. Then take it from its tag in `flake.nix` and from Hackage in `stack.yaml`, and bound it in `package.yaml`.
-- A pin to a commit not yet on GitHub: write the local clone's path as the source of the entry, build and
-  test, then put the GitHub URL back in `flake.nix`, `stack.yaml` and both places of the lock: the
-  `pantry-tree` hash is the same for either source.
+- jprupp/haskoin builds this package against warpy and haskoin-core as they are beside it in `repos/`: a change of
+  several is tried at once. Merge theirs first, since CI builds with the newest `master` of each.
 
 ## Parameters
 

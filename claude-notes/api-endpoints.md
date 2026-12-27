@@ -39,7 +39,7 @@ and the clients are in `warpy.md`.
   wraps them with a Python that has `jsonschema` and `referencing`;
   the test runs it with testbed's `runTool` (`HASKOIN_TEST_OPENAPI_VALIDATOR`
   as a plain process, the flake's program in Podman). A new file the
-  validator needs goes in `openapiSource` of `flake.nix` and in `flakeFiles`
+  validator needs goes in `nix/tools/openapi-validator.nix` of jprupp/haskoin and in `flakeFiles`
   of `test/TestFlake.hs`.
 - A parameter refused in the store's own words: `refusedWith` around its
   piece (`Events.hs`, `invalidAddress` of `Binfo.hs`); `paramExcept` of
