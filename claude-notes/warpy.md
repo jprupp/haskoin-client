@@ -7,7 +7,7 @@ The OpenAPI documents are in `api-endpoints.md`.
 ## The dependency
 
 - jprupp/haskoin builds this package against warpy and haskoin-core as they are beside it in `repos/`: a change of
-  several is tried at once. Merge theirs first, since CI builds with the newest `master` of each.
+  several is tried at once, and merged in one step.
 
 ## Parameters
 

@@ -1,6 +1,5 @@
 # Haskoin Client
 
-[![CI](https://github.com/jprupp/haskoin-client/actions/workflows/ci.yml/badge.svg)](https://github.com/jprupp/haskoin-client/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/jprupp/haskoin-client/blob/master/LICENSE)
 
 Haskoin Client is what a Haskell program needs to talk to
@@ -79,10 +78,10 @@ On Bitcoin Cash an output can hold tokens: `scriptTokens btc script` reads them 
 
 ## Development
 
-`haskell-dev build`, `haskell-dev test` and `haskell-dev docs` (from [jprupp/tools](https://github.com/jprupp/tools))
-build, test and document the package in its Nix development shell. CI builds and tests it once with
-Stack on Ubuntu. The tests need a validator of OpenAPI files: the flake builds it, and without Nix they run it in
-Podman.
+`haskell-dev build`, `haskell-dev test` and `haskell-dev docs` (from
+[jprupp/tools](https://github.com/jprupp/tools)) build, test and document the package in its Nix
+development shell. The tests need a validator of OpenAPI files: the flake builds it, and without Nix
+they run it in Podman.
 
 The `stack.yaml` and the Nix flake that build this package are in
 [jprupp/haskoin](https://github.com/jprupp/haskoin), which has every package of the
