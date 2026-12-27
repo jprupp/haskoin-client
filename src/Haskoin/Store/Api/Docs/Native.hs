@@ -188,7 +188,7 @@ healthCheckDoc =
             "| `node` | `rpc`, `zmq`, `synced` or `following` is false (`stop` says why) | never |",
             "| `blocks` | `lag` is `null` or above `max-lag`, or `age` above `max-age` (-1: no limit) | never |",
             "| `mempool` | never | `age` above `max-age`, or `pending` above `max-pending` |",
-            "| `fleet` | `conflict` or `behind` is true; `rebuilding` and `keeper` are facts | never |",
+            "| `fleet` | `conflict` or `behind` is true; `keeper` and `generation` are facts | `rebuilding` is true |",
             "| `prices` | never | the last request of `ticker` or `history` failed |",
             "| `preparation` | always: the server is not ready yet, and says its `phase` | never |",
             "",
@@ -204,16 +204,35 @@ healthCheckDoc =
             "check of `type` `database`, on whether RocksDB takes writes; this one",
             "keeps its database in files that take no such stall, and has none.",
             "",
-            "A reorganisation of the chain is not a failure: the server holds",
-            "requests back, deletes its mempool, reorganises and answers again, and",
-            "says so in `reorganising` of `node`. Nor is a rebuild of the shared",
-            "mempool of a fleet, after a reorganisation or a change of its keeper:",
-            "every server of the fleet holds requests back until it is done, and",
-            "says so in `rebuilding` of `fleet`.",
+            "A reorganisation of the chain is not a failure: requests go on, and",
+            "`reorganising` of `node` says it. It takes out of the shared mempool the",
+            "transactions that spent from the blocks it left; `restoring` of `mempool`",
+            "is true until those that the node kept are back. A shared mempool that",
+            "was emptied fills again while requests go on, and `rebuilding` of",
+            "`fleet` is true until it is full.",
+            "",
+            "**To read the mempool in several requests and miss nothing**, as a wallet",
+            "does that must know whether a payment is still there, use `generation` of",
+            "`fleet`. It is another word each time that a reorganisation or a restart",
+            "takes transactions out of the shared mempool, and every server of a",
+            "fleet gives the same one.",
+            "",
+            "1. Ask for `/health`, and wait for more than a second.",
+            "2. Read what you need, and wait for more than a second again.",
+            "3. Ask for `/health` again. The reading is good if `generation` is not",
+            "   `null` and is the same in both answers, and neither says `restoring`",
+            "   or `rebuilding`. If not, start again.",
+            "",
+            "Both waits are needed: each server may answer from a mempool one second",
+            "old, and the answers may come from different servers. Compare the words",
+            "only for equality; they have no order. A transaction can also leave the",
+            "mempool by itself: the node may drop it, or another transaction may take",
+            "its place. So one that is not there is not seen now, and it is dead only",
+            "once a confirmed transaction spends the same coins.",
             "",
             "The answer is worked out when the request comes, from what the server",
-            "keeps: it asks neither its node nor Redis, and the request asks the",
-            "server to look at its node again, without waiting for the look. So a",
+            "keeps. It does not wait for its node: the request asks the server to",
+            "look at its node again, without waiting for the look. So a",
             "node that stops answering is seen by the next request or the one after."
           ],
       tags = ["Network"],
@@ -239,7 +258,8 @@ healthCheckDoc =
               \\"held\":0,\"pending\":0,\"max-pending\":100,\"age\":0,\"max-age\":300}},\
               \{\"type\":\"fleet\",\"ok\":true,\"degraded\":false,\"text\":\"The store is the keeper of its fleet: i\
               \t writes the shared mempool and moves the fleet tip.\",\"data\":{\"rebuilding\":false,\"keeper\":true\
-              \,\"conflict\":false,\"behind\":false}},{\"type\":\"prices\",\"ok\":true,\"degraded\":false,\"text\":\
+              \,\"conflict\":false,\"behind\":false,\"generation\":\"5d1f0c8e27ab9346\"}},\
+              \{\"type\":\"prices\",\"ok\":true,\"degraded\":false,\"text\":\
               \\"The ticker of prices answered its last request, 42 seconds ago. The history of prices has not been \
               \asked since the store started.\",\"data\":{\"ticker\":{\"asked\":true,\"success-age\":42,\"up\":true}\
               \,\"history\":{\"asked\":false}}}]}"
@@ -263,7 +283,8 @@ healthCheckDoc =
               \ue,\"restoring\":false,\"dirty\":false,\"known\":0,\
               \\"held\":0,\"pending\":0,\"max-pending\":100,\"age\":0,\"max-age\":30\
               \0}},{\"type\":\"fleet\",\"ok\":true,\"degraded\":false,\"text\":\"The store is not the keeper of its\
-              \ fleet.\",\"data\":{\"rebuilding\":false,\"keeper\":false,\"conflict\":false,\"behind\":false}},{\"t\
+              \ fleet.\",\"data\":{\"rebuilding\":false,\"keeper\":false,\"conflict\":false,\
+              \\"behind\":false,\"generation\":\"5d1f0c8e27ab9346\"}},{\"t\
               \ype\":\"prices\",\"ok\":true,\"degraded\":true,\"text\":\"The prices are stale or missing: the price\
               \ service failed its last request. The ticker of prices failed its last request; it last answered 10 \
               \minutes ago. The history of prices has not been asked since the store started.\",\"data\":{\"ticker\

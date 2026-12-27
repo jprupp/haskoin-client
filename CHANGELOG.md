@@ -8,6 +8,13 @@ and this project adheres to the
 
 ## [Unreleased]
 
+### Added
+
+- **`generation` in the check `fleet` of `/health`** (`FleetHealth`): a word that is another one each time that
+  a reorganisation or a restart takes transactions out of the shared mempool of a fleet. A client that reads
+  the mempool in several requests compares it before and after, and knows whether some were missing meanwhile.
+  It is `Nothing` for a store that does not say it. The documentation of `/health` has the steps.
+
 ### Changed
 
 - **No `aeson`.** The JSON of every type is written and read with `Data.Bytewise.Json` of bytewise. The

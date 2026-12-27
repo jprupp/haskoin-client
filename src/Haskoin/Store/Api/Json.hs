@@ -841,6 +841,13 @@ fleetHealthJson =
           ( described
               "This server's node is two blocks or more behind the keeper's next block; fails the check"
               boolean
+          ),
+        field
+          "generation"
+          ( described
+              "Another word each time that a reorganisation or a restart takes transactions out of the shared \
+              \mempool, the same from every server of the fleet; null if not known"
+              (nullable string)
           )
       ]
 

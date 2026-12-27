@@ -329,7 +329,7 @@ healthKinds =
           Health
             { text = "well",
               checks =
-                [Check Passing "node" (FleetDetail (FleetHealth True False True False))]
+                [Check Passing "node" (FleetDetail (FleetHealth True False True False (Just "3f")))]
             }
         ),
         ("empty", Health {text = "", checks = []}),
@@ -385,7 +385,9 @@ healthKinds =
         ("ends", MempoolHealth False True False True 0 maxBound 0 maxBound minBound maxBound)
       ],
     Kind "FleetHealth" plain $
-      [("one", FleetHealth True False True False), ("other", FleetHealth False True False True)],
+      [ ("one", FleetHealth True False True False (Just "3f")),
+        ("other", FleetHealth False True False True Nothing)
+      ],
     Kind "PriceService" plain $
       [ ("up", PriceUp 5),
         ("not-asked", PriceNotAsked),
@@ -421,7 +423,7 @@ healthKinds =
         ("node", NodeDetail node),
         ("blocks", BlocksDetail blocks),
         ("mempool", MempoolDetail mempool),
-        ("fleet", FleetDetail (FleetHealth True False True False)),
+        ("fleet", FleetDetail (FleetHealth True False True False (Just "3f"))),
         ("prices", PricesDetail (PriceHealth (PriceUp 5) (PriceDown Nothing))),
         ("other", OtherDetail "new" (tree "{\"z\":[1,2.50,1e2,null],\"a\":{\"c\":\"x\",\"b\":true}}")),
         ("other-empty", OtherDetail "new" (tree "{}")),

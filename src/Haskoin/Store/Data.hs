@@ -2333,7 +2333,16 @@ data FleetHealth = FleetHealth
     conflict :: !Bool,
     -- | this store's node is on the keeper's chain, two blocks or more
     -- below the keeper's next block
-    behind :: !Bool
+    behind :: !Bool,
+    -- | a word that is another one each time that a reorganisation or a
+    -- restart takes transactions out of the shared mempool, and the same
+    -- from every store of the fleet. A client that reads the mempool in
+    -- several requests compares it before and after them: the same word,
+    -- with no @restoring@ and no @rebuilding@, says that nothing was taken
+    -- out meanwhile. It has no order and no meaning but whether two are
+    -- equal. 'Nothing' if the store could not read it, or is of a version
+    -- that does not say it: then nothing is known
+    generation :: !(Maybe Text)
   }
   deriving (Show, Eq, Generic, NFData)
 
@@ -2344,7 +2353,12 @@ instance ToJSON FleetHealth where
 -- | The fields of a t'FleetHealth' in the JSON, in the order in which they are written.
 fleetHealthPairs :: FleetHealth -> [A.Series]
 fleetHealthPairs f =
-  ["rebuilding" .= f.rebuilding, "keeper" .= f.keeper, "conflict" .= f.conflict, "behind" .= f.behind]
+  [ "rebuilding" .= f.rebuilding,
+    "keeper" .= f.keeper,
+    "conflict" .= f.conflict,
+    "behind" .= f.behind,
+    "generation" .= f.generation
+  ]
 
 instance FromJSON FleetHealth where
   parseJSON =
@@ -2353,6 +2367,7 @@ instance FromJSON FleetHealth where
       keeper <- o .: "keeper"
       conflict <- o .: "conflict"
       behind <- o .: "behind"
+      generation <- o .:? "generation"
       return FleetHealth {..}
 
 -- | The check of type @fleet@: it fails when the store's node is in

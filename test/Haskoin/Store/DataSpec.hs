@@ -209,7 +209,7 @@ spec = do
             nodeCheck nodeUp,
             blocksCheck blocksAt,
             mempoolCheck mempoolFull,
-            fleetCheck FleetHealth {rebuilding = False, keeper = True, conflict = False, behind = False}
+            fleetCheck standing {keeper = True}
           ]
         keys = \case
           A.Object o -> KeyMap.keys o
@@ -298,8 +298,9 @@ spec = do
     it "makes the data of each check an object, with the fields of its type" $ do
       dataOf (serviceCheck service)
         `shouldBe` Just (json "{\"version\":\"3.0.0\",\"net\":\"btc\",\"time\":\"2023-11-14T22:13:20Z\"}")
-      dataOf (fleetCheck FleetHealth {rebuilding = True, keeper = False, conflict = False, behind = True})
-        `shouldBe` Just (json "{\"rebuilding\":true,\"keeper\":false,\"conflict\":false,\"behind\":true}")
+      dataOf (fleetCheck standing {rebuilding = True, behind = True})
+        `shouldBe` Just
+          (json "{\"rebuilding\":true,\"keeper\":false,\"conflict\":false,\"behind\":true,\"generation\":\"3f\"}")
       dataOf (blocksCheck blocksAt)
         `shouldBe` Just (json "{\"headers\":10,\"blocks\":10,\"lag\":0,\"max-lag\":2,\"age\":5,\"max-age\":7200}")
     it "writes the time of the service in ISO 8601, and refuses one that is not" $ do
@@ -311,7 +312,7 @@ spec = do
 
     it "says that all is well, how far the store has the chain, and what it does" $ do
       (healthOf well).text `shouldBe` "Healthy. It has every block of its node up to height 10."
-      let rebuilding = FleetHealth {rebuilding = True, keeper = False, conflict = False, behind = False}
+      let rebuilding = standing {rebuilding = True}
           filling = healthOf (well <> [fleetCheck rebuilding])
       -- a fleet that fills its mempool again is degraded, and still healthy
       filling.ok `shouldBe` True
@@ -613,7 +614,7 @@ spec = do
       $ \v -> (A.fromJSON v :: A.Result PriceService) `shouldSatisfy` failed
 
     it "passes the fleet, says whether the store keeps it, and is degraded while the shared mempool fills again" $ do
-      let f = FleetHealth {rebuilding = True, keeper = True, conflict = False, behind = False}
+      let f = standing {rebuilding = True, keeper = True}
       (fleetCheck f).status `shouldBe` Degraded
       (fleetCheck f).text
         `shouldBe` "The store is the keeper of its fleet: it writes the shared mempool and moves the fleet tip. \
@@ -624,7 +625,7 @@ spec = do
       -- what fails comes before what degrades
       (fleetCheck f {behind = True}).status `shouldBe` Failing
     it "fails a store whose node is in conflict with the keeper's next block, or behind it, and says why first" $ do
-      let f = FleetHealth {rebuilding = False, keeper = False, conflict = True, behind = False}
+      let f = standing {conflict = True}
       (fleetCheck f).status `shouldBe` Failing
       (fleetCheck f).text
         `shouldBe` "Its node follows another chain than the block that the keeper of its fleet holds next, \
@@ -1018,3 +1019,8 @@ isoFormat = "%Y-%m-%dT%H:%M:%SZ"
 -- | A count of seconds since 1970 as a time.
 secondsTime :: Word64 -> UTCTime
 secondsTime = posixSecondsToUTCTime . fromIntegral
+
+-- | A store in line with its fleet, that does not keep it.
+standing :: FleetHealth
+standing =
+  FleetHealth {rebuilding = False, keeper = False, conflict = False, behind = False, generation = Just "3f"}

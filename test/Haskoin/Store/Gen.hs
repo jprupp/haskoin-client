@@ -200,7 +200,7 @@ instance Arbitrary MempoolHealth where
       <*> arbitrary
 
 instance Arbitrary FleetHealth where
-  arbitrary = FleetHealth <$> arbitrary <*> arbitrary <*> arbitrary <*> arbitrary
+  arbitrary = FleetHealth <$> arbitrary <*> arbitrary <*> arbitrary <*> arbitrary <*> maybeText
 
 instance Arbitrary CheckStatus where
   arbitrary = arbitraryBoundedEnum

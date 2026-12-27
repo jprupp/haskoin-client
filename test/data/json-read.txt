@@ -2142,7 +2142,7 @@ Health/small
 		"text":"",	kept
 	w
 		\u0077	same
-	,"checks":[{"type":"fleet","ok":true,"degraded":false,"text":"node","data":{"rebuilding":true,"keeper":false,"conflict":true,"behind":false}}]
+	,"checks":[{"type":"fleet","ok":true,"degraded":false,"text":"node","data":{"rebuilding":true,"keeper":false,"conflict":true,"behind":false,"generation":"3f"}}]
 			refused
 		,"checks":null	refused
 		,"checks":{}	refused
@@ -2155,7 +2155,7 @@ Health/small
 			refused
 		null	refused
 		[]	refused
-		{"checks":[{"type":"fleet","ok":true,"degraded":false,"text":"node","data":{"rebuilding":true,"keeper":false,"conflict":true,"behind":false}}],"text":"well","degraded":false,"ok":true}	same
+		{"checks":[{"type":"fleet","ok":true,"degraded":false,"text":"node","data":{"rebuilding":true,"keeper":false,"conflict":true,"behind":false,"generation":"3f"}}],"text":"well","degraded":false,"ok":true}	same
 		{"ok":false,"degraded":true,"text":"","checks":[]}	: {"ok":true,"degraded":false,"text":"","checks":[]}
 		{"text":"","checks":[]}	: {"ok":true,"degraded":false,"text":"","checks":[]}
 Check/service
@@ -2247,7 +2247,7 @@ Check/service
 		{"type":"service","ok":false,"degraded":true,"text":"","data":{"version":"","net":"","time":0}}	: {"type":"service","ok":false,"degraded":false,"text":"","data":{"net":"","time":0,"version":""}}
 		{"type":"fleet","ok":true,"degraded":false,"text":"","data":{"z":1.0,"b":1e3,"a":[{"d":1,"c":2}],"b":2}}	: {"type":"fleet","ok":true,"degraded":false,"text":"","data":{"a":[{"c":2,"d":1}],"b":1000,"z":1.0}}
 		{"type":"fleet","ok":true,"degraded":false,"text":"","data":null}	kept
-		{"type":"fleet","ok":true,"degraded":false,"text":"","data":{"new":1,"rebuilding":true,"keeper":false,"conflict":true,"behind":false}}	: {"type":"fleet","ok":true,"degraded":false,"text":"","data":{"rebuilding":true,"keeper":false,"conflict":true,"behind":false}}
+		{"type":"fleet","ok":true,"degraded":false,"text":"","data":{"new":1,"rebuilding":true,"keeper":false,"conflict":true,"behind":false,"generation":"3f"}}	: {"type":"fleet","ok":true,"degraded":false,"text":"","data":{"rebuilding":true,"keeper":false,"conflict":true,"behind":false,"generation":"3f"}}
 		{"type":"new","ok":true,"degraded":false,"text":"","data":{"n":1E400,"m":1e1025,"s":"\u00e9\/"}}	: {"type":"new","ok":true,"degraded":false,"text":"","data":{"m":1.0e1025,"n":10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,"s":"é/"}}
 		{"type":"new","ok":true,"degraded":false,"text":""}	refused
 ServiceHealth/one
@@ -2948,12 +2948,24 @@ FleetHealth/one
 		"conflict":1,	refused
 		"conflict":"true",	refused
 		"conflict":false,	kept
-	,"behind":false
+	"behind":false,
 			refused
-		,"behind":null	refused
-		,"behind":1	refused
-		,"behind":"true"	refused
-		,"behind":true	kept
+		"behind":null,	refused
+		"behind":1,	refused
+		"behind":"true",	refused
+		"behind":true,	kept
+	,"generation":"3f"
+			= ,"generation":null
+		,"generation":null	kept
+		,"generation":1	refused
+		,"generation":""	kept
+	3
+		\u0033	same
+	3f
+		3	kept
+		3g	kept
+		3f00	kept
+		3F	kept
 	}
 		} x	refused
 			refused
@@ -2961,7 +2973,52 @@ FleetHealth/one
 			refused
 		null	refused
 		[]	refused
-		{"behind":false,"conflict":true,"keeper":false,"rebuilding":true}	same
+		{"generation":"3f","behind":false,"conflict":true,"keeper":false,"rebuilding":true}	same
+FleetHealth/other
+	"rebuilding":false,
+			refused
+		"rebuilding":null,	refused
+		"rebuilding":1,	refused
+		"rebuilding":"true",	refused
+		"rebuilding":true,	kept
+	"keeper":true,
+			refused
+		"keeper":null,	refused
+		"keeper":1,	refused
+		"keeper":"true",	refused
+		"keeper":false,	kept
+		"keeper":null,"keeper":true,	refused
+		"keeper":true,"keeper":null,	same
+		"\u006beeper":true,	same
+		 %09"keeper" %0d%0a: true ,	same
+		"keeper":true,"new":[{"a":1}],	same
+		"keeper":true,"new":[1,],	refused
+		"keeper":true,,	refused
+	"conflict":false,
+			refused
+		"conflict":null,	refused
+		"conflict":1,	refused
+		"conflict":"true",	refused
+		"conflict":true,	kept
+	"behind":true,
+			refused
+		"behind":null,	refused
+		"behind":1,	refused
+		"behind":"true",	refused
+		"behind":false,	kept
+	,"generation":null
+			same
+		,"generation":0	refused
+		,"generation":"00"	kept
+		,"generation":{}	refused
+	}
+		} x	refused
+			refused
+	
+			refused
+		null	refused
+		[]	refused
+		{"generation":null,"behind":true,"conflict":false,"keeper":true,"rebuilding":false}	same
 PriceService/up
 	"asked":true,
 			refused

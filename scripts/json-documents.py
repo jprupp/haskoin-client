@@ -30,6 +30,7 @@ BASES = {
     "Event": ["block", "tx"],
     "Published": ["plain", "message", "checked"],
     "NodeHealth": ["following", "stopped", "checking"],
+    "FleetHealth": ["one", "other"],
     "PriceService": ["up", "not-asked", "down-never"],
     "DbStats": ["one", "none"],
     "StoreInput": ["spend", "coinbase", "coinbase-witness", "script-mutable"],
@@ -182,7 +183,7 @@ WHOLE = {
         '{"type":"fleet","ok":true,"degraded":false,"text":"","data":{"z":1.0,"b":1e3,"a":[{"d":1,"c":2}],"b":2}}',
         '{"type":"fleet","ok":true,"degraded":false,"text":"","data":null}',
         '{"type":"fleet","ok":true,"degraded":false,"text":"",'
-        '"data":{"new":1,"rebuilding":true,"keeper":false,"conflict":true,"behind":false}}',
+        '"data":{"new":1,"rebuilding":true,"keeper":false,"conflict":true,"behind":false,"generation":"3f"}}',
         '{"type":"new","ok":true,"degraded":false,"text":"","data":{"n":1E400,"m":1e1025,"s":"\\u00e9\\/"}}',
         '{"type":"new","ok":true,"degraded":false,"text":""}'],
     "Health/small": ['{"ok":false,"degraded":true,"text":"","checks":[]}', '{"text":"","checks":[]}'],
