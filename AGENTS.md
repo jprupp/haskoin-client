@@ -1,9 +1,6 @@
-# Instructions for agents
+# haskoin-client
 
-The rules shared by all Haskoin packages (build and test, documentation, line
-length, scripts) are in the `AGENTS.md` of
-[jprupp/haskoin](https://github.com/jprupp/haskoin). Here is only what is
-particular to this package.
+The data types, endpoint definitions and client of Haskoin Store.
 
 haskoin-core 5.0.0 is not released: this package is built with the one beside it in jprupp/haskoin. When it is on
 Hackage, `package.yaml` bounds it `>= 5.0.0 && < 5.1`.
@@ -11,11 +8,12 @@ Hackage, `package.yaml` bounds it `>= 5.0.0 && < 5.1`.
 ## Where this comes from
 
 `Haskoin.Store.*` is what haskoin-core 4.0.0 held (and haskoin-store-data before it). haskoin-core no
-longer depends on it, and this package depends on haskoin-core. The notes in `claude-notes/` came with it.
+longer depends on it, and this package depends on haskoin-core.
 
-- `claude-notes/store-data.md`: Haskoin Store data formats and client (`Haskoin.Store.*`).
-- `claude-notes/warpy.md`: the warpy codecs and client (`Haskoin.Store.Api.*`), the pins.
-- `claude-notes/api-endpoints.md`: the OpenAPI documents of the endpoints, their examples and checks.
+What is known about the code is in [claude-notes](claude-notes/README.md): read its index first.
 
-Read the file that a task names before any work on it. At the end of a task, change a note that the task
-made wrong, and add one only for what took real effort to find out.
+The project's rules are in the
+[AGENTS.md of jprupp/haskoin](https://github.com/jprupp/haskoin/blob/master/AGENTS.md)
+(`../../AGENTS.md` in a checkout of it). Its [skills](https://github.com/jprupp/haskoin/tree/master/.agents/skills), in
+`../../.agents/skills`, hold the workflows and their rules: `feature` for any change, `run-tests` for tests,
+`merge-feature` for master, `release` for Hackage.
