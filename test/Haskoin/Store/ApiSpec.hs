@@ -62,14 +62,10 @@ import Network.HTTP.Types (Method, hContentType, status400)
 import Numeric.Natural (Natural)
 import System.Exit (ExitCode (..))
 import System.FilePath ((</>))
-import System.IO.Temp (withSystemTempDirectory)
 import Test.Hspec
 import Test.Hspec.QuickCheck (prop)
 import Test.QuickCheck
-import TestFlake (flakeFolder, packageAttribute)
-import Testbed (chooseRunner)
-import Testbed.Container (flakeProgram)
-import Testbed.Tool (Tool, runTool, tool)
+import Testbed (Program, folder, inVariable, nixFile, run, withWorkspace)
 import Warpy.Endpoint (Endpoint (..), incomingOf, requestRoundTrips)
 import Warpy.Error (Errors (..), ParamError (..))
 import Warpy.OpenApi (Described (..), Operation (..), examplesConform, openApiJson)
@@ -355,17 +351,14 @@ spec = do
       sequence_ $
         chains $
           \net -> undocumented net `shouldBe` []
-    -- the validator runs from its variable as a plain process, or from the
-    -- flake in Podman: the test fails, and says why, when it can do neither
     it "validates against the official schemas of OpenAPI 3.1" $ do
-      backend <- chooseRunner [validatorVariable]
-      withSystemTempDirectory "openapi" $ \dir ->
+      withWorkspace $ \w ->
         sequence_ $ chains $ \net -> case storeOpenApi net unknownLimits True of
           Left problems -> expectationFailure (show problems)
           Right tree -> do
-            let file = dir </> ("store-" <> net.name <> ".json")
+            let file = folder w </> ("store-" <> net.name <> ".json")
             L.writeFile file (openApiJson tree)
-            (result, _, problems) <- runTool backend openApiValidator [file] dir
+            (result, _, problems) <- run w openApiValidator [file] ""
             (result, problems) `shouldBe` (ExitSuccess, "")
 
   describe "Against the store's old hand-written file, test/data/store-swagger.json" $ do
@@ -699,17 +692,11 @@ events _ =
     <*> maybeOf arbitrary
     <*> maybeOf arbitrary
 
--- | The variable that holds the path of the validator of the OpenAPI file
--- in the store: the flake sets it in its check and in its development
--- shell, and with it unset the validator runs in Podman.
-validatorVariable :: String
-validatorVariable = "HASKOIN_TEST_OPENAPI_VALIDATOR"
-
--- | The validator of the OpenAPI file (@scripts/validate-openapi.py@ with
--- the schemas of OpenAPI 3.1 and a Python that has @jsonschema@, built by
--- @packages.SYSTEM.openapi-validator@ of the flake), in both of its forms.
-openApiValidator :: Tool
+-- | The program that checks an OpenAPI file. The flake of jprupp\/haskoin sets
+-- the variable in its check and in its development shell. Without it, testbed
+-- builds the program from its recipe with Podman.
+openApiValidator :: Program
 openApiValidator =
-  tool validatorVariable $ do
-    flake <- flakeFolder
-    return (flakeProgram flake (packageAttribute "openapi-validator") "bin/openapi-validator")
+  inVariable
+    "HASKOIN_TEST_OPENAPI_VALIDATOR"
+    (nixFile "test/openapi-validator/package.nix" "openapi-validator")

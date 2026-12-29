@@ -34,13 +34,11 @@ and the clients are in `warpy.md`.
   table rows, headings, fences. `DescriptionsSpec` fails on any other text.
 - Examples that the store's encoder does not write (a
   coinbase's `prev_out: null`) are not read by `answerOf`: fix them in `Docs/*.hs`.
-- The OpenAPI validation is warpy's `scripts/validate-openapi.py` and its
-  `test/data/oas-3.1-*.json`, copied. The flake's package `openapi-validator`
-  wraps them with a Python that has `jsonschema` and `referencing`;
-  the test runs it with testbed's `runTool` (`HASKOIN_TEST_OPENAPI_VALIDATOR`
-  as a plain process, the flake's program in Podman). A new file the
-  validator needs goes in `nix/tools/openapi-validator.nix` of jprupp/haskoin and in `flakeFiles`
-  of `test/TestFlake.hs`.
+- The OpenAPI validation in `test/openapi-validator/` is a copy of warpy's
+  folder of that name. Its `package.nix` wraps the script and the schemas with
+  a Python that has `jsonschema` and `referencing`. The flake of jprupp/haskoin builds that file for its check and
+  its shells; elsewhere testbed builds it in Podman. A new file the validator
+  needs goes in the same folder, the only one that a recipe sees.
 - A parameter refused in the store's own words: `refusedWith` around its
   piece (`Events.hs`, `invalidAddress` of `Binfo.hs`); `paramExcept` of
   `Errors.hs` turns `Worded` into `UserError`. warpy refuses the first wrong

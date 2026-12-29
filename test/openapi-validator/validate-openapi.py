@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Validate an OpenAPI 3.1 file against the official schemas.
 
-    scripts/validate-openapi.py FILE
+    validate-openapi.py FILE
 
-The schemas are those that the OpenAPI Initiative publishes for 3.1, kept in
-test/data: oas-3.1-schema.json for the structure of the file, and
+The schemas are those that the OpenAPI Initiative publishes for 3.1, kept
+beside this script: oas-3.1-schema.json for the structure of the file, and
 oas-3.1-schema-base.json, oas-3.1-dialect-base.json and
 oas-3.1-meta-base.json, its base schema, dialect and vocabulary, which also
 check every schema in the file as JSON Schema 2020-12. Needs the Python
@@ -30,7 +30,7 @@ def main():
     if len(sys.argv) != 2:
         print(__doc__, file=sys.stderr)
         return 2
-    data = pathlib.Path(__file__).resolve().parent.parent / "test" / "data"
+    data = pathlib.Path(__file__).resolve().parent
     schemas = [json.loads((data / name).read_text()) for name in
                ("oas-3.1-schema-base.json", "oas-3.1-schema.json",
                 "oas-3.1-dialect-base.json", "oas-3.1-meta-base.json")]

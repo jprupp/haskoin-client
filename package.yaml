@@ -17,12 +17,12 @@ bug-reports: http://github.com/jprupp/haskoin-client/issues
 extra-source-files:
   - README.md
   - CHANGELOG.md
-  # the files that the tests read: the schemas of OpenAPI 3.1 and the file
-  # that they check, and the script that the tests run
+  # the files that the tests read, and the program that checks the OpenAPI
+  # file, with the schemas of OpenAPI 3.1
   - test/data/*.json
   - test/data/*.txt
   - scripts/json-documents.py
-  - scripts/validate-openapi.py
+  - test/openapi-validator/*
 # -Wall holds -Wincomplete-uni-patterns and -Wincomplete-record-updates
 # (base >= 4.20 means GHC 9.10 or later).
 ghc-options:
@@ -76,11 +76,8 @@ tests:
       - hspec >= 2.10.0 && < 2.12
       - hspec-core >= 2.10.0 && < 2.12
       - QuickCheck >= 2.13.2 && < 2.20
-      # the programs of the tests: the validator of the OpenAPI file, as a
-      # plain process or in a container
-      - testbed >= 0.1.0 && < 0.4
-      # the private files of the specs (test/TestFlake.hs)
-      - unix >= 2.8 && < 2.9
+      # runs the program that checks the OpenAPI file
+      - testbed >= 0.4 && < 0.5
       - temporary >= 1.3 && < 1.4
       # the validator of the schemas of the JSON codecs (Warpy.Schema)
       - warpy >= 0.2.0 && < 0.3

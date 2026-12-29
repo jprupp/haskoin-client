@@ -80,8 +80,9 @@ On Bitcoin Cash an output can hold tokens: `scriptTokens btc script` reads them 
 
 `haskell-dev build`, `haskell-dev test` and `haskell-dev docs` (from
 [jprupp/tools](https://github.com/jprupp/tools)) build, test and document the package in its Nix
-development shell. The tests need a validator of OpenAPI files: the flake builds it, and without Nix
-they run it in Podman.
+development shell. One test needs a validator of OpenAPI files: the flake builds it, and with Stack or Cabal
+the test builds it with rootless [Podman](https://podman.io/). Without Podman that test is pending, or fails if
+`TESTBED_NO_SKIP=1` is set.
 
 The `stack.yaml` and the Nix flake that build this package are in
 [jprupp/haskoin](https://github.com/jprupp/haskoin), which has every package of the
