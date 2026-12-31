@@ -41,8 +41,7 @@ them.
 ## Installation
 
 Haskoin Client needs [haskoin-core](https://github.com/jprupp/haskoin-core) 5, which is not on Hackage yet.
-Until it is, build both from [jprupp/haskoin](https://github.com/jprupp/haskoin), which has every package of the project
-as a submodule, with the `stack.yaml` and the Nix flake that build them.
+Build both from the [Haskoin workspace](https://github.com/jprupp/haskoin).
 The build needs libsecp256k1 0.4.0 or later, as haskoin-core does (see its README for the compiler).
 
 ## Quick start
@@ -78,22 +77,12 @@ On Bitcoin Cash an output can hold tokens: `scriptTokens btc script` reads them 
 
 ## Development
 
-`haskell-dev build`, `haskell-dev test` and `haskell-dev docs` (from
-[jprupp/tools](https://github.com/jprupp/tools)) build, test and document the package in its Nix
-development shell. One test needs a validator of OpenAPI files: the flake builds it, and with Stack or Cabal
+Follow the [Haskoin development guide](https://github.com/jprupp/haskoin/blob/master/DEVELOPMENT.md).
+In `repos/haskoin-client`, run `haskell-dev test`.
+
+One test needs a validator of OpenAPI files: the flake builds it, and with Stack or Cabal
 the test builds it with rootless [Podman](https://podman.io/). Without Podman that test is pending, or fails if
 `TESTBED_NO_SKIP=1` is set.
-
-The `stack.yaml` and the Nix flake that build this package are in
-[jprupp/haskoin](https://github.com/jprupp/haskoin), which has every package of the
-project as a submodule, this one in `repos/haskoin-client`. In a clone of it:
-
-```sh
-stack test haskoin-client                                       # build and test with Stack
-nix build '.?submodules=1#haskoin-client'                       # the library
-nix build '.?submodules=1#checks.x86_64-linux.haskoin-client'   # the same, with its tests run in Nix's sandbox
-nix develop '.?submodules=1#haskoin-client'                     # a shell with GHC and the dependencies
-```
 
 ## License
 

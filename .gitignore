@@ -18,6 +18,7 @@ cabal.sandbox.config
 .stack-work/
 # The work folder of the documentation (haskell-dev docs, of jprupp/tools)
 .stack-work-docs/
+.stack-work-release/
 cabal.project.local
 cabal.project.local~
 .HTF/
