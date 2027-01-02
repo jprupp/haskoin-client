@@ -1,5 +1,5 @@
 name: haskoin-client
-version: 1.0.0
+version: 1.0.1
 synopsis: Endpoints, data formats and HTTP client of Haskoin Store
 description: |
   The data formats of Haskoin Store, the endpoints of its REST API as warpy

@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to the
 [Haskell Package Versioning Policy](https://pvp.haskell.org/).
 
+## [Unreleased]
+
 ## [1.0.0] - 2026-12-31
 
 Haskoin Client is the part of haskoin-core 4.0.0 that talks to Haskoin Store:
