@@ -40,8 +40,7 @@ them.
 
 ## Installation
 
-Haskoin Client needs [haskoin-core](https://github.com/jprupp/haskoin-core) 5, which is not on Hackage yet.
-Build both from the [Haskoin workspace](https://github.com/jprupp/haskoin).
+Haskoin Client 1.0.0 needs [haskoin-core](https://github.com/jprupp/haskoin-core) 5.0.0.
 The build needs libsecp256k1 0.4.0 or later, as haskoin-core does (see its README for the compiler).
 
 ## Quick start

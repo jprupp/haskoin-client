@@ -6,7 +6,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to the
 [Haskell Package Versioning Policy](https://pvp.haskell.org/).
 
-## [Unreleased]
+## [1.0.0] - 2026-12-31
+
+Haskoin Client is the part of haskoin-core 4.0.0 that talks to Haskoin Store:
+the modules `Haskoin.Store.*` and their specs, moved here as they were (the
+history of the files is in haskoin-core). It was haskoin-store-data before
+that. The module names do not change, and haskoin-core no longer depends on
+this package. What differs from haskoin-core 4.0.0 is what haskoin-core 5.0.0
+changed in these modules; it needs haskoin-core 5.
 
 ### Added
 
@@ -60,15 +67,6 @@ and this project adheres to the
   build the package.
 - The `Coin` instance of `Unspent` and `scriptInputKind`: haskoin-core no longer has
   coin selection (jprupp/haskoin-core#514).
-
-## [1.0.0] - unreleased
-
-Haskoin Client is the part of haskoin-core 4.0.0 that talks to Haskoin Store:
-the modules `Haskoin.Store.*` and their specs, moved here as they were (the
-history of the files is in haskoin-core). It was haskoin-store-data before
-that. The module names do not change, and haskoin-core no longer depends on
-this package. What differs from haskoin-core 4.0.0 is what the unreleased
-haskoin-core 5.0.0 changed in these modules; it needs haskoin-core 5.
 
 ### Breaking changes
 
